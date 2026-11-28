@@ -22,6 +22,50 @@ namespace TSA_WorldDomination
             || WorldComponent_AdvancedBuildings.Get()?.HasAt(tileId) == true
             || WorldObject_WD_PlayerWatchTower.FindAt(tileId) != null;
 
+        /// <summary>
+        /// True when quests / sites / settlements / outpost founding must not claim this tile
+        /// (placed forts, or exclusive trench segments; hub trench roots stay exempt).
+        /// </summary>
+        public static bool BlocksNewWorldOccupant(int tileId) =>
+            tileId >= 0
+            && (HasFortificationAt(tileId) || WorldComponent_WdTrenches.HasExclusiveTrenchAt(tileId));
+
+        /// <summary>
+        /// Water stays invalid for new settlements / quests even when WD bridges make the tile passable for travel.
+        /// </summary>
+        public static bool IsWaterBlockedForNewOccupant(int tileId)
+        {
+            if (tileId < 0) return false;
+            WorldGrid grid = Find.WorldGrid;
+            if (grid == null || !grid.InBounds(tileId)) return false;
+            return grid[tileId].WaterCovered;
+        }
+
+        /// <summary>
+        /// Empty-tile pick for new world objects: no existing WorldObject, no WD fort/trench, no water
+        /// (including bridged water).
+        /// </summary>
+        public static bool AllowsNewWorldObjectAt(PlanetTile tile)
+        {
+            if (!tile.Valid) return false;
+            if (Find.WorldObjects.AnyWorldObjectAt(tile)) return false;
+            int id = tile.tileId;
+            if (BlocksNewWorldOccupant(id)) return false;
+            if (IsWaterBlockedForNewOccupant(id)) return false;
+            return true;
+        }
+
+        /// <summary>Refresh FastTileFinder settlement-validity after component forts change (WorldObjects dirty themselves).</summary>
+        public static void NotifyTileOccupancyChanged(int tileId)
+        {
+            if (tileId < 0) return;
+            WorldGrid grid = Find.WorldGrid;
+            if (grid == null || !grid.InBounds(tileId)) return;
+            PlanetLayer layer = PlanetSurfaceWorldActions.WdSurfaceLayer ?? grid.Surface;
+            if (layer?.FastTileFinder == null) return;
+            layer.FastTileFinder.DirtyTile(new PlanetTile(tileId, layer));
+        }
+
         public static bool TryClearAt(int tileId)
         {
             if (tileId < 0) return false;

@@ -21,6 +21,7 @@ namespace TSA_WorldDomination
         private static int tipCacheTileId = -1;
         private static int tipCacheTick = -99999;
         private static bool tipCacheOccupied;
+        private static bool tipCacheFortOccupied;
         private static bool tipCacheActiveCamp;
         private static bool tipCacheMeetsMin;
         private static bool tipCacheHasColony;
@@ -80,6 +81,7 @@ namespace TSA_WorldDomination
             tipCacheTick = tick;
 
             tipCacheOccupied = IsOccupiedBySettlementOrWdOutpost(tile);
+            tipCacheFortOccupied = WorldActions_Fortifications.BlocksNewWorldOccupant(tile);
             tipCacheActiveCamp = Outpost_EstablishmentRequirements.TileHasActiveCamp(tile);
             tipCacheMeetsMin = Outpost_EstablishmentRequirements.MeetsMinDistanceOnly(tile, out tipCacheMinRadiusReason);
             tipCacheHasColony = Outpost_PowerPlant.GetPlayerColonyMap() != null;
@@ -89,6 +91,8 @@ namespace TSA_WorldDomination
                 Outpost_EstablishmentRequirements.MinDistanceTiles).ToString();
             if (tipCacheOccupied)
                 tooltip = "TSA_WD_TileFirstEstablish_Occupied".Translate() + "\n\n" + tooltip;
+            else if (tipCacheFortOccupied)
+                tooltip = "TSA_WD_Establish_FortificationOccupied".Translate() + "\n\n" + tooltip;
             else if (!isLand)
                 tooltip = (landReason ?? "TSA_WD_Establish_NeedLand".Translate().ToString()) + "\n\n" + tooltip;
             else if (tipCacheActiveCamp)
@@ -102,6 +106,8 @@ namespace TSA_WorldDomination
 
             if (tipCacheOccupied)
                 tipCacheDisableReason = "TSA_WD_TileFirstEstablish_Occupied".Translate();
+            else if (tipCacheFortOccupied)
+                tipCacheDisableReason = "TSA_WD_Establish_FortificationOccupied".Translate();
             else if (!isLand)
                 tipCacheDisableReason = landReason ?? "TSA_WD_Establish_NeedLand".Translate();
             else if (tipCacheActiveCamp)

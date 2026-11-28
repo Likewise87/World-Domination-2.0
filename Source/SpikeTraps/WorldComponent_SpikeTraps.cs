@@ -120,6 +120,7 @@ namespace TSA_WorldDomination
                 else if (claimHostile)
                     existing.builtBySettlement = null;
                 existing.health = maxHp;
+                WorldActions_Fortifications.NotifyTileOccupancyChanged(tileId);
                 return true;
             }
 
@@ -133,6 +134,7 @@ namespace TSA_WorldDomination
             });
             EnsureIndex();
             SetIndexSlot(tileId, records.Count - 1);
+            WorldActions_Fortifications.NotifyTileOccupancyChanged(tileId);
             return true;
         }
 
@@ -147,6 +149,7 @@ namespace TSA_WorldDomination
             int idx = recordIndexByTile[tileId];
             records.RemoveAt(idx);
             RebuildIndex();
+            WorldActions_Fortifications.NotifyTileOccupancyChanged(tileId);
             return true;
         }
 

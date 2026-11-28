@@ -1214,6 +1214,7 @@
   <TSA_WD_TileFirstEstablish_Gizmo>Establecer avanzadilla</TSA_WD_TileFirstEstablish_Gizmo>
   <TSA_WD_TileFirstEstablish_GizmoTip>Elige un tipo de avanzadilla para esta casilla y luego selecciona colonos de un mapa de colonia o de una avanzadilla. Los materiales salen de tu colonia y almacenes. Distancia mínima: {0} casillas desde cualquier asentamiento, colonia o avanzadilla.</TSA_WD_TileFirstEstablish_GizmoTip>
   <TSA_WD_TileFirstEstablish_Occupied>Un asentamiento o avanzadilla ya ocupa esta casilla.</TSA_WD_TileFirstEstablish_Occupied>
+  <TSA_WD_Establish_FortificationOccupied>Una fortificación o trinchera ya ocupa esta casilla.</TSA_WD_Establish_FortificationOccupied>
   <TSA_WD_Establish_ActiveCamp>No se puede fundar una avanzadilla en un campamento activo. Abandónalo primero.</TSA_WD_Establish_ActiveCamp>
   <TSA_WD_TileFirstEstablish_NoColony>Necesitas un mapa de colonia para pagar el coste de establecimiento.</TSA_WD_TileFirstEstablish_NoColony>
   <TSA_WD_TileFirstEstablish_Headline>Establecer avanzadilla en esta casilla</TSA_WD_TileFirstEstablish_Headline>

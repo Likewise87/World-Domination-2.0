@@ -1214,6 +1214,7 @@
   <TSA_WD_TileFirstEstablish_Gizmo>建立前哨站</TSA_WD_TileFirstEstablish_Gizmo>
   <TSA_WD_TileFirstEstablish_GizmoTip>先为此地块选择前哨站类型，再从同一殖民地地图或同一前哨站挑选殖民者派出。物资取自殖民地与仓库。最小距离:距任意定居点、殖民地或前哨站 {0} 格。</TSA_WD_TileFirstEstablish_GizmoTip>
   <TSA_WD_TileFirstEstablish_Occupied>此格已有定居点或前哨站。</TSA_WD_TileFirstEstablish_Occupied>
+  <TSA_WD_Establish_FortificationOccupied>此格已有防御工事或战壕。</TSA_WD_Establish_FortificationOccupied>
   <TSA_WD_Establish_ActiveCamp>不能在仍在使用的营地建立前哨站。请先放弃营地。</TSA_WD_Establish_ActiveCamp>
   <TSA_WD_TileFirstEstablish_NoColony>需要有玩家殖民地地图才能支付建立费用。</TSA_WD_TileFirstEstablish_NoColony>
   <TSA_WD_TileFirstEstablish_Headline>在此地块建立前哨站</TSA_WD_TileFirstEstablish_Headline>

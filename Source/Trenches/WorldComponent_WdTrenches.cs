@@ -578,6 +578,8 @@ namespace TSA_WorldDomination
             indexDirty = true;
             EnsureIndex();
             WD_WorldLayer_Trenches.SetDirty();
+            WorldActions_Fortifications.NotifyTileOccupancyChanged(tileA);
+            WorldActions_Fortifications.NotifyTileOccupancyChanged(tileB);
             return true;
         }
 
@@ -847,6 +849,8 @@ namespace TSA_WorldDomination
                     indexDirty = true;
                     EnsureIndex();
                     WD_WorldLayer_Trenches.SetDirty();
+                    WorldActions_Fortifications.NotifyTileOccupancyChanged(a);
+                    WorldActions_Fortifications.NotifyTileOccupancyChanged(b);
                     return true;
                 }
             }
@@ -892,10 +896,18 @@ namespace TSA_WorldDomination
         {
             if (ownerId < 0 || edges == null) return;
             bool any = false;
+            HashSet<int> dirtyTiles = null;
             for (int i = edges.Count - 1; i >= 0; i--)
             {
                 if (i < edgeOwnerIds.Count && edgeOwnerIds[i] == ownerId)
                 {
+                    WdTrenchEdge e = edges[i];
+                    if (e != null)
+                    {
+                        dirtyTiles ??= new HashSet<int>();
+                        dirtyTiles.Add(e.tileA);
+                        dirtyTiles.Add(e.tileB);
+                    }
                     edges.RemoveAt(i);
                     edgeOwnerIds.RemoveAt(i);
                     any = true;
@@ -906,16 +918,38 @@ namespace TSA_WorldDomination
                 indexDirty = true;
                 EnsureIndex();
                 WD_WorldLayer_Trenches.SetDirty();
+                if (dirtyTiles != null)
+                {
+                    foreach (int t in dirtyTiles)
+                        WorldActions_Fortifications.NotifyTileOccupancyChanged(t);
+                }
             }
         }
 
         public void WipeAll()
         {
+            HashSet<int> dirtyTiles = null;
+            if (edges != null)
+            {
+                for (int i = 0; i < edges.Count; i++)
+                {
+                    WdTrenchEdge e = edges[i];
+                    if (e == null) continue;
+                    dirtyTiles ??= new HashSet<int>();
+                    dirtyTiles.Add(e.tileA);
+                    dirtyTiles.Add(e.tileB);
+                }
+            }
             edges.Clear();
             edgeOwnerIds.Clear();
             indexDirty = true;
             EnsureIndex();
             WD_WorldLayer_Trenches.SetDirty();
+            if (dirtyTiles != null)
+            {
+                foreach (int t in dirtyTiles)
+                    WorldActions_Fortifications.NotifyTileOccupancyChanged(t);
+            }
         }
 
         /// <summary>Remove every trench edge that touches <paramref name="tileId"/> (MapParent claims tile).</summary>
@@ -959,6 +993,7 @@ namespace TSA_WorldDomination
             indexDirty = true;
             EnsureIndex();
             WD_WorldLayer_Trenches.SetDirty();
+            WorldActions_Fortifications.NotifyTileOccupancyChanged(tileId);
 
             if (affectedOwners == null) return;
             foreach (int oid in affectedOwners)

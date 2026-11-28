@@ -592,6 +592,12 @@ namespace TSA_WorldDomination
             if (!IsLandTileForEstablishment(tile, out reason))
                 return false;
 
+            if (WorldActions_Fortifications.BlocksNewWorldOccupant(tile))
+            {
+                reason = "TSA_WD_Establish_FortificationOccupied".Translate();
+                return false;
+            }
+
             if (TileHasActiveCamp(tile))
             {
                 reason = "TSA_WD_Establish_ActiveCamp".Translate();
@@ -1036,6 +1042,11 @@ namespace TSA_WorldDomination
             }
             if (!IsLandTileForEstablishment(tile, out reason))
                 return false;
+            if (WorldActions_Fortifications.BlocksNewWorldOccupant(tile))
+            {
+                reason = "TSA_WD_Establish_FortificationOccupied".Translate();
+                return false;
+            }
             if (TileHasActiveCamp(tile))
             {
                 reason = "TSA_WD_Establish_ActiveCamp".Translate();

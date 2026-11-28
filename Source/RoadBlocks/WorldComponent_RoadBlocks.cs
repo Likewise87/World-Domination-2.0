@@ -153,6 +153,7 @@ namespace TSA_WorldDomination
                 EnsureIndex();
                 SetIndexSlot(tileId, recordIndexByTile[tileId], kind);
                 WD_WorldLayer_MovementDifficultyOverlay.InvalidateAndDirtyIfActive();
+                WorldActions_Fortifications.NotifyTileOccupancyChanged(tileId);
                 return true;
             }
 
@@ -168,6 +169,7 @@ namespace TSA_WorldDomination
             EnsureIndex();
             SetIndexSlot(tileId, records.Count - 1, kind);
             WD_WorldLayer_MovementDifficultyOverlay.InvalidateAndDirtyIfActive();
+            WorldActions_Fortifications.NotifyTileOccupancyChanged(tileId);
             return true;
         }
 
@@ -183,6 +185,7 @@ namespace TSA_WorldDomination
             records.RemoveAt(idx);
             RebuildIndex();
             WD_WorldLayer_MovementDifficultyOverlay.InvalidateAndDirtyIfActive();
+            WorldActions_Fortifications.NotifyTileOccupancyChanged(tileId);
             return true;
         }
 

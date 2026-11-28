@@ -1325,6 +1325,7 @@
   <TSA_WD_TileFirstEstablish_Gizmo>Establish outpost</TSA_WD_TileFirstEstablish_Gizmo>
   <TSA_WD_TileFirstEstablish_GizmoTip>Choose an outpost type for this tile, then pick colonists from one colony map or one outpost. Goods are taken from your colony and warehouses. Minimum distance: {0} tiles from any settlement, colony or outpost.</TSA_WD_TileFirstEstablish_GizmoTip>
   <TSA_WD_TileFirstEstablish_Occupied>A settlement or outpost already occupies this tile.</TSA_WD_TileFirstEstablish_Occupied>
+  <TSA_WD_Establish_FortificationOccupied>A fortification or trench already occupies this tile.</TSA_WD_Establish_FortificationOccupied>
   <TSA_WD_Establish_ActiveCamp>Cannot found an outpost on an active camp. Abandon the camp first.</TSA_WD_Establish_ActiveCamp>
   <TSA_WD_TileFirstEstablish_NoColony>You need a player colony map to pay establishment costs.</TSA_WD_TileFirstEstablish_NoColony>
   <TSA_WD_TileFirstEstablish_Headline>Establish outpost at this tile</TSA_WD_TileFirstEstablish_Headline>
