@@ -47,6 +47,7 @@ namespace TSA_WorldDomination
                 Find.WindowStack.TryRemove(menu);
             pendingRoadFromTile = -1;
             pendingBridgeFromTile = -1;
+            pendingTrenchFromTile = -1;
             WD_WorldLayer_BridgeTargetFill.Hide();
             BridgeBankScratch.Clear();
             BridgeChainScratch.Clear();
@@ -246,7 +247,7 @@ namespace TSA_WorldDomination
             pendingTrenchFromTile = -1;
 
             Messages.Message(
-                "WD debug: click two neighboring trench tiles (one hub-adjacent for a new arm). Owner = nearest player outpost. Esc to stop.",
+                "WD debug: click start then end to dig a trench path (like Place road). Owner = nearest player outpost; path roots at that hub. Esc to stop.",
                 MessageTypeDefOf.NeutralEvent);
             Find.WorldTargeter.BeginTargeting(
                 target =>
@@ -255,30 +256,23 @@ namespace TSA_WorldDomination
                     if (pendingTrenchFromTile < 0)
                     {
                         pendingTrenchFromTile = tile;
-                        Messages.Message("WD debug: click neighboring tile to place trench edge.", MessageTypeDefOf.NeutralEvent);
+                        Messages.Message("WD debug: click end tile.", MessageTypeDefOf.NeutralEvent);
                         return false;
                     }
 
                     int from = pendingTrenchFromTile;
                     pendingTrenchFromTile = -1;
-                    WorldObject owner = FindNearestPlayerTrenchOwner(from, tile);
-                    if (owner == null)
-                    {
-                        Messages.Message("WD debug: no player outpost nearby to own the trench.", MessageTypeDefOf.RejectInput);
-                        return false;
-                    }
-
-                    var trenches = WorldComponent_WdTrenches.Get();
-                    string fail = null;
-                    if (trenches == null || !trenches.TryAddEdge(from, tile, owner, out fail))
+                    if (!TryDebugPlaceTrenchPath(from, tile, out string fail, out int placed, out WorldObject owner))
                     {
                         Messages.Message(
-                            fail.NullOrEmpty() ? "WD debug: could not place trench edge." : ("WD debug: " + fail),
+                            fail.NullOrEmpty() ? "WD debug: could not place trench path." : ("WD debug: " + fail),
                             MessageTypeDefOf.RejectInput);
                         return false;
                     }
 
-                    Messages.Message($"WD debug: trench edge placed (owner {owner.LabelCap}).", MessageTypeDefOf.PositiveEvent);
+                    Messages.Message(
+                        $"WD debug: placed {placed} trench edge(s) (owner {owner.LabelCap}).",
+                        MessageTypeDefOf.PositiveEvent);
                     return false;
                 },
                 true,
@@ -287,6 +281,78 @@ namespace TSA_WorldDomination
                 null,
                 null,
                 t => TryGetSurfaceTile(t, out _));
+        }
+
+        /// <summary>
+        /// Instant dig along a planned trench path from the nearest player outpost hub to <paramref name="to"/>,
+        /// optionally via <paramref name="from"/> as a waypoint (same SSoT as normal dig: TryBuildTrenchPath + TryAddEdge).
+        /// </summary>
+        private static bool TryDebugPlaceTrenchPath(
+            int from,
+            int to,
+            out string failReason,
+            out int placed,
+            out WorldObject owner)
+        {
+            failReason = null;
+            placed = 0;
+            owner = FindNearestPlayerTrenchOwner(from, to);
+            if (owner == null)
+            {
+                failReason = "no player outpost nearby to own the trench.";
+                return false;
+            }
+
+            var trenches = WorldComponent_WdTrenches.Get();
+            if (trenches == null)
+            {
+                failReason = "trench component missing.";
+                return false;
+            }
+
+            int hubTile = owner.Tile.tileId;
+            int dest = to;
+            var waypoints = new List<int>(2);
+            if (from >= 0 && from != hubTile && from != dest)
+                waypoints.Add(from);
+            // If end is the hub, dig toward the start tile instead.
+            if (dest == hubTile)
+            {
+                dest = from;
+                waypoints.Clear();
+            }
+            if (dest < 0 || dest == hubTile)
+            {
+                failReason = "pick a destination tile away from the outpost hub.";
+                return false;
+            }
+
+            var path = new List<int>(16);
+            if (!WorldActions_Trenches.TryBuildTrenchPath(owner, dest, waypoints, path, out failReason))
+                return false;
+
+            for (int i = 1; i < path.Count; i++)
+            {
+                int a = path[i - 1];
+                int b = path[i];
+                if (trenches.HasEdge(a, b))
+                    continue;
+                if (!trenches.TryAddEdge(a, b, owner, out string addFail))
+                {
+                    failReason = addFail.NullOrEmpty()
+                        ? $"stopped after {placed} edge(s)."
+                        : $"{addFail} (after {placed} edge(s)).";
+                    return false;
+                }
+                placed++;
+            }
+
+            if (placed <= 0)
+            {
+                failReason = "path already fully trenched.";
+                return false;
+            }
+            return true;
         }
 
         public static void WipeTrenchAtMouse()

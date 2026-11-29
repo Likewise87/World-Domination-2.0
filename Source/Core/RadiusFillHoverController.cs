@@ -11,9 +11,18 @@ namespace TSA_WorldDomination
     public static class RadiusFillHoverController
     {
         private static int touchedFrame = -1;
+        private static bool stickyHold;
 
         public static bool IsActive =>
             !WD_RadiusOverlayMode.UseHopRadiusRings && WD_WorldLayer_OutpostCoverageFill.HasTarget;
+
+        /// <summary>
+        /// When true, <see cref="EndFrame"/> will not clear the fill (establish radius preview, etc.).
+        /// Caller must clear via <see cref="WD_WorldLayer_OutpostCoverageFill.ClearTarget"/> when done.
+        /// </summary>
+        public static void SetStickyHold(bool hold) => stickyHold = hold;
+
+        public static bool StickyHoldActive => stickyHold;
 
         public static void Begin(
             PlanetTile center,
@@ -73,6 +82,7 @@ namespace TSA_WorldDomination
         public static void EndFrame()
         {
             if (WD_RadiusOverlayMode.UseHopRadiusRings) return;
+            if (stickyHold) return;
             // Grace: touched this frame or previous (covers OnGUI order vs world draw).
             if (touchedFrame >= Time.frameCount - 1) return;
             if (WD_WorldLayer_OutpostCoverageFill.ClearTarget())

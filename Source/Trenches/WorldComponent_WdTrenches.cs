@@ -7,11 +7,11 @@ using Verse;
 namespace TSA_WorldDomination
 {
     /// <summary>
-    /// SSoT for trench arms: exclusive undirected edges owned by a WorldObject ID.
+    /// SSoT for trench networks: exclusive undirected edges owned by a WorldObject ID.
     /// Player owners are WD outposts only. Storage stays WorldObject-typed so NPC Settlements can own later.
     /// Parallel to forts/roads — not stored as <see cref="RoadDef"/> links.
-    /// Mid-tile claims (outpost establish / NPC settle) wipe incident foreign edges then
-    /// <see cref="PruneDisconnectedFromHub"/> so arms severed from the hub disappear; tip-remove does the same.
+    /// Hub-connected graph (loops / same-owner reconnect OK). Mid-tile claims wipe incident foreign edges then
+    /// <see cref="PruneDisconnectedFromHub"/> so tiles severed from the hub disappear; clear does the same.
     /// </summary>
     public class WorldComponent_WdTrenches : WorldComponent
     {
@@ -361,8 +361,8 @@ namespace TSA_WorldDomination
             if (HasTrenchAt(tileId))
                 return "TSA_WD_Trench_AlreadyTrench".Translate();
 
-            // Exclusive off-hub vs forts / bridges / WOs. Roads may share the tile only via a
-            // perpendicular-ish crossing (checked per edge in TryAddEdge / path validation).
+            // Exclusive off-hub vs forts / bridges / WOs. Roads may share the tile freely;
+            // same hex edge is blocked in TryAddEdge / path validation via TrenchEdgeConflictsWithRoad.
             if (WorldActions_Fortifications.HasFortificationAt(tileId))
                 return "TSA_WD_Trench_BlockedByFort".Translate();
             if (WorldComponent_WdBridges.IsBridgedWaterTile(tileId))
@@ -392,101 +392,26 @@ namespace TSA_WorldDomination
             return AcceptanceReport.WasAccepted;
         }
 
-        public static bool TileHasRoadLink(int tileId)
-        {
-            if (Find.WorldGrid == null || tileId < 0 || tileId >= Find.WorldGrid.TilesCount) return false;
-            if (Find.WorldGrid[tileId] is not SurfaceTile st) return false;
-            return st.potentialRoads != null && st.potentialRoads.Count > 0;
-        }
-
         /// <summary>
-        /// Hex-friendly "perpendicular-ish": |dot| of world direction vectors at most this
-        /// (rejects near-collinear / shallow merges; ~60°+ separation).
+        /// True when trench edge from↔to is the same hex adjacency as an existing road link.
+        /// Sharing a tile on any other neighbor is allowed (cross / T).
         /// </summary>
-        public const float CrossingMaxAbsDot = 0.5f;
-
-        /// <summary>True when trench edge from↔to conflicts with existing roads (same adjacency or non-crossing).</summary>
         public static bool TrenchEdgeConflictsWithRoad(int from, int to)
         {
             if (from < 0 || to < 0 || from == to) return false;
-            if (WorldActions_Roads.HasRoadLink(from, to))
-                return true;
-            if (TileHasRoadLink(from) && !IsOwnerHubTile(from) && !TrenchMayCrossRoadTile(from, to))
-                return true;
-            if (TileHasRoadLink(to) && !IsOwnerHubTile(to) && !TrenchMayCrossRoadTile(to, from))
-                return true;
-            return false;
+            return WorldActions_Roads.HasRoadLink(from, to);
         }
 
         /// <summary>
-        /// True when paving from↔to conflicts with exclusive trench arms (same adjacency as a trench edge,
-        /// or not perpendicular-ish to trench edges at an exclusive trench endpoint).
+        /// True when paving from↔to is the same hex adjacency as an exclusive trench arm.
+        /// Sharing a tile on any other neighbor is allowed (cross / T).
         /// Hub roots are never exclusive (<see cref="HasExclusiveTrenchAt"/>).
         /// </summary>
         public static bool RoadEdgeConflictsWithTrench(int from, int to)
         {
             if (from < 0 || to < 0 || from == to) return false;
             var trenches = Get();
-            if (trenches != null && trenches.HasEdge(from, to))
-                return true;
-            if (HasExclusiveTrenchAt(from) && !RoadMayCrossTrenchTile(from, to))
-                return true;
-            if (HasExclusiveTrenchAt(to) && !RoadMayCrossTrenchTile(to, from))
-                return true;
-            return false;
-        }
-
-        /// <summary>New trench neighbor at <paramref name="roadTile"/> is perpendicular-ish to every road link there.</summary>
-        public static bool TrenchMayCrossRoadTile(int roadTile, int trenchNeighbor)
-        {
-            if (Find.WorldGrid == null || roadTile < 0 || trenchNeighbor < 0) return false;
-            if (Find.WorldGrid[roadTile] is not SurfaceTile st || st.potentialRoads == null || st.potentialRoads.Count == 0)
-                return true;
-            Vector3 trenchDir = TileDirection(roadTile, trenchNeighbor);
-            if (trenchDir.sqrMagnitude < 1e-8f) return false;
-            for (int i = 0; i < st.potentialRoads.Count; i++)
-            {
-                int n = st.potentialRoads[i].neighbor.tileId;
-                if (n < 0 || n == roadTile) continue;
-                Vector3 roadDir = TileDirection(roadTile, n);
-                if (!DirectionsArePerpendicularish(trenchDir, roadDir))
-                    return false;
-            }
-            return true;
-        }
-
-        /// <summary>New road neighbor at <paramref name="trenchTile"/> is perpendicular-ish to every trench edge there.</summary>
-        public static bool RoadMayCrossTrenchTile(int trenchTile, int roadNeighbor)
-        {
-            var trenches = Get();
-            if (trenches == null) return true;
-            trenches.EnsureIndex();
-            if (!trenches.neighborsByTile.TryGetValue(trenchTile, out List<int> ns) || ns == null || ns.Count == 0)
-                return true;
-            Vector3 roadDir = TileDirection(trenchTile, roadNeighbor);
-            if (roadDir.sqrMagnitude < 1e-8f) return false;
-            for (int i = 0; i < ns.Count; i++)
-            {
-                Vector3 trenchDir = TileDirection(trenchTile, ns[i]);
-                if (!DirectionsArePerpendicularish(roadDir, trenchDir))
-                    return false;
-            }
-            return true;
-        }
-
-        public static bool DirectionsArePerpendicularish(Vector3 a, Vector3 b)
-        {
-            if (a.sqrMagnitude < 1e-8f || b.sqrMagnitude < 1e-8f) return false;
-            return Mathf.Abs(Vector3.Dot(a.normalized, b.normalized)) <= CrossingMaxAbsDot;
-        }
-
-        public static Vector3 TileDirection(int fromTileId, int toTileId)
-        {
-            WorldGrid grid = Find.WorldGrid;
-            if (grid == null || fromTileId < 0 || toTileId < 0) return Vector3.zero;
-            Vector3 d = grid.GetTileCenter(toTileId) - grid.GetTileCenter(fromTileId);
-            d.y = 0f;
-            return d.sqrMagnitude > 1e-8f ? d.normalized : Vector3.zero;
+            return trenches != null && trenches.HasEdge(from, to);
         }
 
         /// <summary>True if any other build system must refuse this tile because a trench occupies it.</summary>
@@ -534,7 +459,7 @@ namespace TSA_WorldDomination
                 failReason = "TSA_WD_Trench_AlreadyTrench".Translate();
                 return false;
             }
-            // Never dig the same adjacency as a road; off-hub road tiles only via perpendicular-ish crossing.
+            // Never dig the same hex adjacency as a road; any other neighbor of a road tile may cross.
             if (TrenchEdgeConflictsWithRoad(tileA, tileB))
             {
                 failReason = "TSA_WD_Trench_BlockedByRoad".Translate();
@@ -583,8 +508,8 @@ namespace TSA_WorldDomination
             return true;
         }
 
-        /// <summary>Max incident edges at a non-hub trench tile (T-junction = 3; X = 4 forbidden).</summary>
-        public const int MaxArmDegree = 3;
+        /// <summary>Max incident edges at a non-hub trench tile (hex has 6 neighbors; X = 4 is allowed).</summary>
+        public const int MaxArmDegree = 6;
 
         private bool IsLegalPolylineExtension(int a, int b, int hub, int ownerId, out string failReason)
         {
@@ -598,28 +523,30 @@ namespace TSA_WorldDomination
             // First segment of a new arm: must be hub ↔ empty neighbor.
             if (!aExists && !bExists)
             {
-                if (a == hub && Find.WorldGrid.IsNeighbor(a, b))
-                    return TryAcceptNewEmptyTile(b, a, ownerId, out failReason);
-                if (b == hub && Find.WorldGrid.IsNeighbor(a, b))
-                    return TryAcceptNewEmptyTile(a, b, ownerId, out failReason);
+                if ((a == hub && Find.WorldGrid.IsNeighbor(a, b))
+                    || (b == hub && Find.WorldGrid.IsNeighbor(a, b)))
+                    return true;
                 failReason = "TSA_WD_Trench_MustTouchHub".Translate();
                 return false;
             }
 
             // New arm from hub that already has trenches: hub → empty neighbor.
             if (aExists && !bExists && a == hub)
-                return TryAcceptNewEmptyTile(b, a, ownerId, out failReason);
+                return true;
             if (bExists && !aExists && b == hub)
-                return TryAcceptNewEmptyTile(a, b, ownerId, out failReason);
+                return true;
 
-            // Extend or T-branch from owned arm tile (not hub): degree 1 (tip) or 2 (mid → T).
+            // Extend / branch from owned arm tile (not hub): tip, mid, T, or X up to MaxArmDegree.
             if (aExists && !bExists)
                 return TryAcceptBranchOrExtend(a, b, hub, ownerId, degA, out failReason);
             if (bExists && !aExists)
                 return TryAcceptBranchOrExtend(b, a, hub, ownerId, degB, out failReason);
 
-            // Both exist: would merge/loop.
-            failReason = "TSA_WD_Trench_NoMerge".Translate();
+            // Both exist: same-owner reconnect / loop close (neighbors, under degree cap).
+            if (aExists && bExists)
+                return TryAcceptReconnect(a, b, hub, ownerId, degA, degB, out failReason);
+
+            failReason = "TSA_WD_Trench_InvalidPath".Translate();
             return false;
         }
 
@@ -645,52 +572,44 @@ namespace TSA_WorldDomination
                     : "TSA_WD_Trench_NoBranch".Translate();
                 return false;
             }
-            return TryAcceptNewEmptyTile(toEmpty, fromExisting, ownerId, out failReason);
-        }
-
-        /// <summary>
-        /// New empty trench tile must keep ≥1 empty tile between non-incident arms.
-        /// Planet-neighbors that are already graph-neighbors of <paramref name="fromTile"/> are allowed
-        /// (same junction on a hex grid); other owned trench neighbors are not.
-        /// </summary>
-        private bool TryAcceptNewEmptyTile(int newTile, int fromTile, int ownerId, out string failReason)
-        {
             failReason = null;
-            if (!ArmSeparationOk(newTile, fromTile, ownerId))
-            {
-                failReason = "TSA_WD_Trench_ArmTooClose".Translate();
-                return false;
-            }
             return true;
         }
 
-        /// <summary>Public for path planning so UI rejects illegal T digs before dispatch.</summary>
-        public bool WouldViolateArmSeparation(int newTile, int fromTile, int ownerId) =>
-            !ArmSeparationOk(newTile, fromTile, ownerId);
-
-        private bool ArmSeparationOk(int newTile, int fromTile, int ownerId)
+        /// <summary>Link two existing same-owner trench tiles (reconnect / close a loop).</summary>
+        private bool TryAcceptReconnect(
+            int a, int b, int hub, int ownerId, int degA, int degB, out string failReason)
         {
-            EnsureIndex();
-            WorldGrid grid = Find.WorldGrid;
-            if (grid == null) return true;
-
-            // Tiles already linked to the dig point are the same junction, not a parallel arm.
-            var incident = new HashSet<int> { fromTile };
-            if (neighborsByTile.TryGetValue(fromTile, out List<int> fromNbs) && fromNbs != null)
+            failReason = null;
+            if (a != hub)
             {
-                for (int i = 0; i < fromNbs.Count; i++)
-                    incident.Add(fromNbs[i]);
-            }
-
-            var neighbors = new List<PlanetTile>(8);
-            grid.GetTileNeighbors(new PlanetTile(newTile), neighbors);
-            for (int i = 0; i < neighbors.Count; i++)
-            {
-                int n = neighbors[i].tileId;
-                if (incident.Contains(n)) continue;
-                if (!HasTrenchAt(n)) continue;
-                if (tileToOwnerId.TryGetValue(n, out int oid) && oid == ownerId)
+                if (tileToOwnerId.TryGetValue(a, out int oa) && oa != ownerId)
+                {
+                    failReason = "TSA_WD_Trench_ForeignNetwork".Translate();
                     return false;
+                }
+                if (degA < 1 || degA >= MaxArmDegree)
+                {
+                    failReason = degA >= MaxArmDegree
+                        ? "TSA_WD_Trench_MaxDegree".Translate()
+                        : "TSA_WD_Trench_NoBranch".Translate();
+                    return false;
+                }
+            }
+            if (b != hub)
+            {
+                if (tileToOwnerId.TryGetValue(b, out int ob) && ob != ownerId)
+                {
+                    failReason = "TSA_WD_Trench_ForeignNetwork".Translate();
+                    return false;
+                }
+                if (degB < 1 || degB >= MaxArmDegree)
+                {
+                    failReason = degB >= MaxArmDegree
+                        ? "TSA_WD_Trench_MaxDegree".Translate()
+                        : "TSA_WD_Trench_NoBranch".Translate();
+                    return false;
+                }
             }
             return true;
         }
@@ -707,26 +626,152 @@ namespace TSA_WorldDomination
             }
             if (IsOwnerHubTile(tipTile))
             {
-                failReason = "TSA_WD_Trench_RemoveTipOnly".Translate();
+                failReason = "TSA_WD_Trench_CannotClearHub".Translate();
                 return false;
             }
             if (Degree(tipTile) != 1)
             {
-                failReason = "TSA_WD_Trench_RemoveTipOnly".Translate();
+                failReason = "TSA_WD_Trench_CannotClearHub".Translate();
                 return false;
             }
             if (!neighborsByTile.TryGetValue(tipTile, out var nbs) || nbs == null || nbs.Count != 1)
             {
-                failReason = "TSA_WD_Trench_RemoveTipOnly".Translate();
+                failReason = "TSA_WD_Trench_NoTrench".Translate();
                 return false;
             }
             TryGetOwnerAt(tipTile, out WorldObject owner);
             int other = nbs[0];
             if (!TryRemoveEdge(tipTile, other, out failReason))
                 return false;
-            // Tip-clearing must not leave distal orphans (and cleans legacy disconnected arms).
             if (owner != null && !owner.Destroyed)
                 PruneDisconnectedFromHub(owner);
+            return true;
+        }
+
+        /// <summary>
+        /// How many of this owner's edges disappear if <paramref name="tile"/> is cleared
+        /// (incident edges plus hub-prune orphans). Does not mutate.
+        /// When <paramref name="intoAffectedTiles"/> is set, fills exclusive trench tiles that lose edges
+        /// (for orange circle targeting preview).
+        /// </summary>
+        public int PreviewClearAtTile(WorldObject owner, int tile, List<int> intoAffectedTiles = null)
+        {
+            intoAffectedTiles?.Clear();
+            if (owner == null || owner.Destroyed || tile < 0) return 0;
+            if (tile == owner.Tile.tileId) return 0;
+            EnsureIndex();
+            int ownerId = owner.ID;
+            int hub = owner.Tile.tileId;
+            if (!TryGetOwner(tile, out WorldObject o) || o != owner)
+                return 0;
+
+            // Reachability after deleting every owner edge that touches tile.
+            ownerAdjScratch.Clear();
+            for (int i = 0; i < edges.Count; i++)
+            {
+                if (i >= edgeOwnerIds.Count || edgeOwnerIds[i] != ownerId) continue;
+                WdTrenchEdge e = edges[i];
+                if (e == null || e.tileA < 0 || e.tileB < 0) continue;
+                if (e.Involves(tile)) continue;
+                AddOwnerAdj(e.tileA, e.tileB);
+                AddOwnerAdj(e.tileB, e.tileA);
+            }
+
+            reachableScratch.Clear();
+            bfsScratch.Clear();
+            reachableScratch.Add(hub);
+            bfsScratch.Push(hub);
+            while (bfsScratch.Count > 0)
+            {
+                int t = bfsScratch.Pop();
+                if (!ownerAdjScratch.TryGetValue(t, out List<int> ns) || ns == null) continue;
+                for (int i = 0; i < ns.Count; i++)
+                {
+                    int n = ns[i];
+                    if (reachableScratch.Add(n))
+                        bfsScratch.Push(n);
+                }
+            }
+
+            int removed = 0;
+            for (int i = 0; i < edges.Count; i++)
+            {
+                if (i >= edgeOwnerIds.Count || edgeOwnerIds[i] != ownerId) continue;
+                WdTrenchEdge e = edges[i];
+                if (e == null) continue;
+                if (!(e.Involves(tile)
+                    || !reachableScratch.Contains(e.tileA)
+                    || !reachableScratch.Contains(e.tileB)))
+                    continue;
+                removed++;
+                if (intoAffectedTiles == null) continue;
+                if (e.tileA != hub && !intoAffectedTiles.Contains(e.tileA))
+                    intoAffectedTiles.Add(e.tileA);
+                if (e.tileB != hub && !intoAffectedTiles.Contains(e.tileB))
+                    intoAffectedTiles.Add(e.tileB);
+            }
+            return removed;
+        }
+
+        /// <summary>
+        /// Clear all owner edges touching <paramref name="tile"/>, then prune orphans from the hub.
+        /// </summary>
+        public bool TryClearOwnedTileAt(int tile, WorldObject owner, out string failReason, out int edgesRemoved)
+        {
+            failReason = null;
+            edgesRemoved = 0;
+            if (owner == null || owner.Destroyed)
+            {
+                failReason = "TSA_WD_Trench_NoOwner".Translate();
+                return false;
+            }
+            if (tile < 0 || tile == owner.Tile.tileId)
+            {
+                failReason = "TSA_WD_Trench_CannotClearHub".Translate();
+                return false;
+            }
+            EnsureIndex();
+            if (!TryGetOwner(tile, out WorldObject o) || o != owner)
+            {
+                failReason = "TSA_WD_Trench_ForeignNetwork".Translate();
+                return false;
+            }
+
+            int ownerId = owner.ID;
+            int before = 0;
+            for (int i = 0; i < edgeOwnerIds.Count; i++)
+            {
+                if (edgeOwnerIds[i] == ownerId)
+                    before++;
+            }
+
+            for (int i = edges.Count - 1; i >= 0; i--)
+            {
+                if (i >= edgeOwnerIds.Count || edgeOwnerIds[i] != ownerId) continue;
+                WdTrenchEdge e = edges[i];
+                if (e == null || !e.Involves(tile)) continue;
+                edges.RemoveAt(i);
+                edgeOwnerIds.RemoveAt(i);
+            }
+
+            indexDirty = true;
+            EnsureIndex();
+            PruneDisconnectedFromHub(owner);
+
+            int after = 0;
+            for (int i = 0; i < edgeOwnerIds.Count; i++)
+            {
+                if (edgeOwnerIds[i] == ownerId)
+                    after++;
+            }
+            edgesRemoved = before - after;
+            if (edgesRemoved <= 0)
+            {
+                failReason = "TSA_WD_Trench_NoTrench".Translate();
+                return false;
+            }
+            WD_WorldLayer_Trenches.SetDirty();
+            WorldActions_Fortifications.NotifyTileOccupancyChanged(tile);
             return true;
         }
 

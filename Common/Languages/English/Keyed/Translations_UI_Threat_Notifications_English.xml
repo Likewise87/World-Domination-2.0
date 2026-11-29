@@ -211,7 +211,7 @@
   <TSA_WD_Notify_NotificationRadius>Nearby letter radius (tiles)</TSA_WD_Notify_NotificationRadius>
   <TSA_WD_Notify_NotificationRadiusTooltip>World events must be within this many tiles of your colony (or nearest outpost if you have no colony) to send a Nearby letter. Does not affect outposts, incoming raids, or diplomacy letters.</TSA_WD_Notify_NotificationRadiusTooltip>
   <TSA_WD_Notify_NewSettlement>Letter: settlement founded nearby</TSA_WD_Notify_NewSettlement>
-  <TSA_WD_Notify_NewSettlementTooltip>When a faction founds a new settlement by expansion within the notification radius. Does not cover conquest after an NPC raid.</TSA_WD_Notify_NewSettlementTooltip>
+  <TSA_WD_Notify_NewSettlementTooltip>When a faction founds a new settlement by expansion within the notification radius. When player Fog of War is on, only fires if the site is already known or discovered. Does not cover conquest after an NPC raid.</TSA_WD_Notify_NewSettlementTooltip>
   <TSA_WD_Notify_NpcConquestSettlement>Letter: settlement captured nearby</TSA_WD_Notify_NpcConquestSettlement>
   <TSA_WD_Notify_NpcConquestSettlementTooltip>When an NPC raid wins and the attacker takes the settlement (replacement settlement on the tile) within the notification radius.</TSA_WD_Notify_NpcConquestSettlementTooltip>
   <TSA_WD_Notify_OutpostDestroyed>Letter: outpost destroyed</TSA_WD_Notify_OutpostDestroyed>

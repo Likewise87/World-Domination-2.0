@@ -13,6 +13,10 @@ namespace TSA_WorldDomination
         private static Texture2D cachedRemoveIcon;
         private static Texture2D cachedCancelIcon;
 
+        private static readonly List<int> ClearPreviewTilesScratch = new List<int>(16);
+        private static int clearPreviewMouseTile = int.MinValue;
+        private static int clearPreviewThrottleFrame;
+
         public static Texture2D BuildIcon =>
             cachedBuildIcon ??= ContentFinder<Texture2D>.Get("UI/Commands/Build_Trench", false)
                 ?? ContentFinder<Texture2D>.Get("UI/Commands/BuildRoad", false)
@@ -124,22 +128,7 @@ namespace TSA_WorldDomination
                 };
             }
 
-            var trenches = WorldComponent_WdTrenches.Get();
-            bool any = false;
-            if (trenches != null && trenches.HasAny)
-            {
-                var edges = trenches.Edges;
-                for (int i = 0; i < edges.Count; i++)
-                {
-                    if (edges[i] == null) continue;
-                    if (trenches.TryGetOwner(edges[i].tileA, out var o) && o == actor)
-                    {
-                        any = true;
-                        break;
-                    }
-                }
-            }
-            if (!any)
+            if (!OwnerHasAnyTrench(actor))
             {
                 return new FloatMenuOption("TSA_WD_RemoveTrench".Translate(), () => { }, icon, Color.white)
                 {
@@ -150,6 +139,50 @@ namespace TSA_WorldDomination
 
             return new FloatMenuOption("TSA_WD_RemoveTrench".Translate(), () =>
             {
+                StartClearTargeting(actor, comp);
+            }, icon, Color.white)
+            {
+                tooltip = "TSA_WD_RemoveTrenchDesc".Translate()
+            };
+        }
+
+        /// <summary>Peel the whole network tip-by-tip at one segment strength each.</summary>
+        public static FloatMenuOption MakeClearAllMenuOption(WorldObject actor, CompViralSpread comp)
+        {
+            Texture2D icon = RemoveIcon;
+            if (actor is not WorldObject_WD_Outpost)
+            {
+                return new FloatMenuOption("TSA_WD_ClearAllTrenches".Translate(), null, icon, Color.white)
+                {
+                    Disabled = true
+                };
+            }
+            if (!WorldComponent_WdTrenches.FeatureEnabled)
+            {
+                return new FloatMenuOption("TSA_WD_ClearAllTrenches".Translate(), null, icon, Color.white)
+                {
+                    Disabled = true
+                };
+            }
+            if (comp.trenchTargetTile != -1 || HasBlockingProject(comp))
+            {
+                return new FloatMenuOption("TSA_WD_CancelCurrentProjectFirst".Translate(), () => { }, icon, Color.white)
+                {
+                    Disabled = true
+                };
+            }
+
+            if (!OwnerHasAnyTrench(actor))
+            {
+                return new FloatMenuOption("TSA_WD_ClearAllTrenches".Translate(), () => { }, icon, Color.white)
+                {
+                    Disabled = true,
+                    tooltip = "TSA_WD_Trench_NoneOwned".Translate()
+                };
+            }
+
+            return new FloatMenuOption("TSA_WD_ClearAllTrenches".Translate(), () =>
+            {
                 comp.trenchIsClearing = true;
                 comp.trenchTargetTile = actor.Tile.tileId;
                 comp.trenchProgress = 0f;
@@ -159,8 +192,114 @@ namespace TSA_WorldDomination
                 Messages.Message("TSA_WD_Trench_RemovalStarted".Translate(actor.LabelCap), actor, MessageTypeDefOf.NeutralEvent);
             }, icon, Color.white)
             {
-                tooltip = "TSA_WD_RemoveTrenchDesc".Translate()
+                tooltip = "TSA_WD_ClearAllTrenchesDesc".Translate()
             };
+        }
+
+        private static bool OwnerHasAnyTrench(WorldObject actor)
+        {
+            var trenches = WorldComponent_WdTrenches.Get();
+            if (trenches == null || !trenches.HasAny) return false;
+            var edges = trenches.Edges;
+            for (int i = 0; i < edges.Count; i++)
+            {
+                if (edges[i] == null) continue;
+                if (trenches.TryGetOwner(edges[i].tileA, out var o) && o == actor)
+                    return true;
+            }
+            return false;
+        }
+
+        private static void StartClearTargeting(WorldObject actor, CompViralSpread comp)
+        {
+            if (actor is not WorldObject_WD_Outpost) return;
+            CameraJumper.TryJump(actor.Tile);
+
+            float range = WorldComponent_WdTrenches.MaxBuildRadiusTiles;
+            PlanetLayer layer = PlanetSurfaceWorldActions.LayerOf(actor);
+            int hubTile = actor.Tile.tileId;
+            var trenches = WorldComponent_WdTrenches.Get();
+
+            Messages.Message("TSA_WD_Trench_ClearTargetTip".Translate(), MessageTypeDefOf.NeutralEvent);
+            clearPreviewMouseTile = int.MinValue;
+            ClearPreviewTilesScratch.Clear();
+
+            Find.WorldTargeter.BeginTargeting(
+                target =>
+                {
+                    if (target.Tile < 0) return false;
+                    int tile = target.Tile.tileId;
+                    if (tile == hubTile)
+                    {
+                        Messages.Message("TSA_WD_Trench_CannotClearHub".Translate(), MessageTypeDefOf.RejectInput);
+                        return false;
+                    }
+                    if (trenches == null
+                        || !trenches.TryGetOwner(tile, out WorldObject owner)
+                        || owner != actor)
+                    {
+                        Messages.Message("TSA_WD_Trench_NoTrench".Translate(), MessageTypeDefOf.RejectInput);
+                        return false;
+                    }
+
+                    int n = trenches.PreviewClearAtTile(actor, tile);
+                    if (n <= 0)
+                    {
+                        Messages.Message("TSA_WD_Trench_NoTrench".Translate(), MessageTypeDefOf.RejectInput);
+                        return false;
+                    }
+
+                    comp.trenchIsClearing = true;
+                    comp.trenchTargetTile = tile;
+                    comp.trenchProgress = 0f;
+                    comp.trenchTargetName = tile.ToString();
+                    comp.cachedTrenchPathTiles ??= new List<int>();
+                    comp.cachedTrenchPathTiles.Clear();
+                    Messages.Message(
+                        "TSA_WD_Trench_ClearPreview".Translate(n.ToString()) + " "
+                        + "TSA_WD_Trench_RemovalStarted".Translate(actor.LabelCap),
+                        actor,
+                        MessageTypeDefOf.NeutralEvent);
+                    return true;
+                },
+                true,
+                RemoveIcon,
+                false,
+                () =>
+                {
+                    WD_RadiusOverlayMode.DrawOrFill(
+                        new PlanetTile(hubTile, layer),
+                        range,
+                        OutpostCoverageFillKind.Orange,
+                        Action_Outpost_BuildRoad.RoadLineOrange);
+
+                    int mouse = GenWorld.MouseTile();
+                    if (mouse != clearPreviewMouseTile || Time.frameCount - clearPreviewThrottleFrame >= 5)
+                    {
+                        clearPreviewMouseTile = mouse;
+                        clearPreviewThrottleFrame = Time.frameCount;
+                        ClearPreviewTilesScratch.Clear();
+                        if (mouse >= 0 && trenches != null
+                            && mouse != hubTile
+                            && trenches.TryGetOwner(mouse, out WorldObject o) && o == actor)
+                        {
+                            trenches.PreviewClearAtTile(actor, mouse, ClearPreviewTilesScratch);
+                        }
+                    }
+
+                    for (int i = 0; i < ClearPreviewTilesScratch.Count; i++)
+                        Action_Outpost_BuildRoad.DrawOrangeCircle(ClearPreviewTilesScratch[i]);
+                },
+                _ => "TSA_WD_Trench_ClearTargetTip".Translate(),
+                target =>
+                {
+                    if (!target.IsValid || target.Tile < 0) return false;
+                    int tile = target.Tile.tileId;
+                    if (tile == hubTile) return false;
+                    return trenches != null
+                        && trenches.TryGetOwner(tile, out WorldObject o)
+                        && o == actor;
+                });
         }
 
         public static bool HasBlockingProject(CompViralSpread comp)
@@ -214,9 +353,9 @@ namespace TSA_WorldDomination
                         return false;
                     }
 
-                    // Plain click on owned tip / branch point (deg 1–2) = waypoint (extend or T).
-                    bool treatAsWaypoint = shift || IsOwnedBranchPoint(actor, tile);
-                    if (treatAsWaypoint)
+                    // Shift+click = waypoint. Plain click on owned trench confirms when there is new dig/reconnect.
+                    bool ownedBranch = IsOwnedBranchPoint(actor, tile);
+                    if (shift)
                     {
                         var probe = new List<int>();
                         if (!WorldActions_Trenches.TryBuildTrenchPath(actor, tile, waypoints, probe, out string fail)
@@ -234,9 +373,7 @@ namespace TSA_WorldDomination
                         previewMouseTile = int.MinValue;
                         previewLeg = null;
                         Messages.Message(
-                            IsOwnedBranchPoint(actor, tile) && !shift
-                                ? "TSA_WD_Trench_TipSelected".Translate()
-                                : "TSA_WD_Trench_WaypointAdded".Translate(waypoints.Count),
+                            "TSA_WD_Trench_WaypointAdded".Translate(waypoints.Count),
                             MessageTypeDefOf.TaskCompletion);
                         return false;
                     }
@@ -254,6 +391,16 @@ namespace TSA_WorldDomination
 
                     if (!WorldActions_Trenches.PathHasNewDig(path))
                     {
+                        // No new edge yet: treat owned trench as selecting a tip/branch for the next click.
+                        if (ownedBranch)
+                        {
+                            waypoints.Add(tile);
+                            committedPath = path;
+                            previewMouseTile = int.MinValue;
+                            previewLeg = null;
+                            Messages.Message("TSA_WD_Trench_TipSelected".Translate(), MessageTypeDefOf.TaskCompletion);
+                            return false;
+                        }
                         Messages.Message("TSA_WD_Trench_NeedNewDig".Translate(), MessageTypeDefOf.RejectInput, false);
                         return false;
                     }
@@ -330,7 +477,7 @@ namespace TSA_WorldDomination
                 });
         }
 
-        /// <summary>Owned tip (deg 1) or mid-arm (deg 2) that can extend / T-branch.</summary>
+        /// <summary>Owned trench tile that can extend / branch (under MaxArmDegree).</summary>
         private static bool IsOwnedBranchPoint(WorldObject hub, int tile)
         {
             if (hub == null || tile < 0 || tile == hub.Tile.tileId) return false;

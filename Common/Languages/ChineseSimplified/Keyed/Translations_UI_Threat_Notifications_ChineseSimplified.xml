@@ -197,7 +197,7 @@
   <TSA_WD_Notify_NotificationRadius>附近信件半径（格）</TSA_WD_Notify_NotificationRadius>
   <TSA_WD_Notify_NotificationRadiusTooltip>世界事件须距你的殖民地（无殖民地时距最近前哨）在此格数内才会发送附近信件。不影响前哨、来袭袭击或外交信件。</TSA_WD_Notify_NotificationRadiusTooltip>
   <TSA_WD_Notify_NewSettlement>信件：附近新建定居点</TSA_WD_Notify_NewSettlement>
-  <TSA_WD_Notify_NewSettlementTooltip>派系在通知半径内通过扩张建立新定居点时。不含 NPC 突袭后的征服建城。</TSA_WD_Notify_NewSettlementTooltip>
+  <TSA_WD_Notify_NewSettlementTooltip>派系在通知半径内通过扩张建立新定居点时。开启玩家战争迷雾时，仅在该地点已知或已发现时触发。不含 NPC 突袭后的征服建城。</TSA_WD_Notify_NewSettlementTooltip>
   <TSA_WD_Notify_NpcConquestSettlement>信件：附近定居点被攻占</TSA_WD_Notify_NpcConquestSettlement>
   <TSA_WD_Notify_NpcConquestSettlementTooltip>NPC 突袭获胜且进攻方在通知半径内占领地块（建立替代定居点）时。</TSA_WD_Notify_NpcConquestSettlementTooltip>
   <TSA_WD_Notify_OutpostDestroyed>信件：前哨被毁</TSA_WD_Notify_OutpostDestroyed>

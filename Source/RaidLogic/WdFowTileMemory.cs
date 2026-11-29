@@ -41,6 +41,9 @@ namespace TSA_WorldDomination
         private readonly Stack<ObserverDisk> diskPool = new Stack<ObserverDisk>();
         private readonly List<int> staleDiskIds = new List<int>();
         private int diskRefreshStamp;
+        /// <summary>Synthetic observer id for establish-radius FoW preview (kept alive across SyncObserverDisks).</summary>
+        public const int EstablishPreviewDiskObserverId = -7100142;
+        private int establishPreviewDiskId = int.MinValue;
         private int visibleFactionId = int.MinValue;
         /// <summary>Bumped when LOS disks must refresh (observer move / radius change). Not tied to discovery Version.</summary>
         private int visibleStructureEpoch;
@@ -92,6 +95,7 @@ namespace TSA_WorldDomination
             foreach (var kv in disksByObserverId)
                 RecycleDisk(kv.Value);
             disksByObserverId.Clear();
+            establishPreviewDiskId = int.MinValue;
         }
 
         private void RecycleDisk(ObserverDisk disk)
@@ -543,6 +547,13 @@ namespace TSA_WorldDomination
             for (int i = 0; i < staleDiskIds.Count; i++)
             {
                 int id = staleDiskIds[i];
+                // Keep establish-radius preview disk until ClearEstablishPreviewDisk.
+                if (id == establishPreviewDiskId && establishPreviewDiskId != int.MinValue)
+                {
+                    if (disksByObserverId.TryGetValue(id, out ObserverDisk keep))
+                        keep.seenStamp = stamp;
+                    continue;
+                }
                 ObserverDisk disk = disksByObserverId[id];
                 RemoveDiskCounts(disk, explored);
                 disksByObserverId.Remove(id);
@@ -551,6 +562,50 @@ namespace TSA_WorldDomination
             }
             staleDiskIds.Clear();
             return changed;
+        }
+
+        /// <summary>
+        /// Temporary player sight disk for establish preview (Awareness explore + clear LOS).
+        /// Explored memory stays after clear; LOS clear tiles release when the disk is removed.
+        /// </summary>
+        public void SetEstablishPreviewDisk(PlanetTile center, float awarenessRadius, float losRadius)
+        {
+            ClearEstablishPreviewDisk();
+            if (!center.Valid || awarenessRadius <= 0f) return;
+            Faction player = Faction.OfPlayerSilentFail;
+            if (player == null || !WorldComponent_SettlementIntel.IsTracking()) return;
+            if (!WdPlayerIntel.PlayerFogActive) return;
+
+            EnsureTilesCount();
+            BitArray explored = GetExplored(player.loadID);
+            if (explored == null) return;
+
+            ObserverDisk disk = diskPool.Count > 0 ? diskPool.Pop() : new ObserverDisk();
+            disk.tileId = center.tileId;
+            disk.awareness = awarenessRadius;
+            disk.los = Mathf.Max(0f, losRadius);
+            disk.seenStamp = diskRefreshStamp;
+            FloodDisk(center, awarenessRadius, disk.los, disk, explored, player.loadID);
+            establishPreviewDiskId = EstablishPreviewDiskObserverId;
+            disksByObserverId[establishPreviewDiskId] = disk;
+            MarkVisibleStructureDirty();
+            RequestIncrementalMeshUpdate();
+        }
+
+        public void ClearEstablishPreviewDisk()
+        {
+            if (establishPreviewDiskId == int.MinValue) return;
+            int id = establishPreviewDiskId;
+            establishPreviewDiskId = int.MinValue;
+            if (!disksByObserverId.TryGetValue(id, out ObserverDisk disk))
+                return;
+            Faction player = Faction.OfPlayerSilentFail;
+            BitArray explored = player != null ? GetExplored(player.loadID) : null;
+            RemoveDiskCounts(disk, explored);
+            disksByObserverId.Remove(id);
+            RecycleDisk(disk);
+            MarkVisibleStructureDirty();
+            RequestIncrementalMeshUpdate();
         }
 
         private bool RemoveAllDisks(BitArray explored)

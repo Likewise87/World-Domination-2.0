@@ -29,7 +29,7 @@ The threat alert reports landing raid points after the active storyteller clamp.
 | Notify when a settlement is destroyed nearby | On |
 | Notify when a settlement is razed nearby | On |
 
-The radius can be set from 1 to 500 tiles. Distance is measured from your colony, or the nearest outpost if you have no colony.
+The radius can be set from 1 to 500 tiles. Distance is measured from your colony, or the nearest outpost if you have no colony. When player Fog of War is on, the settlement-founded letter also requires that the site is already known or discovered (`WdPlayerIntel.ShouldNotifyNearbyWorldObject`).
 
 ## Your outposts and raids
 

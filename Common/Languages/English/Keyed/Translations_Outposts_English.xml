@@ -1280,11 +1280,11 @@
   <TSA_WD_Req_WaivedConquestResearch>Research is not required when founding from a conquered settlement.</TSA_WD_Req_WaivedConquestResearch>
   <TSA_WD_RoadAlreadyBuilt_Refunded>{0} construction crew found the road already finished. Strength refunded.</TSA_WD_RoadAlreadyBuilt_Refunded>
   <TSA_WD_RoadAlreadyExists>A road already exists at this tile</TSA_WD_RoadAlreadyExists>
-  <TSA_WD_RoadBlockedByTrench>That road path follows a trench ditch or merges too shallowly with one. Cross only at a near-right angle on a shared tile, or clear the trench / pick another route.</TSA_WD_RoadBlockedByTrench>
+  <TSA_WD_RoadBlockedByTrench>That road uses the same link as a trench ditch. Cross on a shared tile using any other edge, or clear the trench / pick another route.</TSA_WD_RoadBlockedByTrench>
   <TSA_WD_Letter_RoadCancelledByTrench_Label>Road project cancelled</TSA_WD_Letter_RoadCancelledByTrench_Label>
-  <TSA_WD_Letter_RoadCancelledByTrench_Text>{0} cancelled its road building mission because the path followed a trench ditch or could not cross it cleanly.</TSA_WD_Letter_RoadCancelledByTrench_Text>
+  <TSA_WD_Letter_RoadCancelledByTrench_Text>{0} cancelled its road building mission because the path used a trench link.</TSA_WD_Letter_RoadCancelledByTrench_Text>
   <TSA_WD_Letter_TrenchCancelledByRoad_Label>Trench project cancelled</TSA_WD_Letter_TrenchCancelledByRoad_Label>
-  <TSA_WD_Letter_TrenchCancelledByRoad_Text>{0} cancelled its trench dig because the path followed a road or could not cross it cleanly.</TSA_WD_Letter_TrenchCancelledByRoad_Text>
+  <TSA_WD_Letter_TrenchCancelledByRoad_Text>{0} cancelled its trench dig because the path used a road link.</TSA_WD_Letter_TrenchCancelledByRoad_Text>
   <TSA_WD_RoadAlreadyInProgress>Construction already in progress. Cancel current project to set a new target.</TSA_WD_RoadAlreadyInProgress>
   <TSA_WD_RoadAsphalt>Asphalt Road</TSA_WD_RoadAsphalt>
   <TSA_WD_RoadAsphalt_Disabled>Asphalt Road (Need {1} Construction Skill, currently: {0})</TSA_WD_RoadAsphalt_Disabled>
@@ -1349,6 +1349,11 @@
   <TSA_WD_RequirementsPreview_MinPawnRequirementTip>Count includes all non-dead humanlikes in the caravan when you use Establish outpost on the target tile.</TSA_WD_RequirementsPreview_MinPawnRequirementTip>
   <TSA_WD_SelectOutpost_NoDefs>No TSA outpost defs found.</TSA_WD_SelectOutpost_NoDefs>
   <TSA_WD_Select_Establish>Establish</TSA_WD_Select_Establish>
+  <TSA_WD_Establish_PreviewRadius>Preview radius</TSA_WD_Establish_PreviewRadius>
+  <TSA_WD_Establish_PreviewRadiusTip>Hide this dialog and show the coverage radius this outpost would have on the world map. Temporarily reveals sight as if founded. Go back returns to type selection; Continue runs Establish.</TSA_WD_Establish_PreviewRadiusTip>
+  <TSA_WD_Establish_PreviewProceed>Proceed?</TSA_WD_Establish_PreviewProceed>
+  <TSA_WD_Establish_PreviewGoBack>Go back</TSA_WD_Establish_PreviewGoBack>
+  <TSA_WD_Establish_PreviewContinue>Continue</TSA_WD_Establish_PreviewContinue>
   <TSA_WD_OutpostEstablish_TileDetails>World tile:</TSA_WD_OutpostEstablish_TileDetails>
   <TSA_WD_OutpostEstablish_ChooseHeader>Choose outpost:</TSA_WD_OutpostEstablish_ChooseHeader>
   <TSA_WD_OutpostEstablish_SelectedDetail>Selected outpost:</TSA_WD_OutpostEstablish_SelectedDetail>
@@ -2486,17 +2491,22 @@
 
   <!-- Trench defenses — action labels: Title Case + singular (match Build Road / Cancel Road Construction) -->
   <TSA_WD_BuildTrench>Build Trench</TSA_WD_BuildTrench>
-  <TSA_WD_BuildTrenchDesc>Dig exclusive trench arms from this outpost (polyline spokes, max {0} tiles). Costs {1} wood per segment. Click an existing trench tip to extend that arm, Shift+click for waypoints, then click an empty tile to finish. Hostile columns that walk onto your trenches open a defense choice.</TSA_WD_BuildTrenchDesc>
+  <TSA_WD_BuildTrenchDesc>Dig trench arms from this outpost (max {0} tiles). Costs {1} wood per segment. Cross roads on a shared tile using any other edge. Click to dig or reconnect your own arms (loops OK). Shift+click waypoints. Hostile columns on your trenches open a defense choice.</TSA_WD_BuildTrenchDesc>
   <TSA_WD_Trench_OutpostOnly>Trenches can only be built from player outposts.</TSA_WD_Trench_OutpostOnly>
-  <TSA_WD_Trench_WaypointTip>Click a tip or mid-arm to extend / branch · Shift+click waypoints · Click empty tile to dig</TSA_WD_Trench_WaypointTip>
+  <TSA_WD_Trench_WaypointTip>Click to dig, extend, branch, or reconnect. Shift+click adds waypoints.</TSA_WD_Trench_WaypointTip>
   <TSA_WD_Trench_WaypointAdded>Waypoint {0} added. Shift+click for more, or click to confirm destination.</TSA_WD_Trench_WaypointAdded>
-  <TSA_WD_Trench_TipSelected>Trench point selected: click an empty tile to extend or branch (T).</TSA_WD_Trench_TipSelected>
-  <TSA_WD_Trench_NeedNewDig>Pick an empty tile beyond a tip or mid-arm to extend/branch, or dig a new arm from the outpost.</TSA_WD_Trench_NeedNewDig>
+  <TSA_WD_Trench_TipSelected>Trench point selected. Click an empty tile to extend or branch, or another of your trench tiles to reconnect.</TSA_WD_Trench_TipSelected>
+  <TSA_WD_Trench_NeedNewDig>Pick an empty tile to dig, or another of your trench tiles to reconnect.</TSA_WD_Trench_NeedNewDig>
   <TSA_WD_Trench_WaypointLabel>Waypoints: {0} (Shift+click to add, click to finish)</TSA_WD_Trench_WaypointLabel>
-  <TSA_WD_Trench_NoLoop>Trenches cannot loop or revisit a tile.</TSA_WD_Trench_NoLoop>
-  <TSA_WD_Trench_NoOverlap>Trenches cannot overlap or merge into another trench arm.</TSA_WD_Trench_NoOverlap>
+  <TSA_WD_Trench_NoLoop>Cannot reuse that tile as a waypoint on this path.</TSA_WD_Trench_NoLoop>
+  <TSA_WD_Trench_NoOverlap>Cannot dig into another site's trench.</TSA_WD_Trench_NoOverlap>
   <TSA_WD_RemoveTrench>Remove Trench</TSA_WD_RemoveTrench>
-  <TSA_WD_RemoveTrenchDesc>Remove trench arms tip-to-hub only (outermost tip first).</TSA_WD_RemoveTrenchDesc>
+  <TSA_WD_RemoveTrenchDesc>Click a trench tile to cut it. Segments cut off from the outpost are cleared too. Time and expedition strength both scale with how many segments are removed (one dirt-road segment each).</TSA_WD_RemoveTrenchDesc>
+  <TSA_WD_ClearAllTrenches>Clear All Trenches</TSA_WD_ClearAllTrenches>
+  <TSA_WD_ClearAllTrenchesDesc>Remove the whole trench network tip by tip. Each tip costs one segment of expedition strength.</TSA_WD_ClearAllTrenchesDesc>
+  <TSA_WD_Trench_ClearTargetTip>Click a trench tile to cut. Time and strength scale with segments removed.</TSA_WD_Trench_ClearTargetTip>
+  <TSA_WD_Trench_ClearPreview>Clears {0} segments.</TSA_WD_Trench_ClearPreview>
+  <TSA_WD_Trench_CannotClearHub>Cannot clear the outpost tile. Click a trench tile, or use Clear All Trenches.</TSA_WD_Trench_CannotClearHub>
   <TSA_WD_CancelTrench>Cancel Trench Dig</TSA_WD_CancelTrench>
   <TSA_WD_CancelTrenchRemoval>Cancel Trench Removal</TSA_WD_CancelTrenchRemoval>
   <TSA_WD_CancelTrenchDesc>Abort the active trench project and recall the crew.</TSA_WD_CancelTrenchDesc>
@@ -2504,7 +2514,7 @@
   <TSA_WD_Trench_NeedPassableLand>Trenches require passable land (no water or impassable).</TSA_WD_Trench_NeedPassableLand>
   <TSA_WD_Trench_NotOnHub>The hub tile itself cannot be a trench.</TSA_WD_Trench_NotOnHub>
   <TSA_WD_Trench_AlreadyTrench>That tile already has a trench.</TSA_WD_Trench_AlreadyTrench>
-  <TSA_WD_Trench_BlockedByRoad>Cannot dig along a road or merge too shallowly with one. Cross only at a near-right angle on a shared tile.</TSA_WD_Trench_BlockedByRoad>
+  <TSA_WD_Trench_BlockedByRoad>Cannot dig on the same link as a road. Cross on a shared tile using any other edge.</TSA_WD_Trench_BlockedByRoad>
   <TSA_WD_Trench_BlockedByFort>Clear fortifications before digging a trench.</TSA_WD_Trench_BlockedByFort>
   <TSA_WD_Trench_BlockedByBridge>Cannot dig a trench on a bridge tile.</TSA_WD_Trench_BlockedByBridge>
   <TSA_WD_Trench_BlockedByWorldObject>Blocked by {0}.</TSA_WD_Trench_BlockedByWorldObject>
@@ -2516,13 +2526,13 @@
   <TSA_WD_Trench_ForeignNetwork>That trench belongs to another site.</TSA_WD_Trench_ForeignNetwork>
   <TSA_WD_Trench_MustTouchHub>New trench arms must start with the first segment from this site.</TSA_WD_Trench_MustTouchHub>
   <TSA_WD_Trench_NoBranch>Cannot dig from that trench tile.</TSA_WD_Trench_NoBranch>
-  <TSA_WD_Trench_MaxDegree>That junction already has three arms (no X junctions).</TSA_WD_Trench_MaxDegree>
+  <TSA_WD_Trench_MaxDegree>That junction already has the maximum number of trench arms.</TSA_WD_Trench_MaxDegree>
   <TSA_WD_Trench_ArmTooClose>Leave at least one empty tile between separate trench arms.</TSA_WD_Trench_ArmTooClose>
   <TSA_WD_Trench_NoMerge>Trenches cannot merge or form loops.</TSA_WD_Trench_NoMerge>
   <TSA_WD_Trench_NoTrench>No trench there.</TSA_WD_Trench_NoTrench>
-  <TSA_WD_Trench_RemoveTipOnly>Remove from the tip of an arm toward the hub only.</TSA_WD_Trench_RemoveTipOnly>
+  <TSA_WD_Trench_RemoveTipOnly>Cannot clear the outpost tile. Click a trench tile, or use Clear All Trenches.</TSA_WD_Trench_RemoveTipOnly>
   <TSA_WD_Trench_NoneOwned>This site owns no trenches.</TSA_WD_Trench_NoneOwned>
-  <TSA_WD_Trench_InvalidPath>Could not plan a valid trench path (land, exclusivity, spacing, or junction limits).</TSA_WD_Trench_InvalidPath>
+  <TSA_WD_Trench_InvalidPath>Could not plan a valid trench path (land, exclusivity, road link, or junction limits).</TSA_WD_Trench_InvalidPath>
   <TSA_WD_Trench_BuildStarted>Trench dig started at {0}.</TSA_WD_Trench_BuildStarted>
   <TSA_WD_Trench_RemovalStarted>Trench removal started at {0}.</TSA_WD_Trench_RemovalStarted>
   <TSA_WD_Trench_BuildComplete>Trench finished at {0}.</TSA_WD_Trench_BuildComplete>

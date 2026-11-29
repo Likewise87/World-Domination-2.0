@@ -136,6 +136,9 @@ namespace TSA_WorldDomination
                 var removeTrench = Action_Outpost_BuildTrench.MakeRemoveMenuOption(outpost, comp);
                 removeTrench.orderInPriority = 158;
                 list.Add(removeTrench);
+                var clearAllTrenches = Action_Outpost_BuildTrench.MakeClearAllMenuOption(outpost, comp);
+                clearAllTrenches.orderInPriority = 157;
+                list.Add(clearAllTrenches);
             }
 
             if (blocks)

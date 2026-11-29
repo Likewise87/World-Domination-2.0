@@ -197,7 +197,7 @@
   <TSA_WD_Notify_NotificationRadius>Radio de cartas cercanas (casillas)</TSA_WD_Notify_NotificationRadius>
   <TSA_WD_Notify_NotificationRadiusTooltip>Los eventos mundiales deben estar a esta distancia en casillas de tu colonia (o de la avanzadilla más cercana si no tienes colonia) para enviar una carta Cercana. No afecta avanzadillas, incursiones entrantes ni cartas diplomáticas.</TSA_WD_Notify_NotificationRadiusTooltip>
   <TSA_WD_Notify_NewSettlement>Carta: asentamiento fundado cerca</TSA_WD_Notify_NewSettlement>
-  <TSA_WD_Notify_NewSettlementTooltip>Cuando una facción funda un nuevo asentamiento por expansión dentro del radio de notificación. No cubre la conquista tras una incursión NPC.</TSA_WD_Notify_NewSettlementTooltip>
+  <TSA_WD_Notify_NewSettlementTooltip>Cuando una facción funda un nuevo asentamiento por expansión dentro del radio de notificación. Con la niebla de guerra del jugador activa, solo se dispara si el sitio ya es conocido o descubierto. No cubre la conquista tras una incursión NPC.</TSA_WD_Notify_NewSettlementTooltip>
   <TSA_WD_Notify_NpcConquestSettlement>Carta: asentamiento capturado cerca</TSA_WD_Notify_NpcConquestSettlement>
   <TSA_WD_Notify_NpcConquestSettlementTooltip>Cuando una incursión NPC gana y el atacante toma el asentamiento (asentamiento de reemplazo en la casilla) dentro del radio de notificación.</TSA_WD_Notify_NpcConquestSettlementTooltip>
   <TSA_WD_Notify_OutpostDestroyed>Carta: avanzadilla destruida</TSA_WD_Notify_OutpostDestroyed>

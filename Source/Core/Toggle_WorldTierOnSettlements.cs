@@ -1022,6 +1022,7 @@ namespace TSA_WorldDomination
             RefreshEstablishmentBlockedOverlayForMouseTile();
             RadiusFillHoverController.EndFrame();
             WD_WorldLayer_BridgeTargetFill.EndFrame();
+            OutpostEstablishRadiusPreview.DrawGhostIfActive();
             DrawOverlayHoverLabel();
         }
 

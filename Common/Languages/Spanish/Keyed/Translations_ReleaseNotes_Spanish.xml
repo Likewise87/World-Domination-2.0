@@ -1,6 +1,17 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <LanguageData>
   <!-- Notas de versión de Dominación Mundial -->
+  <TSA_WD_Update_2_3_80_Title>Arreglos de trincheras, vista previa de radio de puesto</TSA_WD_Update_2_3_80_Title>
+  <TSA_WD_Update_2_3_80_Body><![CDATA[
+<size=16><b>2.3.80 - Arreglos de trincheras, vista previa de radio de puesto</b></size>\n
+<color=#00FFFFFF>Fecha de lanzamiento: 29 de noviembre de 2026</color>\n
+------------------------------\n
+!!!Los cambios aplican solo a la versión 1.7!!!\n
+• Las trincheras se pueden volver a conectar si pertenecen al mismo puesto. Trincheras y carreteras se cruzan con más facilidad. Ahora puedes quitar cualquier casilla de trinchera. Si eso corta casillas siguientes, también se eliminan solas. Coste y tiempo de la retirada tienen en cuenta esos segmentos (uno de camino de tierra cada uno).\n
+• Nueva función: al fundar un puesto puedes previsualizar el radio si tiene uno especial, como suministro de comida en granjas, respuesta rápida, artillería, almacén o central.\n
+• Misiones, sitios y fundaciones ya no eligen casillas con fortificaciones WD (trampas, bloqueos, trincheras, AT, edificios avanzados, torres de vigilancia), y el agua sigue sin valer aunque los puentes WD la hagan transitable.\n
+• Las notificaciones de asentamientos fundados cerca ahora tienen en cuenta si puedes ver esa casilla del mundo (con la niebla de guerra activa).\n
+]]></TSA_WD_Update_2_3_80_Body>
   <TSA_WD_Update_2_3_79_Title>Ajustes de fortificación PNJ y más</TSA_WD_Update_2_3_79_Title>
   <TSA_WD_Update_2_3_79_Body><![CDATA[
 <size=16><b>2.3.79 - Ajustes de fortificación PNJ y más</b></size>\n

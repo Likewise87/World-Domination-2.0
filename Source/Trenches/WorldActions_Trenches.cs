@@ -13,6 +13,37 @@ namespace TSA_WorldDomination
         public static bool HasActiveTrenchProject(CompViralSpread comp) =>
             comp != null && comp.trenchTargetTile != -1;
 
+        /// <summary>
+        /// Dirt-road segment ticks × how many trench segments this dispatch covers.
+        /// Build / Clear All tip peel: 1. Mid-cut clear: PreviewClearAtTile edge count.
+        /// </summary>
+        public static float GetTrenchProgressRequiredTicks(CompViralSpread comp, WorldObject actor)
+        {
+            float unit = WorldActions_Roads.GetRoadProgressRequiredTicks(SettlementTier.T1);
+            int segments = GetTrenchDispatchSegmentCount(comp, actor);
+            return unit * Mathf.Max(1, segments);
+        }
+
+        /// <summary>Strength / progress multiplier for the next trench crew launch.</summary>
+        public static int GetTrenchDispatchSegmentCount(CompViralSpread comp, WorldObject actor)
+        {
+            if (comp == null || actor == null || !comp.trenchIsClearing)
+                return 1;
+            int hub = actor.Tile.tileId;
+            int target = comp.trenchTargetTile;
+            if (target < 0 || target == hub)
+                return 1; // Clear All: tip-by-tip
+            var trenches = WorldComponent_WdTrenches.Get();
+            if (trenches == null) return 1;
+            return Mathf.Max(1, trenches.PreviewClearAtTile(actor, target));
+        }
+
+        public static float GetTrenchDispatchExpeditionCost(CompViralSpread comp, WorldObject actor)
+        {
+            float unit = WorldActions_Roads.GetExpeditionStrengthCost(SettlementTier.T1);
+            return unit * GetTrenchDispatchSegmentCount(comp, actor);
+        }
+
         public static void ClearTrenchProject(CompViralSpread comp)
         {
             if (comp == null) return;
@@ -162,12 +193,21 @@ namespace TSA_WorldDomination
 
                 if (fromOwn && toOwn)
                 {
-                    if (!TryAppendTrenchGraphPath(trenches, hub, from, to, intoHubFirst, seen, out failReason))
+                    if (TryAppendTrenchGraphPath(trenches, hub, from, to, intoHubFirst, seen, out failReason))
+                        continue;
+                    // Same-owner reconnect: adjacent owned tiles with no edge yet.
+                    if (Find.WorldGrid != null
+                        && Find.WorldGrid.IsNeighbor(from, to)
+                        && !trenches.HasEdge(from, to))
                     {
-                        intoHubFirst.Clear();
-                        return false;
+                        if (intoHubFirst[intoHubFirst.Count - 1] != to)
+                            intoHubFirst.Add(to);
+                        seen.Add(to);
+                        failReason = null;
+                        continue;
                     }
-                    continue;
+                    intoHubFirst.Clear();
+                    return false;
                 }
 
                 // Dig / land hop: start must already be on the planned path (hub, tip, or prior undug tile).
@@ -184,7 +224,7 @@ namespace TSA_WorldDomination
                 return false;
             }
 
-            // Radius + exclusivity + no branch/overlap onto foreign or mid-arm trench tiles.
+            // Radius + exclusivity; own-tile landing without an edge = reconnect.
             for (int i = 1; i < intoHubFirst.Count; i++)
             {
                 int tile = intoHubFirst[i];
@@ -206,23 +246,30 @@ namespace TSA_WorldDomination
 
                 if (tileHas)
                 {
-                    // Landing on an existing trench tile without an edge = merge/overlap.
-                    failReason = "TSA_WD_Trench_NoOverlap".Translate();
-                    return false;
+                    if (!IsOwnTrenchNetworkTile(trenches, hub, tile))
+                    {
+                        failReason = "TSA_WD_Trench_NoOverlap".Translate();
+                        return false;
+                    }
+                    // Reconnect hop: both ends (if exclusive) must stay under MaxArmDegree.
+                    if (!ValidateDegreeForNewEdge(trenches, prev, hubTile, out failReason))
+                        return false;
+                    if (!ValidateDegreeForNewEdge(trenches, tile, hubTile, out failReason))
+                        return false;
+                    if (WorldComponent_WdTrenches.TrenchEdgeConflictsWithRoad(prev, tile))
+                    {
+                        failReason = "TSA_WD_Trench_BlockedByRoad".Translate();
+                        return false;
+                    }
+                    continue;
                 }
 
-                // New dig onto empty tile: previous must be hub, tip (deg 1), or mid-arm (deg 2 → T).
+                // New dig onto empty tile: previous must be hub or an owned trench tile under MaxArmDegree.
                 // Undug prev in this planned path (prevHas false) is fine.
                 if (prevHas && prev != hubTile)
                 {
-                    int deg = trenches.Degree(prev);
-                    if (deg < 1 || deg >= WorldComponent_WdTrenches.MaxArmDegree)
-                    {
-                        failReason = deg >= WorldComponent_WdTrenches.MaxArmDegree
-                            ? "TSA_WD_Trench_MaxDegree".Translate()
-                            : "TSA_WD_Trench_NoBranch".Translate();
+                    if (!ValidateDegreeForNewEdge(trenches, prev, hubTile, out failReason))
                         return false;
-                    }
                 }
 
                 var report = WorldComponent_WdTrenches.CanUseTileForTrench(tile, hub);
@@ -236,15 +283,24 @@ namespace TSA_WorldDomination
                     failReason = "TSA_WD_Trench_BlockedByRoad".Translate();
                     return false;
                 }
-
-                // Same arm-gap rule as TryAddEdge (hex: touching the dig point's existing arm tiles is OK).
-                if (trenches.WouldViolateArmSeparation(tile, prev, hub.ID))
-                {
-                    failReason = "TSA_WD_Trench_ArmTooClose".Translate();
-                    return false;
-                }
             }
 
+            return true;
+        }
+
+        private static bool ValidateDegreeForNewEdge(
+            WorldComponent_WdTrenches trenches, int tile, int hubTile, out string failReason)
+        {
+            failReason = null;
+            if (tile == hubTile) return true;
+            int deg = trenches.Degree(tile);
+            if (deg < 1 || deg >= WorldComponent_WdTrenches.MaxArmDegree)
+            {
+                failReason = deg >= WorldComponent_WdTrenches.MaxArmDegree
+                    ? "TSA_WD_Trench_MaxDegree".Translate()
+                    : "TSA_WD_Trench_NoBranch".Translate();
+                return false;
+            }
             return true;
         }
 
@@ -339,6 +395,11 @@ namespace TSA_WorldDomination
             return true;
         }
 
+        /// <summary>
+        /// Land BFS that does not step on exclusive trench tiles. Vanilla FindPath ignores trenches and
+        /// often rides an existing arm then side-branches (false "X junction" / MaxDegree on parallel digs).
+        /// Hub roots are not exclusive and remain walkable.
+        /// </summary>
         private static bool TryAppendLandDigPath(
             int from,
             int to,
@@ -354,32 +415,78 @@ namespace TSA_WorldDomination
                 return false;
             }
 
-            var layer = PlanetSurfaceWorldActions.WdSurfaceLayer;
-            if (layer?.Pather == null)
+            WorldGrid grid = Find.WorldGrid;
+            PlanetLayer layer = PlanetSurfaceWorldActions.WdSurfaceLayer;
+            if (grid == null || layer == null)
             {
                 failReason = "TSA_WD_Trench_InvalidPath".Translate();
                 return false;
             }
-            using WorldPath path = layer.Pather.FindPath(new PlanetTile(from, layer), new PlanetTile(to, layer), null);
-            if (path == null || !path.Found)
+
+            var parent = new Dictionary<int, int>();
+            var q = new Queue<int>();
+            q.Enqueue(from);
+            parent[from] = -1;
+            var neighbors = new List<PlanetTile>(8);
+            while (q.Count > 0)
+            {
+                int cur = q.Dequeue();
+                if (cur == to) break;
+                neighbors.Clear();
+                grid.GetTileNeighbors(new PlanetTile(cur, layer), neighbors);
+                for (int i = 0; i < neighbors.Count; i++)
+                {
+                    int n = neighbors[i].tileId;
+                    if (parent.ContainsKey(n)) continue;
+                    if (!IsLandDigTraversable(n, to)) continue;
+                    parent[n] = cur;
+                    q.Enqueue(n);
+                }
+            }
+
+            if (!parent.ContainsKey(to))
             {
                 failReason = "TSA_WD_Trench_InvalidPath".Translate();
                 return false;
             }
-            var rev = path.NodesReversed;
-            // NodesReversed is dest→start; walk reverse to append start→dest excluding duplicate start.
-            for (int n = rev.Count - 2; n >= 0; n--)
+
+            var rev = new List<int>();
+            for (int t = to; t != from; t = parent[t])
+                rev.Add(t);
+            for (int i = rev.Count - 1; i >= 0; i--)
             {
-                int id = rev[n].tileId;
-                if (intoHubFirst[intoHubFirst.Count - 1] == id)
-                    continue;
+                int id = rev[i];
+                if (intoHubFirst[intoHubFirst.Count - 1] == id) continue;
                 if (!seen.Add(id))
                 {
+                    // Ending on an already-seen own trench tile is reconnect (loop close).
+                    if (id == to && WorldComponent_WdTrenches.HasTrenchAt(id))
+                    {
+                        intoHubFirst.Add(id);
+                        continue;
+                    }
                     failReason = "TSA_WD_Trench_NoLoop".Translate();
                     return false;
                 }
                 intoHubFirst.Add(id);
             }
+            return true;
+        }
+
+        /// <summary>
+        /// Passable land for a new dig hop. Exclusive trenches blocked except the land-dig destination
+        /// (same-owner reconnect may end on an owned trench tile).
+        /// </summary>
+        private static bool IsLandDigTraversable(int tileId, int destTile)
+        {
+            if (tileId < 0) return false;
+            if (tileId != destTile && WorldComponent_WdTrenches.HasExclusiveTrenchAt(tileId))
+                return false;
+            if (Find.World == null || Find.WorldGrid == null) return false;
+            if (tileId >= Find.WorldGrid.TilesCount) return false;
+            Tile tile = Find.WorldGrid[tileId];
+            if (tile.WaterCovered) return false;
+            if (Find.World.Impassable(tileId)) return false;
             return true;
         }
 
@@ -494,20 +601,58 @@ namespace TSA_WorldDomination
 
         private static void TryLaunchClearCrew(WorldObject actor, CompViralSpread comp)
         {
-            if (!TryGetNextClearTip(actor, out int tip))
+            int hubTile = actor.Tile.tileId;
+            int target = comp.trenchTargetTile;
+            bool clearAll = target == hubTile;
+
+            if (clearAll)
+            {
+                if (!TryGetNextClearTip(actor, out int tip))
+                {
+                    ClearTrenchProject(comp);
+                    Messages.Message("TSA_WD_Trench_ClearComplete".Translate(actor.LabelCap), actor, MessageTypeDefOf.PositiveEvent);
+                    return;
+                }
+
+                float tipCost = WorldActions_Roads.GetExpeditionStrengthCost(SettlementTier.T1);
+                if (!WorldActions_Utils.CanAffordExpeditionLeavingGarrison(comp, tipCost))
+                    return;
+                if (!WorldActions_Utils.TryConsumeExpeditionStrength(comp, tipCost))
+                    return;
+
+                if (!SpawnTrenchTraveler(actor, tip, TravelerMission.TrenchClearing, tipCost, null))
+                {
+                    WorldActions_Utils.RefundExpeditionStrength(comp, tipCost);
+                    return;
+                }
+
+                comp.trenchBuilderInField = true;
+                comp.trenchProgress = 0f;
+                comp.trenchCachedWorkTile = tip;
+                return;
+            }
+
+            // Mid-cut: one trip; strength + muster time scale with GetTrenchDispatchSegmentCount.
+            if (target < 0 || WorldComponent_WdTrenches.Get() == null)
+            {
+                ClearTrenchProject(comp);
+                return;
+            }
+
+            if (GetTrenchDispatchSegmentCount(comp, actor) <= 0)
             {
                 ClearTrenchProject(comp);
                 Messages.Message("TSA_WD_Trench_ClearComplete".Translate(actor.LabelCap), actor, MessageTypeDefOf.PositiveEvent);
                 return;
             }
 
-            float cost = WorldActions_Roads.GetExpeditionStrengthCost(SettlementTier.T1);
+            float cost = GetTrenchDispatchExpeditionCost(comp, actor);
             if (!WorldActions_Utils.CanAffordExpeditionLeavingGarrison(comp, cost))
                 return;
             if (!WorldActions_Utils.TryConsumeExpeditionStrength(comp, cost))
                 return;
 
-            if (!SpawnTrenchTraveler(actor, tip, TravelerMission.TrenchClearing, cost, null))
+            if (!SpawnTrenchTraveler(actor, target, TravelerMission.TrenchClearing, cost, null))
             {
                 WorldActions_Utils.RefundExpeditionStrength(comp, cost);
                 return;
@@ -515,7 +660,7 @@ namespace TSA_WorldDomination
 
             comp.trenchBuilderInField = true;
             comp.trenchProgress = 0f;
-            comp.trenchCachedWorkTile = tip;
+            comp.trenchCachedWorkTile = target;
         }
 
         private static bool SpawnTrenchTraveler(
@@ -565,15 +710,34 @@ namespace TSA_WorldDomination
 
             if (traveler.mission == TravelerMission.TrenchClearing)
             {
-                int tip = traveler.Tile.tileId;
-                if (trenches.TryRemoveTipAt(tip, out _))
-                    traveler.MarkConstructionWorkApplied();
-                if (comp != null)
+                int workTile = traveler.Tile.tileId;
+                bool clearAll = comp != null && comp.trenchTargetTile == origin.Tile.tileId;
+                if (clearAll)
                 {
-                    comp.trenchBuilderInField = false;
-                    comp.trenchProgress = 0f;
-                    if (!TryGetNextClearTip(origin, out _))
+                    if (trenches.TryRemoveTipAt(workTile, out _))
+                        traveler.MarkConstructionWorkApplied();
+                    if (comp != null)
+                    {
+                        comp.trenchBuilderInField = false;
+                        comp.trenchProgress = 0f;
+                        if (!TryGetNextClearTip(origin, out _))
+                            ClearTrenchProject(comp);
+                    }
+                }
+                else
+                {
+                    if (trenches.TryClearOwnedTileAt(workTile, origin, out _, out int removed) && removed > 0)
+                        traveler.MarkConstructionWorkApplied();
+                    if (comp != null)
+                    {
+                        comp.trenchBuilderInField = false;
+                        comp.trenchProgress = 0f;
                         ClearTrenchProject(comp);
+                        Messages.Message(
+                            "TSA_WD_Trench_ClearComplete".Translate(origin.LabelCap),
+                            origin,
+                            MessageTypeDefOf.PositiveEvent);
+                    }
                 }
                 traveler.Destroy();
                 return;
@@ -611,8 +775,7 @@ namespace TSA_WorldDomination
         }
 
         /// <summary>
-        /// True when the next undug trench edge conflicts with existing roads
-        /// (same adjacency, or non-perpendicular crossing on an off-hub road tile).
+        /// True when the next undug trench edge is the same hex adjacency as an existing road link.
         /// </summary>
         private static bool NextDigBlockedByExistingRoad(WorldObject hub, int from, int to)
         {

@@ -838,7 +838,7 @@ namespace TSA_WorldDomination
 
             if (WorldActions_Trenches.HasActiveTrenchProject(this) && !trenchBuilderInField)
             {
-                float cost = WorldActions_Roads.GetExpeditionStrengthCost(SettlementTier.T1);
+                float cost = WorldActions_Trenches.GetTrenchDispatchExpeditionCost(this, parent);
                 if (trenchProgress >= 1f && !WorldActions_Utils.CanAffordExpeditionLeavingGarrison(this, cost))
                 {
                     clearing = trenchIsClearing;
@@ -1849,7 +1849,7 @@ namespace TSA_WorldDomination
                     if (!trenchBuilderInField)
                     {
                         float workSpeedTr = WorldActions_Roads.GetRoadProgressWorkSpeed(parent);
-                        float requiredTr = WorldActions_Roads.GetRoadProgressRequiredTicks(SettlementTier.T1);
+                        float requiredTr = WorldActions_Trenches.GetTrenchProgressRequiredTicks(this, parent);
                         WorldActions_Roads.ApplyWorldBuildProgress(ref trenchProgress, workSpeedTr, requiredTr, dtTr);
                         if (trenchProgress > 1f)
                             trenchProgress = 1f;

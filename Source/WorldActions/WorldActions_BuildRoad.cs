@@ -748,8 +748,8 @@ namespace TSA_WorldDomination
         }
 
         /// <summary>
-        /// True when paving this land-road edge conflicts with trenches (same adjacency as a trench arm,
-        /// or not perpendicular-ish at an exclusive trench endpoint). Hub roots excluded via HasExclusiveTrenchAt.
+        /// True when paving this land-road edge is the same hex adjacency as a trench arm.
+        /// Sharing a tile on any other neighbor is allowed. Hub roots excluded via HasExclusiveTrenchAt.
         /// </summary>
         public static bool RoadEdgeBlockedByExclusiveTrench(int fromTileId, int toTileId) =>
             WorldComponent_WdTrenches.RoadEdgeConflictsWithTrench(fromTileId, toTileId);
@@ -1496,7 +1496,7 @@ namespace TSA_WorldDomination
                 return HasRoadLink(fromTileId, toTileId);
             }
 
-            // Same adjacency as a trench, or non-perpendicular crossing at an exclusive trench tile.
+            // Same hex adjacency as a trench ditch only; other neighbors of a trench tile may cross.
             if (WorldComponent_WdTrenches.RoadEdgeConflictsWithTrench(fromTileId, toTileId))
                 return false;
 
@@ -1533,7 +1533,7 @@ namespace TSA_WorldDomination
                 Log.Warning($"TSA World Domination: ApplyRoadLink skipped non-adjacent tiles {a.tileId} ↔ {b.tileId}.");
                 return;
             }
-            // Never pave the trench ditch adjacency; off-hub trench tiles only via perpendicular-ish crossing.
+            // Never pave the same hex adjacency as a trench ditch; any other neighbor may cross.
             if (WorldComponent_WdTrenches.RoadEdgeConflictsWithTrench(a.tileId, b.tileId))
                 return;
 

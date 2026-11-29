@@ -194,6 +194,10 @@ namespace TSA_WorldDomination
         public override void PostClose()
         {
             base.PostClose();
+            // Radius preview closes this dialog temporarily; skip conquest reopen / remote clear.
+            if (OutpostEstablishRadiusPreview.SuppressSelectionPostClose)
+                return;
+
             if (conquestContext != null && !conquestChoiceConsumed)
                 conquestContext.ReopenMenuIfActive();
 
@@ -207,6 +211,13 @@ namespace TSA_WorldDomination
                 else
                     RemoteOutpostEstablishSession.Clear();
             }
+        }
+
+        /// <summary>Restore type selection after Abort from establish radius preview.</summary>
+        public void PreferSelection(string defName)
+        {
+            if (!string.IsNullOrEmpty(defName))
+                selectedOutpostDefName = defName;
         }
 
         public override void Close(bool doCloseSound = true)
@@ -917,44 +928,69 @@ namespace TSA_WorldDomination
                     detailY += 4f;
                 }
 
+                Action onEstablish = () =>
+                {
+                    if (!canEstablish) return;
+                    if (IsTypeChange)
+                    {
+                        ConfirmTypeChange(def);
+                        return;
+                    }
+                    if (IsTileFirstRemoteEstablish)
+                    {
+                        Find.WindowStack.Add(new Window_RemoteEstablishPawns(tile, def));
+                        Close();
+                        return;
+                    }
+                    if (IsRemoteEstablish)
+                    {
+                        RemoteOutpostEstablishUtility.LaunchAfterOptionalCarryConfirm(
+                            tile, def, remoteEstablishOrigin, remoteEstablishEntries,
+                            onSuccess: () => Close(),
+                            onFail: fail => Messages.Message(
+                                fail ?? "TSA_WD_RemoteEstablish_Failed".Translate(),
+                                MessageTypeDefOf.RejectInput, false),
+                            onCancel: () =>
+                            {
+                                // Back to All Player Pawns so the player can change who is sent.
+                                Close();
+                                Find.WindowStack.Add(new Window_AllPlayerPawns());
+                            },
+                            viaDropPod: PlayerPawnDropPodUtility.AdHocViaDropPod);
+                        return;
+                    }
+                    FinalizeOutpost(def);
+                    Close();
+                };
+
+                string preferDefName = def.defName;
                 Outpost_Establishment_UI.DrawSelectedOutpostDetail(
                     0f, detailY, detailView.width, def, row, showCostColumn, requirementsPreviewOnly,
                     cachedCostLabel, cachedNoCostLabel, cachedSkillsHeader, cachedRequirementsHeader,
                     cachedEstablishLabel,
                     canEstablish, blockReason,
-                    () =>
+                    onEstablish,
+                    foundingTile: tile,
+                    closeForRadiusPreview: () => Close(doCloseSound: false),
+                    reopenAfterRadiusPreview: () =>
                     {
-                        if (!canEstablish) return;
+                        Dialog_OutpostSelection reopened;
                         if (IsTypeChange)
-                        {
-                            ConfirmTypeChange(def);
-                            return;
-                        }
-                        if (IsTileFirstRemoteEstablish)
-                        {
-                            Find.WindowStack.Add(new Window_RemoteEstablishPawns(tile, def));
-                            Close();
-                            return;
-                        }
-                        if (IsRemoteEstablish)
-                        {
-                            RemoteOutpostEstablishUtility.LaunchAfterOptionalCarryConfirm(
-                                tile, def, remoteEstablishOrigin, remoteEstablishEntries,
-                                onSuccess: () => Close(),
-                                onFail: fail => Messages.Message(
-                                    fail ?? "TSA_WD_RemoteEstablish_Failed".Translate(),
-                                    MessageTypeDefOf.RejectInput, false),
-                                onCancel: () =>
-                                {
-                                    // Back to All Player Pawns so the player can change who is sent.
-                                    Close();
-                                    Find.WindowStack.Add(new Window_AllPlayerPawns());
-                                },
-                                viaDropPod: PlayerPawnDropPodUtility.AdHocViaDropPod);
-                            return;
-                        }
-                        FinalizeOutpost(def);
-                        Close();
+                            reopened = new Dialog_OutpostSelection(typeChangeOutpost);
+                        else
+                            reopened = new Dialog_OutpostSelection(
+                                tile,
+                                originalName,
+                                ruinsId,
+                                tier,
+                                conquestContext,
+                                fromCaravan,
+                                requirementsPreviewOnly: false,
+                                remoteEstablishEntries: remoteEstablishEntries,
+                                remoteEstablishOrigin: remoteEstablishOrigin,
+                                tileFirstRemoteEstablish: tileFirstRemoteEstablish);
+                        reopened.PreferSelection(preferDefName);
+                        return reopened;
                     });
             }
             else

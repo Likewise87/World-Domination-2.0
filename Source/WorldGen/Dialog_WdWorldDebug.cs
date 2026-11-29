@@ -570,7 +570,7 @@ namespace TSA_WorldDomination
                 "Click water-adjacent banks to place a stone bridge span.",
                 DebugDashKind.SelfManaged, WD_WorldDebugOps.BeginPlaceBridge);
             Add(fortsTools, "Place trench", IconConfig,
-                "Click two neighboring tiles to place a trench edge owned by the nearest player outpost.",
+                "Click start then end to dig a trench path from the nearest player outpost hub (same rules as normal dig).",
                 DebugDashKind.SelfManaged, WD_WorldDebugOps.BeginPlaceTrench);
             Add(fortsTools, "Wipe trench owner", IconDelete,
                 "Click a trench tile to wipe all trenches owned by that arm's owner.",

@@ -45,6 +45,17 @@ namespace TSA_WorldDomination
 
         public static bool PlayerKnowsTraveler(WorldObject_Traveler t) => PlayerKnows(t);
 
+        /// <summary>
+        /// Nearby world-event letters: when player FoW is on, only notify for sites the player already knows.
+        /// Callers still apply notification radius and the per-event checkbox. Omniscient when FoW is off.
+        /// </summary>
+        public static bool ShouldNotifyNearbyWorldObject(WorldObject wo)
+        {
+            if (wo == null || wo.Destroyed) return false;
+            if (!PlayerFogActive) return true;
+            return PlayerKnows(wo);
+        }
+
         /// <summary>Whether letters/alerts may jump or LookTarget this object.</summary>
         public static bool CanJumpOrLookTarget(WorldObject wo)
         {

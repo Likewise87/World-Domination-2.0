@@ -280,7 +280,10 @@ namespace TSA_WorldDomination
             string establishLabel,
             bool canEstablish,
             string blockReason,
-            Action onEstablish)
+            Action onEstablish,
+            int foundingTile = -1,
+            Action closeForRadiusPreview = null,
+            Func<Window> reopenAfterRadiusPreview = null)
         {
             if (def == null) return y;
 
@@ -323,13 +326,37 @@ namespace TSA_WorldDomination
                 y = DrawPreviewModeStatusBox(x, y, w) + DetailSectionGap;
             else
             {
-                Rect actionRect = new Rect(x, y, w, EstablishButtonH);
+                bool showRadiusPreview = foundingTile >= 0
+                    && closeForRadiusPreview != null
+                    && reopenAfterRadiusPreview != null
+                    && OutpostEstablishRadiusPreview.TryResolve(def, out _, out _, out _);
+                const float previewGap = 4f;
+                float previewW = showRadiusPreview ? EstablishButtonH : 0f;
+                float actionW = showRadiusPreview ? w - previewGap - previewW : w;
+
+                Rect actionRect = new Rect(x, y, actionW, EstablishButtonH);
                 GUI.enabled = canEstablish;
                 if (Widgets.ButtonText(actionRect, establishLabel))
                     onEstablish?.Invoke();
                 GUI.enabled = true;
                 if (!canEstablish && !string.IsNullOrEmpty(blockReason))
                     TooltipHandler.TipRegion(actionRect, blockReason);
+
+                if (showRadiusPreview)
+                {
+                    Rect previewRect = new Rect(x + actionW + previewGap, y, previewW, EstablishButtonH);
+                    if (Widgets.ButtonImage(previewRect, OutpostEstablishRadiusPreview.ButtonIcon))
+                    {
+                        OutpostEstablishRadiusPreview.Begin(
+                            foundingTile,
+                            def,
+                            closeForRadiusPreview,
+                            reopenAfterRadiusPreview,
+                            onEstablish);
+                    }
+                    TooltipHandler.TipRegion(previewRect, "TSA_WD_Establish_PreviewRadiusTip".Translate());
+                }
+
                 y += EstablishButtonH + DetailSectionGap;
             }
 

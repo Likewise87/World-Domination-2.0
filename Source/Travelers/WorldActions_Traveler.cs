@@ -2369,12 +2369,13 @@ namespace TSA_WorldDomination
             var seth = WorldDominationMod.settings;
             if (seth == null || !seth.notifyNewSettlement) return;
             if (!WD_NotifyProximity.IsWithinPlayerNotificationRadius(settlement.Tile)) return;
+            if (!WdPlayerIntel.ShouldNotifyNearbyWorldObject(settlement)) return;
             string factionName = settlement.Faction?.Name ?? "Unknown";
             Find.LetterStack.ReceiveLetter(
                 "TSA_WD_Letter_NewSettlement_Label".Translate(),
-                "TSA_WD_Letter_NewSettlement_Text".Translate(settlement.LabelCap, factionName),
+                "TSA_WD_Letter_NewSettlement_Text".Translate(WdPlayerIntel.LabelForLetter(settlement), factionName),
                 LetterDefOf.NeutralEvent,
-                new GlobalTargetInfo(settlement));
+                WdPlayerIntel.LookTargetsOrNull(settlement));
         }
 
         private static void ExecuteRoadPaving(WorldObject_Traveler traveler, int previousTileId)

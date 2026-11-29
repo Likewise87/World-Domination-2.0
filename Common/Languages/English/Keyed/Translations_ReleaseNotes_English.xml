@@ -1,6 +1,17 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <LanguageData>
   <!-- World Domination release notes -->
+  <TSA_WD_Update_2_3_80_Title>Trench fixes, Outpost radius preview</TSA_WD_Update_2_3_80_Title>
+  <TSA_WD_Update_2_3_80_Body><![CDATA[
+<size=16><b>2.3.80 - Trench fixes, Outpost radius preview</b></size>\n
+<color=#00FFFFFF>Release date: November 29th 2026</color>\n
+------------------------------\n
+!!!Changes apply to the 1.7 version only!!!\n
+• Trenches can now be reconnected as long as they belong to the same outpost. Trenches and roads may now cross much more easily. You may now remove any trench tile. If this cuts off subsequent tiles those will be auto removed as well. Cost and time for removing the trench tile both factor this in (one dirt-road segment each).\n
+• New feature: when building an outpost you can now preview the radius if it has a special one, such as food supply for farms, rapid response, artillery, warehouse, or power plant.\n
+• Quests, sites, and founding no longer pick tiles that already have WD fortifications (traps, road blocks, trenches, AT, advanced buildings, Watch Towers), and water tiles stay invalid even when WD bridges make them passable.\n
+• The notifications about nearby founded settlements now factor in whether you can see that world tile (with Fog of War active).\n
+]]></TSA_WD_Update_2_3_80_Body>
   <TSA_WD_Update_2_3_79_Title>NPC fortification tweaks &amp; more</TSA_WD_Update_2_3_79_Title>
   <TSA_WD_Update_2_3_79_Body><![CDATA[
 <size=16><b>2.3.79 - NPC fortification tweaks & more</b></size>\n

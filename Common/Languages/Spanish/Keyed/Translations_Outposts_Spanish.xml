@@ -1169,11 +1169,11 @@
   <TSA_WD_Req_WaivedConquestResearch>La investigación no es necesaria al fundar desde un asentamiento conquistado.</TSA_WD_Req_WaivedConquestResearch>
   <TSA_WD_RoadAlreadyBuilt_Refunded>El equipo de {0} encontró la carretera ya terminada. Fuerza reembolsada.</TSA_WD_RoadAlreadyBuilt_Refunded>
   <TSA_WD_RoadAlreadyExists>Ya existe una carretera en esta casilla</TSA_WD_RoadAlreadyExists>
-  <TSA_WD_RoadBlockedByTrench>Esa ruta sigue una trinchera o se une demasiado en paralelo. Cruza solo en ángulo casi recto en una casilla compartida, o quita la trinchera / elige otra ruta.</TSA_WD_RoadBlockedByTrench>
+  <TSA_WD_RoadBlockedByTrench>Esa carretera usa el mismo enlace que una trinchera. Cruza en una casilla compartida por cualquier otro borde, o quita la trinchera / elige otra ruta.</TSA_WD_RoadBlockedByTrench>
   <TSA_WD_Letter_RoadCancelledByTrench_Label>Proyecto de carretera cancelado</TSA_WD_Letter_RoadCancelledByTrench_Label>
-  <TSA_WD_Letter_RoadCancelledByTrench_Text>{0} canceló su misión de construcción de carretera porque la ruta seguía una trinchera o no podía cruzarla limpiamente.</TSA_WD_Letter_RoadCancelledByTrench_Text>
+  <TSA_WD_Letter_RoadCancelledByTrench_Text>{0} canceló su misión de construcción de carretera porque la ruta usaba un enlace de trinchera.</TSA_WD_Letter_RoadCancelledByTrench_Text>
   <TSA_WD_Letter_TrenchCancelledByRoad_Label>Proyecto de trinchera cancelado</TSA_WD_Letter_TrenchCancelledByRoad_Label>
-  <TSA_WD_Letter_TrenchCancelledByRoad_Text>{0} canceló su excavación de trinchera porque la ruta seguía una carretera o no podía cruzarla limpiamente.</TSA_WD_Letter_TrenchCancelledByRoad_Text>
+  <TSA_WD_Letter_TrenchCancelledByRoad_Text>{0} canceló su excavación de trinchera porque la ruta usaba un enlace de carretera.</TSA_WD_Letter_TrenchCancelledByRoad_Text>
   <TSA_WD_RoadAlreadyInProgress>Construcción ya en curso. Cancela el proyecto actual para fijar un nuevo objetivo.</TSA_WD_RoadAlreadyInProgress>
   <TSA_WD_RoadAsphalt>Carretera de asfalto</TSA_WD_RoadAsphalt>
   <TSA_WD_RoadAsphalt_Disabled>Carretera de asfalto (Se necesita {1} en Construcción, actual: {0})</TSA_WD_RoadAsphalt_Disabled>
@@ -2377,17 +2377,22 @@
 
   <!-- Trench defenses — action labels: singular (match Construir carretera) -->
   <TSA_WD_BuildTrench>Construir trinchera</TSA_WD_BuildTrench>
-  <TSA_WD_BuildTrenchDesc>Excava brazos de trinchera exclusivos desde este puesto (radios en polilínea, máx. {0} casillas). Cuesta {1} madera por segmento. Clic en una punta de trinchera para extenderla, Mayúsculas+clic para puntos, luego clic en una casilla vacía para terminar. Las columnas hostiles que pisen tus trincheras abren un diálogo de defensa.</TSA_WD_BuildTrenchDesc>
+  <TSA_WD_BuildTrenchDesc>Excava brazos de trinchera desde este puesto (máx. {0} casillas). Cuesta {1} madera por segmento. Cruza carreteras en una casilla compartida por otro borde. Clic para cavar o reconectar tus propios brazos (bucles OK). Mayúsculas+clic para puntos. Las columnas hostiles en tus trincheras abren un diálogo de defensa.</TSA_WD_BuildTrenchDesc>
   <TSA_WD_Trench_OutpostOnly>Las trincheras solo se pueden construir desde puestos de avanzada del jugador.</TSA_WD_Trench_OutpostOnly>
-  <TSA_WD_Trench_WaypointTip>Clic en punta o brazo medio para extender/ramificar · Mayúsculas+clic puntos · Clic en casilla vacía para cavar</TSA_WD_Trench_WaypointTip>
+  <TSA_WD_Trench_WaypointTip>Clic para cavar, extender, ramificar o reconectar. Mayúsculas+clic añade puntos.</TSA_WD_Trench_WaypointTip>
   <TSA_WD_Trench_WaypointAdded>Punto {0} añadido. Mayúsculas+clic para más, o clic para confirmar destino.</TSA_WD_Trench_WaypointAdded>
-  <TSA_WD_Trench_TipSelected>Punto de trinchera seleccionado: haz clic en una casilla vacía para extender o ramificar (T).</TSA_WD_Trench_TipSelected>
-  <TSA_WD_Trench_NeedNewDig>Elige una casilla vacía más allá de una punta o brazo medio para extender/ramificar, o cava un brazo nuevo desde el puesto.</TSA_WD_Trench_NeedNewDig>
+  <TSA_WD_Trench_TipSelected>Punto de trinchera seleccionado. Clic en casilla vacía para extender o ramificar, o en otra de tus trincheras para reconectar.</TSA_WD_Trench_TipSelected>
+  <TSA_WD_Trench_NeedNewDig>Elige una casilla vacía para cavar, o otra de tus trincheras para reconectar.</TSA_WD_Trench_NeedNewDig>
   <TSA_WD_Trench_WaypointLabel>Puntos: {0} (Mayúsculas+clic para añadir, clic para terminar)</TSA_WD_Trench_WaypointLabel>
-  <TSA_WD_Trench_NoLoop>Las trincheras no pueden formar bucles ni repetir una casilla.</TSA_WD_Trench_NoLoop>
-  <TSA_WD_Trench_NoOverlap>Las trincheras no pueden solaparse ni unirse a otro brazo.</TSA_WD_Trench_NoOverlap>
+  <TSA_WD_Trench_NoLoop>No se puede reutilizar esa casilla como punto en esta ruta.</TSA_WD_Trench_NoLoop>
+  <TSA_WD_Trench_NoOverlap>No se puede cavar en la trinchera de otro sitio.</TSA_WD_Trench_NoOverlap>
   <TSA_WD_RemoveTrench>Quitar trinchera</TSA_WD_RemoveTrench>
-  <TSA_WD_RemoveTrenchDesc>Quita brazos de trinchera solo de punta a hub (primero la punta exterior).</TSA_WD_RemoveTrenchDesc>
+  <TSA_WD_RemoveTrenchDesc>Clic en una casilla de trinchera para cortarla. Los segmentos desconectados del puesto también se quitan. Tiempo y fuerza de expedición escalan con los segmentos eliminados (un segmento de camino de tierra cada uno).</TSA_WD_RemoveTrenchDesc>
+  <TSA_WD_ClearAllTrenches>Quitar todas las trincheras</TSA_WD_ClearAllTrenches>
+  <TSA_WD_ClearAllTrenchesDesc>Quita toda la red de trincheras punta a punta. Cada punta cuesta un segmento de fuerza de expedición.</TSA_WD_ClearAllTrenchesDesc>
+  <TSA_WD_Trench_ClearTargetTip>Clic en una casilla de trinchera para cortar. Tiempo y fuerza escalan con los segmentos eliminados.</TSA_WD_Trench_ClearTargetTip>
+  <TSA_WD_Trench_ClearPreview>Quita {0} segmentos.</TSA_WD_Trench_ClearPreview>
+  <TSA_WD_Trench_CannotClearHub>No se puede limpiar la casilla del puesto. Clic en una trinchera, o usa Quitar todas las trincheras.</TSA_WD_Trench_CannotClearHub>
   <TSA_WD_CancelTrench>Cancelar excavación de trinchera</TSA_WD_CancelTrench>
   <TSA_WD_CancelTrenchRemoval>Cancelar retirada de trinchera</TSA_WD_CancelTrenchRemoval>
   <TSA_WD_CancelTrenchDesc>Aborta el proyecto de trinchera activo y llama a la cuadrilla.</TSA_WD_CancelTrenchDesc>
@@ -2395,7 +2400,7 @@
   <TSA_WD_Trench_NeedPassableLand>Las trincheras requieren tierra transitable (sin agua ni terreno intransitable).</TSA_WD_Trench_NeedPassableLand>
   <TSA_WD_Trench_NotOnHub>La casilla del hub no puede ser trinchera.</TSA_WD_Trench_NotOnHub>
   <TSA_WD_Trench_AlreadyTrench>Esa casilla ya tiene trinchera.</TSA_WD_Trench_AlreadyTrench>
-  <TSA_WD_Trench_BlockedByRoad>No se puede cavar a lo largo de una carretera ni unirse demasiado en paralelo. Cruza solo en ángulo casi recto en una casilla compartida.</TSA_WD_Trench_BlockedByRoad>
+  <TSA_WD_Trench_BlockedByRoad>No se puede cavar en el mismo enlace que una carretera. Cruza en una casilla compartida por cualquier otro borde.</TSA_WD_Trench_BlockedByRoad>
   <TSA_WD_Trench_BlockedByFort>Quita fortificaciones antes de cavar una trinchera.</TSA_WD_Trench_BlockedByFort>
   <TSA_WD_Trench_BlockedByBridge>No se puede cavar una trinchera en una casilla de puente.</TSA_WD_Trench_BlockedByBridge>
   <TSA_WD_Trench_BlockedByWorldObject>Bloqueado por {0}.</TSA_WD_Trench_BlockedByWorldObject>
@@ -2407,13 +2412,13 @@
   <TSA_WD_Trench_ForeignNetwork>Esa trinchera pertenece a otro sitio.</TSA_WD_Trench_ForeignNetwork>
   <TSA_WD_Trench_MustTouchHub>Los brazos nuevos deben empezar con el primer segmento desde este sitio.</TSA_WD_Trench_MustTouchHub>
   <TSA_WD_Trench_NoBranch>No se puede cavar desde esa casilla de trinchera.</TSA_WD_Trench_NoBranch>
-  <TSA_WD_Trench_MaxDegree>Ese cruce ya tiene tres brazos (sin cruces en X).</TSA_WD_Trench_MaxDegree>
+  <TSA_WD_Trench_MaxDegree>Ese cruce ya tiene el máximo de brazos de trinchera.</TSA_WD_Trench_MaxDegree>
   <TSA_WD_Trench_ArmTooClose>Deja al menos una casilla vacía entre brazos de trinchera separados.</TSA_WD_Trench_ArmTooClose>
   <TSA_WD_Trench_NoMerge>Las trincheras no pueden fusionarse ni formar bucles.</TSA_WD_Trench_NoMerge>
   <TSA_WD_Trench_NoTrench>No hay trinchera ahí.</TSA_WD_Trench_NoTrench>
-  <TSA_WD_Trench_RemoveTipOnly>Quita solo desde la punta del brazo hacia el hub.</TSA_WD_Trench_RemoveTipOnly>
+  <TSA_WD_Trench_RemoveTipOnly>No se puede limpiar la casilla del puesto. Clic en una trinchera, o usa Quitar todas las trincheras.</TSA_WD_Trench_RemoveTipOnly>
   <TSA_WD_Trench_NoneOwned>Este sitio no posee trincheras.</TSA_WD_Trench_NoneOwned>
-  <TSA_WD_Trench_InvalidPath>No se pudo planear una ruta de trinchera válida (tierra, exclusividad, separación o límite de cruce).</TSA_WD_Trench_InvalidPath>
+  <TSA_WD_Trench_InvalidPath>No se pudo planear una ruta de trinchera válida (tierra, exclusividad, enlace de carretera o límite de cruce).</TSA_WD_Trench_InvalidPath>
   <TSA_WD_Trench_BuildStarted>Excavación de trinchera iniciada en {0}.</TSA_WD_Trench_BuildStarted>
   <TSA_WD_Trench_RemovalStarted>Retirada de trinchera iniciada en {0}.</TSA_WD_Trench_RemovalStarted>
   <TSA_WD_Trench_BuildComplete>Trinchera terminada en {0}.</TSA_WD_Trench_BuildComplete>

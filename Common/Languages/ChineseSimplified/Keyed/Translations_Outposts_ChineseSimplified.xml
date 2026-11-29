@@ -1169,11 +1169,11 @@
   <TSA_WD_Req_WaivedConquestResearch>从被征服的据点建立时不需要研究。</TSA_WD_Req_WaivedConquestResearch>
   <TSA_WD_RoadAlreadyBuilt_Refunded>{0} 施工队发现道路已建成。实力已退还。</TSA_WD_RoadAlreadyBuilt_Refunded>
   <TSA_WD_RoadAlreadyExists>此格已有道路</TSA_WD_RoadAlreadyExists>
-  <TSA_WD_RoadBlockedByTrench>该道路沿战壕壕沟而行或交角过浅。仅可在共享格近直角穿越，或先拆除战壕/另选路线。</TSA_WD_RoadBlockedByTrench>
+  <TSA_WD_RoadBlockedByTrench>该道路与战壕共用同一条边。可在共享格用其他边穿越，或先拆除战壕/另选路线。</TSA_WD_RoadBlockedByTrench>
   <TSA_WD_Letter_RoadCancelledByTrench_Label>道路工程已取消</TSA_WD_Letter_RoadCancelledByTrench_Label>
-  <TSA_WD_Letter_RoadCancelledByTrench_Text>{0} 取消了道路修建任务，因为路线沿战壕而行或无法干净穿越。</TSA_WD_Letter_RoadCancelledByTrench_Text>
+  <TSA_WD_Letter_RoadCancelledByTrench_Text>{0} 取消了道路修建任务，因为路线使用了战壕边。</TSA_WD_Letter_RoadCancelledByTrench_Text>
   <TSA_WD_Letter_TrenchCancelledByRoad_Label>战壕工程已取消</TSA_WD_Letter_TrenchCancelledByRoad_Label>
-  <TSA_WD_Letter_TrenchCancelledByRoad_Text>{0} 取消了挖壕任务，因为路线沿道路而行或无法干净穿越。</TSA_WD_Letter_TrenchCancelledByRoad_Text>
+  <TSA_WD_Letter_TrenchCancelledByRoad_Text>{0} 取消了挖壕任务，因为路线使用了道路边。</TSA_WD_Letter_TrenchCancelledByRoad_Text>
   <TSA_WD_RoadAlreadyInProgress>施工已在进行。取消当前项目以设置新目标。</TSA_WD_RoadAlreadyInProgress>
   <TSA_WD_RoadAsphalt>沥青路</TSA_WD_RoadAsphalt>
   <TSA_WD_RoadAsphalt_Disabled>沥青路(需 {1} 建造技能,当前:{0})</TSA_WD_RoadAsphalt_Disabled>
@@ -2377,17 +2377,22 @@
 
   <!-- Trench defenses -->
   <TSA_WD_BuildTrench>修建战壕</TSA_WD_BuildTrench>
-  <TSA_WD_BuildTrenchDesc>从此前哨挖出独占战壕支线（折线辐条，最多 {0} 格）。每段消耗 {1} 木材。点击已有战壕尖端以延长该支线，Shift+点击设航点，再点击空地确认。敌对纵队踩上你的战壕时会弹出防御选择。</TSA_WD_BuildTrenchDesc>
+  <TSA_WD_BuildTrenchDesc>从此前哨挖战壕支线（最多 {0} 格）。每段消耗 {1} 木材。可在共享格用其他边穿越道路。点击开挖或重连自己的支线（允许成环）。Shift+点击设航点。敌对纵队踩上你的战壕时会弹出防御选择。</TSA_WD_BuildTrenchDesc>
   <TSA_WD_Trench_OutpostOnly>战壕只能由玩家前哨建造。</TSA_WD_Trench_OutpostOnly>
-  <TSA_WD_Trench_WaypointTip>点击尖端或中段以延长/分叉 · Shift+点击航点 · 点击空地开挖</TSA_WD_Trench_WaypointTip>
+  <TSA_WD_Trench_WaypointTip>点击开挖、延长、分叉或重连。Shift+点击添加航点。</TSA_WD_Trench_WaypointTip>
   <TSA_WD_Trench_WaypointAdded>已添加航点 {0}。继续 Shift+点击，或点击确认终点。</TSA_WD_Trench_WaypointAdded>
-  <TSA_WD_Trench_TipSelected>已选中战壕点：再点击空地以延长或分叉（T）。</TSA_WD_Trench_TipSelected>
-  <TSA_WD_Trench_NeedNewDig>请选择尖端或中段之外的空地以延长/分叉，或从前哨新挖一条支线。</TSA_WD_Trench_NeedNewDig>
+  <TSA_WD_Trench_TipSelected>已选中战壕点。再点击空地延长或分叉，或点击你的另一处战壕以重连。</TSA_WD_Trench_TipSelected>
+  <TSA_WD_Trench_NeedNewDig>请选择空地开挖，或选择你的另一处战壕以重连。</TSA_WD_Trench_NeedNewDig>
   <TSA_WD_Trench_WaypointLabel>航点：{0}（Shift+点击添加，点击完成）</TSA_WD_Trench_WaypointLabel>
-  <TSA_WD_Trench_NoLoop>战壕不能成环或重复经过同一格。</TSA_WD_Trench_NoLoop>
-  <TSA_WD_Trench_NoOverlap>战壕不能重叠或并入另一条支线。</TSA_WD_Trench_NoOverlap>
+  <TSA_WD_Trench_NoLoop>不能在此路径中将该格重复用作航点。</TSA_WD_Trench_NoLoop>
+  <TSA_WD_Trench_NoOverlap>不能挖入其他地点的战壕。</TSA_WD_Trench_NoOverlap>
   <TSA_WD_RemoveTrench>拆除战壕</TSA_WD_RemoveTrench>
-  <TSA_WD_RemoveTrenchDesc>只能从支线尖端向枢纽拆除（先拆最外端）。</TSA_WD_RemoveTrenchDesc>
+  <TSA_WD_RemoveTrenchDesc>点击战壕格切断。与前哨断开的段也会清除。耗时与远征实力均按拆除段数计（每段等同一段土路）。</TSA_WD_RemoveTrenchDesc>
+  <TSA_WD_ClearAllTrenches>清除全部战壕</TSA_WD_ClearAllTrenches>
+  <TSA_WD_ClearAllTrenchesDesc>按尖端逐段拆除整张战壕网。每个尖端消耗一段远征实力。</TSA_WD_ClearAllTrenchesDesc>
+  <TSA_WD_Trench_ClearTargetTip>点击战壕格切断。耗时与实力按拆除段数计。</TSA_WD_Trench_ClearTargetTip>
+  <TSA_WD_Trench_ClearPreview>将清除 {0} 段。</TSA_WD_Trench_ClearPreview>
+  <TSA_WD_Trench_CannotClearHub>不能清除前哨格。请点击战壕格，或使用清除全部战壕。</TSA_WD_Trench_CannotClearHub>
   <TSA_WD_CancelTrench>取消战壕挖掘</TSA_WD_CancelTrench>
   <TSA_WD_CancelTrenchRemoval>取消战壕拆除</TSA_WD_CancelTrenchRemoval>
   <TSA_WD_CancelTrenchDesc>中止进行中的战壕工程并召回施工队。</TSA_WD_CancelTrenchDesc>
@@ -2395,7 +2400,7 @@
   <TSA_WD_Trench_NeedPassableLand>战壕需要可通行陆地（不可是水域或不可通行地）。</TSA_WD_Trench_NeedPassableLand>
   <TSA_WD_Trench_NotOnHub>枢纽格本身不能是战壕。</TSA_WD_Trench_NotOnHub>
   <TSA_WD_Trench_AlreadyTrench>该格已有战壕。</TSA_WD_Trench_AlreadyTrench>
-  <TSA_WD_Trench_BlockedByRoad>不能沿道路挖掘或过浅汇合。仅可在共享格近直角穿越。</TSA_WD_Trench_BlockedByRoad>
+  <TSA_WD_Trench_BlockedByRoad>不能在与道路相同的边上挖掘。可在共享格用其他边穿越。</TSA_WD_Trench_BlockedByRoad>
   <TSA_WD_Trench_BlockedByFort>请先清除工事再挖战壕。</TSA_WD_Trench_BlockedByFort>
   <TSA_WD_Trench_BlockedByBridge>不能在桥梁格挖掘战壕。</TSA_WD_Trench_BlockedByBridge>
   <TSA_WD_Trench_BlockedByWorldObject>被 {0} 阻挡。</TSA_WD_Trench_BlockedByWorldObject>
@@ -2407,13 +2412,13 @@
   <TSA_WD_Trench_ForeignNetwork>那条战壕属于其他地点。</TSA_WD_Trench_ForeignNetwork>
   <TSA_WD_Trench_MustTouchHub>新支线的第一段必须从本地块出发。</TSA_WD_Trench_MustTouchHub>
   <TSA_WD_Trench_NoBranch>不能从该战壕格开挖。</TSA_WD_Trench_NoBranch>
-  <TSA_WD_Trench_MaxDegree>该交叉口已有三条支线（不允许 X 交叉）。</TSA_WD_Trench_MaxDegree>
+  <TSA_WD_Trench_MaxDegree>该交叉口的战壕支线已达上限。</TSA_WD_Trench_MaxDegree>
   <TSA_WD_Trench_ArmTooClose>分开的战壕支线之间至少留一格空地。</TSA_WD_Trench_ArmTooClose>
   <TSA_WD_Trench_NoMerge>战壕不能合并或成环。</TSA_WD_Trench_NoMerge>
   <TSA_WD_Trench_NoTrench>那里没有战壕。</TSA_WD_Trench_NoTrench>
-  <TSA_WD_Trench_RemoveTipOnly>只能从支线尖端向枢纽拆除。</TSA_WD_Trench_RemoveTipOnly>
+  <TSA_WD_Trench_RemoveTipOnly>不能清除前哨格。请点击战壕格，或使用清除全部战壕。</TSA_WD_Trench_RemoveTipOnly>
   <TSA_WD_Trench_NoneOwned>此地没有所属战壕。</TSA_WD_Trench_NoneOwned>
-  <TSA_WD_Trench_InvalidPath>无法规划有效战壕路径（陆地、独占、间距或交叉口限制）。</TSA_WD_Trench_InvalidPath>
+  <TSA_WD_Trench_InvalidPath>无法规划有效战壕路径（陆地、独占、道路边或交叉口限制）。</TSA_WD_Trench_InvalidPath>
   <TSA_WD_Trench_BuildStarted>{0} 已开始挖掘战壕。</TSA_WD_Trench_BuildStarted>
   <TSA_WD_Trench_RemovalStarted>{0} 已开始拆除战壕。</TSA_WD_Trench_RemovalStarted>
   <TSA_WD_Trench_BuildComplete>{0} 的战壕已完工。</TSA_WD_Trench_BuildComplete>

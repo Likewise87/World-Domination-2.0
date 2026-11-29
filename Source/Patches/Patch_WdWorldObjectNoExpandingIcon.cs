@@ -87,6 +87,8 @@ namespace TSA_WorldDomination
         {
             if (HideShellAtFarZoom(wo) || HideAtTurretWhenFortificationsHidden(wo))
                 return true;
+            if (OutpostEstablishRadiusPreview.ShouldHideWorldObjectIcon(wo))
+                return true;
             if (WdFowDraw.DrawFogForCurrentView)
             {
                 var intel = WorldComponent_SettlementIntel.Get();
