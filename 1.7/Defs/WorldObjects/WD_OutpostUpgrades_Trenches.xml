@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Defs>
+
+  <!-- 1.7-only: uses trenchBuildRadiusBonus (absent on frozen 1.6 DLL). -->
+  <TSA_WorldDomination.OutpostUpgradeDef>
+    <defName>TSA_WD_Upgrade_ImprovedTrenchBuilding</defName>
+    <label>Improved trench building</label>
+    <description>Extends trench build range and hardens trench Auto defense for this site.</description>
+    <imagePath>UI/Commands/Build_Trench</imagePath>
+    <category>Trenches</category>
+    <upgradeLineId>Line_ImprovedTrenchBuilding</upgradeLineId>
+    <lineTier>1</lineTier>
+    <outpostApplicability>All</outpostApplicability>
+    <defensiveStrengthBonus>100</defensiveStrengthBonus>
+    <trenchBuildRadiusBonus>2</trenchBuildRadiusBonus>
+    <cost>
+      <li><thingDef>ComponentIndustrial</thingDef><count>6</count></li>
+      <li><thingDef>WoodLog</thingDef><count>300</count></li>
+    </cost>
+  </TSA_WorldDomination.OutpostUpgradeDef>
+
+</Defs>

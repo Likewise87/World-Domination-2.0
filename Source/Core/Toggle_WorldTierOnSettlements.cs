@@ -286,71 +286,12 @@ namespace TSA_WorldDomination
             options.Add(new FloatMenuOption(labelKey.Translate(), () => OpenWdWorldMapMenu()));
         }
 
-        /// <summary>Debug-only: View World as faction + Show FoW session toggles.</summary>
-        public static void OpenViewWorldAsFloatMenu()
+        /// <summary>Debug-only: session toggle for FoW tile/icon draw visibility.</summary>
+        public static void ToggleFogOfWarVisibility()
         {
-            var opts = new List<FloatMenuOption>();
-            opts.Add(MakeCheckboxMenuOption(
-                "TSA_WD_Intel_ShowFogOfWar".Translate(),
-                WdFowDraw.ShowFogOfWar,
-                () =>
-                {
-                    WdFowDraw.SetShowFogOfWar(!WdFowDraw.ShowFogOfWar);
-                    OpenViewWorldAsFloatMenu();
-                },
-                "TSA_WD_Intel_ShowFogOfWarTip"));
-
-            Faction player = Faction.OfPlayerSilentFail;
-            if (player != null)
-            {
-                string playerLabel = WdFowDraw.IsViewingAsPlayer
-                    ? "TSA_WD_Intel_ViewAsPlayerSelected".Translate(player.Name).ToString()
-                    : player.Name;
-                opts.Add(new FloatMenuOption(
-                    playerLabel,
-                    () => WdFowDraw.SetViewFaction(null),
-                    player.def?.FactionIcon,
-                    player.Color)
-                {
-                    tooltip = "TSA_WD_Intel_ViewAsPlayerTip".Translate()
-                });
-            }
-
-            List<Faction> factions = Find.FactionManager?.AllFactionsListForReading;
-            if (factions != null)
-            {
-                var ordered = new List<Faction>();
-                for (int i = 0; i < factions.Count; i++)
-                {
-                    Faction f = factions[i];
-                    if (f == null || f.def == null || f.IsPlayer || f.def.hidden || f.temporary) continue;
-                    ordered.Add(f);
-                }
-                ordered.Sort((a, b) => string.CompareOrdinal(a.Name, b.Name));
-
-                Faction current = WdFowDraw.ViewFaction;
-                for (int i = 0; i < ordered.Count; i++)
-                {
-                    Faction f = ordered[i];
-                    string name = f.defeated
-                        ? "TSA_WD_Intel_ViewAsFactionDefeated".Translate(f.Name).ToString()
-                        : f.Name;
-                    if (current == f)
-                        name = "TSA_WD_Intel_ViewAsFactionSelected".Translate(name).ToString();
-                    Faction captured = f;
-                    opts.Add(new FloatMenuOption(
-                        name,
-                        () => WdFowDraw.SetViewFaction(captured),
-                        captured.def?.FactionIcon,
-                        captured.Color)
-                    {
-                        tooltip = "TSA_WD_Intel_ViewAsTip".Translate()
-                    });
-                }
-            }
-
-            if (opts.Count == 0) return;
-            Find.WindowStack.Add(new FloatMenu(opts));
+            bool next = !WdFowDraw.ShowFogOfWar;
+            WdFowDraw.SetShowFogOfWar(next);
+            NotifyWorldMapToggle("TSA_WD_Intel_ShowFogOfWar".Translate(), next);
         }
 
         private static void AddProductivityOverlayToggle(List<FloatMenuOption> options, WD_ProductivityOverlayMode mode, string labelKey, string tipKey, string hotkey = null)
@@ -486,6 +427,9 @@ namespace TSA_WorldDomination
 
         public static void MarkFortifyBlacklistOverlayDirtyPublic() =>
             MarkFortifyBlacklistOverlayDirty();
+
+        public static void MarkEstablishmentBlockedOverlayDirtyPublic() =>
+            MarkEstablishmentBlockedOverlayDirty();
 
         private static void NotifyWorldMapToggle(string featureLabel, bool enabled)
         {

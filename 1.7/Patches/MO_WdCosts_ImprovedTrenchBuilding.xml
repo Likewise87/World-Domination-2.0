@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+  1.7-only: TSA_WD_Upgrade_ImprovedTrenchBuilding lives under 1.7/Defs (trenchBuildRadiusBonus).
+  Do not put this xpath in Common/Patches — 1.6 + MO would miss the def and error the MO sequence.
+-->
+<Patch>
+  <Operation Class="PatchOperationFindMod">
+    <mods>
+      <li>Medieval Overhaul</li>
+    </mods>
+    <match Class="PatchOperationConditional">
+      <xpath>/Defs/TSA_WorldDomination.OutpostUpgradeDef[defName="TSA_WD_Upgrade_ImprovedTrenchBuilding"]/cost/li[thingDef="ComponentIndustrial"]/thingDef</xpath>
+      <match Class="PatchOperationReplace">
+        <xpath>/Defs/TSA_WorldDomination.OutpostUpgradeDef[defName="TSA_WD_Upgrade_ImprovedTrenchBuilding"]/cost/li[thingDef="ComponentIndustrial"]/thingDef</xpath>
+        <value><thingDef>DankPyon_ComponentBasic</thingDef></value>
+      </match>
+    </match>
+  </Operation>
+</Patch>

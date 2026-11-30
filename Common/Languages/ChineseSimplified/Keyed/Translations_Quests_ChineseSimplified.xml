@@ -4,7 +4,7 @@
   <TSA_WD_FirstOutpost_LetterTextHostile>[faction_name] 已变为敌对。首个前哨请求失败。</TSA_WD_FirstOutpost_LetterTextHostile>
 
   <TSA_WD_Quest_EnableFirstOutpost>首个前哨任务</TSA_WD_Quest_EnableFirstOutpost>
-  <TSA_WD_Quest_EnableFirstOutpostTip>开局 2-5 天后，附近盟友或中立定居点可能请你建立第一个 WD 前哨。完成会获得好感。关闭后不再发出新任务；进行中的任务仍可正常结束。</TSA_WD_Quest_EnableFirstOutpostTip>
+  <TSA_WD_Quest_EnableFirstOutpostTip>开局 8-12 天后，附近盟友或中立定居点可能请你建立第一个 WD 前哨。完成会获得好感。关闭后不再发出新任务；进行中的任务仍可正常结束。</TSA_WD_Quest_EnableFirstOutpostTip>
 
   <TSA_WD_Quest_EnableSpyOpsSettlement>据点间谍行动任务</TSA_WD_Quest_EnableSpyOpsSettlement>
   <TSA_WD_Quest_EnableSpyOpsSettlementTip>第 10-16 天只会提供一次：盟友（否则中立）可能请你削弱一座共同敌对城镇。用玩家商队走到相邻地块，使用散布假情报（社交）或破坏（手工）。不必摧毁该镇。关闭后不再发出；进行中的任务仍可结束。</TSA_WD_Quest_EnableSpyOpsSettlementTip>

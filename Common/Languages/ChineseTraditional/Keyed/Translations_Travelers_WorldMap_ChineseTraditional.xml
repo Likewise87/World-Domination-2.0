@@ -181,6 +181,12 @@
   <TSA_WD_Letter_Interception_Label>旅隊交戰</TSA_WD_Letter_Interception_Label>
   <!-- EN: Your caravan has clashed with a {0} from {1}. Prepare for combat! -->
   <TSA_WD_Letter_Interception_Text>你的旅隊與來自{1}的{0}發生交戰。準備戰鬥！</TSA_WD_Letter_Interception_Text>
+  <!-- EN: Colony trench fight -->
+  <TSA_WD_ColonyTrenchClash_Label>殖民地戰壕戰</TSA_WD_ColonyTrenchClash_Label>
+  <!-- EN: Colony trench fight -->
+  <TSA_WD_Letter_ColonyTrenchClash_Label>殖民地戰壕戰</TSA_WD_Letter_ColonyTrenchClash_Label>
+  <!-- EN: A {0} from {1} has crossed your colony trenches. Prepare for combat! -->
+  <TSA_WD_Letter_ColonyTrenchClash_Text>來自{1}的{0}已越過你的殖民地戰壕。準備戰鬥！</TSA_WD_Letter_ColonyTrenchClash_Text>
   <!-- EN: Camp attack -->
   <TSA_WD_CampClash_Label>營地遇襲</TSA_WD_CampClash_Label>
   <!-- EN: Camp under attack -->

@@ -146,7 +146,8 @@ namespace TSA_WorldDomination
             if (attackerFaction != null)
                 AtTurretUtility.DiscoverOwnedAtsForAttacker(target, attackerFaction);
 
-            var defSnap = Raid_MathSnapshot.BuildDefenders(target, attacker, attackerFaction, objectsWithComp, manager, seth);
+            var defSnap = Raid_MathSnapshot.BuildDefenders(
+                target, attacker, attackerFaction, objectsWithComp, manager, seth, arrivingRaider: traveler);
             float defAgg = defSnap.Total;
 
             // GotBurned: surprise stronger than fogged assess — caution only, do not Discover neighbors.
@@ -170,13 +171,14 @@ namespace TSA_WorldDomination
             BattleMarginTier attSeverity = resolved.attSeverity;
             BattleMarginTier defCoalitionSeverity = resolved.defCoalitionSeverity;
 
-            // Capture "before" with the SAME metric as "after" (total local defense power).
+            // Capture "before" with the SAME metric as "after" (total local defense power / RR traveler strength).
             var defStrengthsBefore = new Dictionary<WorldObject, float>();
             foreach (var wo in fullDefList)
-                defStrengthsBefore[wo] = wo.GetComponent<CompViralSpread>()?.GetTotalLocalDefensePower() ?? 0f;
+                defStrengthsBefore[wo] = RapidResponseLateAssistUtility.StrengthForLog(wo);
 
             // Primary loses a fraction of its whole battlefield (unless conquered); allies risk only their committed detachment.
             ApplyDefenderLosses(defSnap, target, won, defLossPct, seth);
+            RapidResponseLateAssistUtility.ConsumeAssisting(defSnap, defLossPct);
 
             WDVerbose.Msg($"RaidArrival(NPC) {attacker?.LabelCap}->{target.LabelCap}: att={attAgg:F0} def={defAgg:F0} (primary={defSnap.primary.totalLocalDefense:F0}, allies={defSnap.allies.Count}) ratio={ratio:F2} win={winChance:P0} -> {(won ? "WON" : "LOST")} attSev={attSeverity} defCoal={defCoalitionSeverity} attLoss={attLossPct:P0} defLoss={defLossPct:P0}");
 
@@ -271,13 +273,11 @@ namespace TSA_WorldDomination
                 if (outpost.BlocksAutoRaidResolution())
                     return;
 
-                if (outpost.HasLivingManualDefensePawns())
-                {
-                    // Dialog holds traveler data; world object despawn is not a combat wipe.
-                    traveler.suppressDestroyedWorldFx = true;
-                    Find.WindowStack.Add(new Dialog_OutpostDefenseChoice(traveler, outpost, manager));
-                    return;
-                }
+                // Always offer Choice while anything remains on-site or on concurrent maps / virtual strength.
+                // Dialog holds traveler data; world object despawn is not a combat wipe.
+                traveler.suppressDestroyedWorldFx = true;
+                Find.WindowStack.Add(new Dialog_OutpostDefenseChoice(traveler, outpost, manager));
+                return;
             }
 
             ResolvePlayerOutpostRaidArrival(traveler, manager);
@@ -325,10 +325,17 @@ namespace TSA_WorldDomination
             traveler.pather?.StopDead();
             var manager = Find.World?.GetComponent<WorldComponent_SpreadManager>();
 
-            // Player trenches are outpost-owned only (NPC Settlement owners may plug in later).
             if (owner is WorldObject_WD_Outpost outpost && outpost.Faction == Faction.OfPlayer)
             {
                 Find.WindowStack.Add(new Dialog_OutpostDefenseChoice(traveler, outpost, manager, isSkirmishFollowUp: false, isTrenchIntercept: true));
+                return true;
+            }
+
+            if (owner is Settlement colony
+                && colony.Faction == Faction.OfPlayer
+                && !colony.Destroyed)
+            {
+                Find.WindowStack.Add(new Dialog_ColonyTrenchDefenseChoice(traveler, colony, manager));
                 return true;
             }
 
@@ -578,7 +585,9 @@ namespace TSA_WorldDomination
             bool? forcedAttackerWon = null,
             bool suppressOutpostLetter = false,
             bool allowSkirmishRetry = true,
-            HashSet<WorldObject> skipAllyVirtualLoss = null)
+            HashSet<WorldObject> skipAllyVirtualLoss = null,
+            bool preservePlayerOutpostDespiteAttackerWin = false,
+            bool trenchDefenseLetter = false)
         {
             var seth = WorldDominationMod.settings;
             WorldObject attacker = TravelerEndpointUtility.GetRaidAttackerContext(traveler);
@@ -621,7 +630,8 @@ namespace TSA_WorldDomination
             if (attackerFaction != null)
                 AtTurretUtility.DiscoverOwnedAtsForAttacker(target, attackerFaction);
 
-            var defSnap = Raid_MathSnapshot.BuildDefenders(target, attacker, attackerFaction, objectsWithComp, manager, seth);
+            var defSnap = Raid_MathSnapshot.BuildDefenders(
+                target, attacker, attackerFaction, objectsWithComp, manager, seth, arrivingRaider: traveler);
             float finalDefAgg = defSnap.Total;
 
             var fullDefListLocal = new List<WorldObject> { target };
@@ -644,7 +654,7 @@ namespace TSA_WorldDomination
                 && !forcedAttackerWon.HasValue
                 && target is WorldObject_WD_Outpost skirmishOutpost
                 && skirmishOutpost.Faction == Faction.OfPlayer
-                && skirmishOutpost.HasLivingManualDefensePawns())
+                && skirmishOutpost.HasOnSiteLivingManualDefensePawns())
             {
                 WDVerbose.Msg($"RaidArrival(Outpost) skirmish follow-up at {skirmishOutpost.LabelCap}: att={effectiveAttAgg:F0} def={finalDefAgg:F0} ratio={ratio:F2} winChance={winChance:P0}");
                 traveler.suppressDestroyedWorldFx = true;
@@ -655,14 +665,15 @@ namespace TSA_WorldDomination
             if (target is WorldObject_WD_Outpost resolvedOutpost)
                 resolvedOutpost.ClearPendingSkirmishDefense();
 
-            // Capture "before" with the SAME metric as "after" (total local defense power), BEFORE applying losses.
+            // Capture "before" with the SAME metric as "after" (total local defense / RR traveler strength), BEFORE applying losses.
             var defStrengthsBefore = new Dictionary<WorldObject, float>();
             foreach (var wo in fullDefListLocal)
-                defStrengthsBefore[wo] = wo.GetComponent<CompViralSpread>()?.GetTotalLocalDefensePower() ?? 0f;
+                defStrengthsBefore[wo] = RapidResponseLateAssistUtility.StrengthForLog(wo);
 
             // Primary loses a fraction of its whole battlefield (unless conquered); allies risk only their committed detachment.
             // Manual map fights that borrowed real support pawns skip virtual ally loss for those donors.
             ApplyDefenderLosses(defSnap, target, won, defLossPct, seth, skipAllyVirtualLoss);
+            RapidResponseLateAssistUtility.ConsumeAssisting(defSnap, defLossPct);
 
             if (!won && targetComp != null)
             {
@@ -682,7 +693,7 @@ namespace TSA_WorldDomination
             if (won)
             {
                 if (!suppressOutpostLetter)
-                    HandleNotifications(target, attacker, won, attackerFaction, captivesTaken: 0);
+                    HandleNotifications(target, attacker, won, attackerFaction, captivesTaken: 0, trenchDefenseLetter: trenchDefenseLetter);
 
                 int tile = target.Tile;
                 string originalName = (target is Settlement s) ? (s.Name ?? s.LabelCap) : target.LabelCap;
@@ -695,6 +706,32 @@ namespace TSA_WorldDomination
                 if (traveler.raidOrderOutcome == RaidOrderOutcome.AllyClaimsTarget)
                 {
                     ResolveVictory(target, victoryOrigin, manager, traveler.initialStrength, finalDefAgg, ratio, winChance, finalAttDetails, finalDefDetails, attLossPct, defLossPct, efficiency, traveler.contributionFactors, traveler.CachedLaunchTotalTravelTicks, attackerFaction, attSeverity, defCoalitionSeverity, finalAttForceRows, finalDefForceRows);
+                }
+                else if (preservePlayerOutpostDespiteAttackerWin
+                    && targetWasPlayerOwned
+                    && target is WorldObject_WD_Outpost preservedOutpost
+                    && !preservedOutpost.Destroyed)
+                {
+                    // Concurrent trench/hub maps still live: virtual losses only; resume column toward hub.
+                    ApplyLossesAndLog(attacker, target, traveler.raidAttackerList, null, attLossPct, defLossPct,
+                        "TSA_WD_Log_Raid_Successful".Translate(originalName), originalName, manager,
+                        traveler.initialStrength, finalDefAgg, ratio, true, winChance, finalAttDetails, finalDefDetails,
+                        efficiency, traveler.contributionFactors, traveler.CachedLaunchTotalTravelTicks,
+                        attSeverity, defCoalitionSeverity, finalAttForceRows, finalDefForceRows);
+                    if (!traveler.Spawned && Find.WorldObjects != null)
+                    {
+                        if (!traveler.Tile.Valid)
+                            traveler.Tile = preservedOutpost.Tile;
+                        Find.WorldObjects.Add(traveler);
+                    }
+                    WdTrenchInterceptUtility.MarkResolved(traveler, preservedOutpost);
+                    if (traveler.pather != null)
+                        traveler.pather.StartPath(preservedOutpost.Tile);
+                    Messages.Message(
+                        "TSA_WD_OutpostDefense_TrenchLossResumed".Translate(preservedOutpost.LabelCap, traveler.LabelCap),
+                        traveler,
+                        MessageTypeDefOf.NeutralEvent);
+                    return;
                 }
                 else
                 {
@@ -711,6 +748,8 @@ namespace TSA_WorldDomination
                         WorldActions_DesperationRaid.NotifyNpcSettlementLost(lostNpcOutpostPath, attackerFaction);
                     List<Faction> priorRuinKnowers = new List<Faction>(8);
                     WorldObject_WdSettlementRuin.CapturePriorKnowers(target, priorRuinKnowers);
+                    if (targetWasPlayerOwned && target is WorldObject_WD_Outpost dyingOutpost)
+                        WD_MapComponent_OutpostDefense.EvacuateSurvivorsToCaravanBeforeOwnerDestroy(dyingOutpost);
                     target.Destroy();
                     if (targetWasPlayerOwned)
                     {
@@ -756,7 +795,7 @@ namespace TSA_WorldDomination
                 }
 
                 if (!suppressOutpostLetter)
-                    HandleNotifications(target, attacker, won, attackerFaction, captivesTaken);
+                    HandleNotifications(target, attacker, won, attackerFaction, captivesTaken, trenchDefenseLetter: trenchDefenseLetter);
             }
         }
 
@@ -800,6 +839,9 @@ namespace TSA_WorldDomination
             foreach (var a in defSnap.allies)
             {
                 if (a.obj == null) continue;
+                // RR traveler strength is consumed via RapidResponseLateAssistUtility after this method.
+                if (RapidResponseLateAssistUtility.IsRapidResponseAllyEntry(a))
+                    continue;
                 if (skipAllyVirtualLoss != null && skipAllyVirtualLoss.Contains(a.obj))
                     continue;
                 a.obj.GetComponent<CompViralSpread>()?.ReduceOffensiveByAmount(defLossPct * a.committed, true);
@@ -815,8 +857,9 @@ namespace TSA_WorldDomination
             {
                 var wo = fullDefList[i];
                 float b = before.ContainsKey(wo) ? before[wo] : 0f;
-                var woComp = wo.GetComponent<CompViralSpread>();
-                float a = (won && wo == target) ? 0f : (woComp?.GetTotalLocalDefensePower() ?? 0f);
+                float a = (won && wo == target)
+                    ? 0f
+                    : RapidResponseLateAssistUtility.StrengthForLog(wo);
                 string display = $"{wo.LabelCap}: {b:F0} -> {a:F0}";
                 string tip = "TSA_WD_OfCurrentStrength".Translate(b.ToString("F0")) + " → " + "TSA_WD_StrengthAfter".Translate(a.ToString("F0"));
                 list.Add(display + delim + tip);
@@ -1015,7 +1058,13 @@ namespace TSA_WorldDomination
                 WdCommonEnemySettlementQuestHelper.NotifySettlementRemoved(settlement);
         }
 
-        private static void HandleNotifications(WorldObject target, WorldObject attacker, bool won, Faction attackerFactionOverride = null, int captivesTaken = 0)
+        private static void HandleNotifications(
+            WorldObject target,
+            WorldObject attacker,
+            bool won,
+            Faction attackerFactionOverride = null,
+            int captivesTaken = 0,
+            bool trenchDefenseLetter = false)
         {
             if (target.Faction == null || !target.Faction.IsPlayer || target is not WorldObject_WD_Outpost) return;
 
@@ -1023,10 +1072,23 @@ namespace TSA_WorldDomination
             if (won && !(WorldDominationMod.settings?.notifyOutpostDestroyed ?? true)) return;
 
             string attackerName = attacker?.Faction?.Name ?? attackerFactionOverride?.Name ?? "Unknown";
-            string label = won ? "TSA_WD_Letter_OutpostRaided_Label".Translate() : "TSA_WD_Letter_OutpostDefended_Label".Translate();
-            string text = won
-                ? "TSA_WD_Letter_OutpostRaided_Text".Translate(target.LabelCap, attackerName)
-                : "TSA_WD_Letter_OutpostDefended_Text".Translate(target.LabelCap, attackerName);
+            string label;
+            string text;
+            if (won)
+            {
+                label = "TSA_WD_Letter_OutpostRaided_Label".Translate();
+                text = "TSA_WD_Letter_OutpostRaided_Text".Translate(target.LabelCap, attackerName);
+            }
+            else if (trenchDefenseLetter)
+            {
+                label = "TSA_WD_OutpostTrench_AutoWinLetter_Label".Translate();
+                text = "TSA_WD_OutpostTrench_AutoWinLetter_Text".Translate(target.LabelCap, attackerName);
+            }
+            else
+            {
+                label = "TSA_WD_Letter_OutpostDefended_Label".Translate();
+                text = "TSA_WD_Letter_OutpostDefended_Text".Translate(target.LabelCap, attackerName);
+            }
             if (!won && captivesTaken > 0)
                 text += "\n\n" + "TSA_WD_Letter_OutpostDefended_Captives".Translate(captivesTaken.ToString());
             Find.LetterStack.ReceiveLetter(label, text, won ? LetterDefOf.NegativeEvent : LetterDefOf.PositiveEvent, target);

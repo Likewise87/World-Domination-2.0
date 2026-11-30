@@ -885,7 +885,9 @@ namespace TSA_WorldDomination
             if (target is WorldObject_WD_Outpost destOutpost && destOutpost.Faction == Faction.OfPlayer
                 && !destOutpost.Destroyed)
             {
-                Map defenseMap = WD_MapComponent_OutpostDefense.FindActiveMapFor(destOutpost);
+                // Prefer a defense map on the traveler's current tile (trench arm), else hub/first.
+                Map defenseMap = WD_MapComponent_OutpostDefense.FindActiveMapOnTile(destOutpost, traveler.Tile.tileId)
+                    ?? WD_MapComponent_OutpostDefense.FindActiveMapFor(destOutpost);
                 if (defenseMap != null)
                 {
                     DropOnMap(defenseMap, interceptTag: false);
@@ -2214,10 +2216,15 @@ namespace TSA_WorldDomination
             gift.paymentRefunded = true;
             gift.paymentItems?.Clear();
 
-            SettlementGiftUtility.ApplyVanillaGiftGoodwill(settlement, itemsCopy);
+            Faction giftFaction = settlement.Faction;
+            FactionRelationKind beforeKind = WorldActions_Utils.SafeRelationKindWith(
+                giftFaction, Faction.OfPlayerSilentFail);
+            int goodwillGain = SettlementGiftUtility.ApplyVanillaGiftGoodwill(settlement, itemsCopy);
+            FactionRelationKind afterKind = WorldActions_Utils.SafeRelationKindWith(
+                giftFaction, Faction.OfPlayerSilentFail);
 
             FactionSettlementInvestment.AwardFromSilverBudget(
-                settlement.Faction,
+                giftFaction,
                 settlement.Tile,
                 silverBudget,
                 preferFirst: settlement,
@@ -2225,12 +2232,22 @@ namespace TSA_WorldDomination
 
             if (WorldDominationMod.settings?.notifySettlementBuyCompleted ?? WorldDominationSettings.DefNotifySettlementBuyCompleted)
             {
+                string factionName = giftFaction?.Name ?? "?";
+                string body = "TSA_WD_GiftSettlement_CompletedLetterText".Translate(
+                    settlement.LabelCap,
+                    factionName,
+                    silverBudget.ToString("F0"),
+                    (goodwillGain >= 0 ? "+" : "") + goodwillGain.ToString());
+                if (beforeKind != afterKind)
+                {
+                    body += "\n\n" + "TSA_WD_GiftSettlement_CompletedLetterAllegiance".Translate(
+                        factionName,
+                        beforeKind.GetLabel(),
+                        afterKind.GetLabel());
+                }
                 Find.LetterStack.ReceiveLetter(
                     "TSA_WD_GiftSettlement_CompletedLetterLabel".Translate(),
-                    "TSA_WD_GiftSettlement_CompletedLetterText".Translate(
-                        settlement.LabelCap,
-                        settlement.Faction?.Name ?? "?",
-                        silverBudget.ToString("F0")),
+                    body,
                     LetterDefOf.PositiveEvent,
                     settlement);
             }

@@ -4,7 +4,7 @@
   <TSA_WD_FirstOutpost_LetterTextHostile>[faction_name] se volvió hostil. La petición del primer puesto ha fallado.</TSA_WD_FirstOutpost_LetterTextHostile>
 
   <TSA_WD_Quest_EnableFirstOutpost>Misión del primer puesto</TSA_WD_Quest_EnableFirstOutpost>
-  <TSA_WD_Quest_EnableFirstOutpostTip>Tras 2-5 días, un asentamiento aliado o neutral cercano puede pedirte que fundes tu primer puesto WD. Completarla otorga buena voluntad. Desactivado impide nuevas ofertas; una misión activa puede terminar.</TSA_WD_Quest_EnableFirstOutpostTip>
+  <TSA_WD_Quest_EnableFirstOutpostTip>Tras 8-12 días, un asentamiento aliado o neutral cercano puede pedirte que fundes tu primer puesto WD. Completarla otorga buena voluntad. Desactivado impide nuevas ofertas; una misión activa puede terminar.</TSA_WD_Quest_EnableFirstOutpostTip>
 
   <TSA_WD_Quest_EnableSpyOpsSettlement>Misión de espionaje de asentamiento</TSA_WD_Quest_EnableSpyOpsSettlement>
   <TSA_WD_Quest_EnableSpyOpsSettlementTip>Una sola vez entre los días 10-16, un aliado (o neutral) puede pedirte debilitar un pueblo hostil compartido con una caravana del jugador en una casilla adyacente: Desinformación (Social) o Sabotaje (Crafting). No hace falta destruirlo. Desactivado impide la oferta; una misión activa puede terminar.</TSA_WD_Quest_EnableSpyOpsSettlementTip>

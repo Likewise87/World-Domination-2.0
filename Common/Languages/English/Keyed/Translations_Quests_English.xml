@@ -4,7 +4,7 @@
   <TSA_WD_FirstOutpost_LetterTextHostile>[faction_name] became hostile. The first-outpost request has failed.</TSA_WD_FirstOutpost_LetterTextHostile>
 
   <TSA_WD_Quest_EnableFirstOutpost>First outpost quest</TSA_WD_Quest_EnableFirstOutpost>
-  <TSA_WD_Quest_EnableFirstOutpostTip>After 2-5 days, a nearby ally or neutral settlement may ask you to found your first WD outpost. Completing it grants goodwill. Off stops new offers; an active quest can still finish.</TSA_WD_Quest_EnableFirstOutpostTip>
+  <TSA_WD_Quest_EnableFirstOutpostTip>After 8-12 days, a nearby ally or neutral settlement may ask you to found your first WD outpost. Completing it grants goodwill. Off stops new offers; an active quest can still finish.</TSA_WD_Quest_EnableFirstOutpostTip>
 
   <TSA_WD_Quest_EnableSpyOpsSettlement>Spy-ops settlement quest</TSA_WD_Quest_EnableSpyOpsSettlement>
   <TSA_WD_Quest_EnableSpyOpsSettlementTip>Once after days 10-16, an ally (or neutral) may ask you to weaken a shared-hostile town via player-caravan Spread Disinformation (Social) or Sabotage (Crafting) from an adjacent tile. Destroying the town is not required. Offered once only. Off stops the offer; an active quest can still finish.</TSA_WD_Quest_EnableSpyOpsSettlementTip>

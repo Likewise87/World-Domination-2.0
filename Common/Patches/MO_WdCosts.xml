@@ -122,6 +122,7 @@
           <xpath>/Defs/TSA_WorldDomination.OutpostUpgradeDef[defName="TSA_WD_Upgrade_PropagandaPrinter"]/cost/li[thingDef="ComponentIndustrial"]/thingDef</xpath>
           <value><thingDef>DankPyon_ComponentBasic</thingDef></value>
         </li>
+        <!-- Improved trench building (1.7-only Def) remapped in 1.7/Patches/MO_WdCosts_ImprovedTrenchBuilding.xml -->
 
       </operations>
     </match>

@@ -35,15 +35,63 @@ namespace TSA_WorldDomination
             }
         }
 
+        /// <summary>
+        /// True when a live Fight map already occupies this world tile for the trench owner.
+        /// Concurrent maps are allowed on other arms; Fight on the same tile is disabled (Auto/Skip only).
+        /// </summary>
+        public static bool HasLiveDefenseMapOnTile(WorldObject owner, int tileId)
+        {
+            if (owner == null || owner.Destroyed || tileId < 0) return false;
+
+            if (owner is WorldObject_WD_Outpost op)
+                return WD_MapComponent_OutpostDefense.FindActiveMapOnTile(op, tileId) != null;
+
+            if (owner is Settlement colony && colony.Faction == Faction.OfPlayer)
+                return ColonyTrenchDefenseUtility.HasActiveTrenchClashOnTile(colony, tileId);
+
+            return false;
+        }
+
+        public static bool OwnerHasOpenDefenseDialog(WorldObject owner)
+        {
+            if (owner == null || owner.Destroyed) return false;
+            var stack = Find.WindowStack?.Windows;
+            if (stack == null) return false;
+
+            if (owner is WorldObject_WD_Outpost op)
+            {
+                for (int i = 0; i < stack.Count; i++)
+                {
+                    if (stack[i] is Dialog_OutpostDefenseChoice choice && choice.IsForOutpost(op))
+                        return true;
+                    if (stack[i] is Dialog_OutpostDefenseDeploy deploy && deploy.IsForOutpost(op))
+                        return true;
+                }
+                return false;
+            }
+
+            if (owner is Settlement colony && colony.Faction == Faction.OfPlayer)
+            {
+                for (int i = 0; i < stack.Count; i++)
+                {
+                    if (stack[i] is Dialog_ColonyTrenchDefenseChoice choice && choice.IsForColony(colony))
+                        return true;
+                    if (stack[i] is Dialog_OutpostDefenseDeploy deploy && deploy.IsForColony(colony))
+                        return true;
+                }
+            }
+
+            return false;
+        }
+
+        /// <summary>
+        /// Legacy name kept for MotionGuard reopen. Active Fight maps do NOT busy the owner
+        /// (concurrent arms). Open Choice/Deploy for this owner still returns true so reopen waits.
+        /// </summary>
         public static bool OwnerBusy(WorldObject owner)
         {
             if (owner == null || owner.Destroyed) return true;
-            if (owner is WorldObject_WD_Outpost op)
-            {
-                if (op.ManualDefenseActive) return true;
-                if (WD_MapComponent_OutpostDefense.HasActiveEncounterFor(op)) return true;
-            }
-            return false;
+            return OwnerHasOpenDefenseDialog(owner);
         }
     }
 }

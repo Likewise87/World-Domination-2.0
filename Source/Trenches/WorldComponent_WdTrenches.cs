@@ -8,15 +8,48 @@ namespace TSA_WorldDomination
 {
     /// <summary>
     /// SSoT for trench networks: exclusive undirected edges owned by a WorldObject ID.
-    /// Player owners are WD outposts only. Storage stays WorldObject-typed so NPC Settlements can own later.
+    /// Player owners: WD outposts and the player colony Settlement. Storage stays WorldObject-typed for NPC Settlements later.
     /// Parallel to forts/roads — not stored as <see cref="RoadDef"/> links.
     /// Hub-connected graph (loops / same-owner reconnect OK). Mid-tile claims wipe incident foreign edges then
     /// <see cref="PruneDisconnectedFromHub"/> so tiles severed from the hub disappear; clear does the same.
     /// </summary>
     public class WorldComponent_WdTrenches : WorldComponent
     {
+        /// <summary>Player outpost or loaded player colony Settlement may own/build trenches.</summary>
+        public static bool IsEligiblePlayerTrenchOwner(WorldObject wo)
+        {
+            if (wo == null || wo.Destroyed) return false;
+            if (wo.Faction != Faction.OfPlayer) return false;
+            if (wo is WorldObject_WD_Outpost) return true;
+            return wo is Settlement settlement && settlement.HasMap && settlement.Map != null;
+        }
+
         public const int MaxBuildRadiusTiles = 6;
         public const int WoodPerSegment = 30;
+
+        /// <summary>Base radius plus Σ built <see cref="OutpostUpgradeDef.trenchBuildRadiusBonus"/> for this outpost or colony.</summary>
+        public static int GetMaxBuildRadiusTiles(WorldObject builder)
+        {
+            float bonus = 0f;
+            if (builder is WorldObject_WD_Outpost outpost)
+                bonus = ColonyTrenchUpgrades.GetTrenchBuildRadiusBonus(outpost);
+            else if (builder is Settlement settlement)
+                bonus = ColonyTrenchUpgrades.GetTrenchBuildRadiusBonus(settlement.GetComponent<CompViralSpread>());
+            return MaxBuildRadiusTiles + Mathf.RoundToInt(bonus);
+        }
+
+        /// <summary>True when this world object owns at least one trench edge.</summary>
+        public bool OwnerHasAnyEdge(WorldObject owner)
+        {
+            if (owner == null || edgeOwnerIds == null || edgeOwnerIds.Count == 0) return false;
+            int id = owner.ID;
+            for (int i = 0; i < edgeOwnerIds.Count; i++)
+            {
+                if (edgeOwnerIds[i] == id)
+                    return true;
+            }
+            return false;
+        }
         public const float DefMovementFlatPenalty = 0.5f;
 
         /// <summary>Outer berm / lip (widest; ~50% darker than the first timber berm).</summary>
@@ -384,9 +417,10 @@ namespace TSA_WorldDomination
 
             if (hub != null)
             {
+                int maxR = GetMaxBuildRadiusTiles(hub);
                 float dist = Find.WorldGrid.ApproxDistanceInTiles(hub.Tile, new PlanetTile(tileId));
-                if (dist > MaxBuildRadiusTiles + 0.01f)
-                    return "TSA_WD_Trench_OutOfRange".Translate(MaxBuildRadiusTiles.ToString());
+                if (dist > maxR + 0.01f)
+                    return "TSA_WD_Trench_OutOfRange".Translate(maxR.ToString());
             }
 
             return AcceptanceReport.WasAccepted;
@@ -429,9 +463,8 @@ namespace TSA_WorldDomination
                 failReason = "TSA_WD_Trench_NoOwner".Translate();
                 return false;
             }
-            // Player trenches are outpost-only. NPC Settlements may own later; refuse player Settlement hubs.
             Faction player = Faction.OfPlayerSilentFail;
-            if (player != null && owner.Faction == player && owner is not WorldObject_WD_Outpost)
+            if (player != null && owner.Faction == player && !IsEligiblePlayerTrenchOwner(owner))
             {
                 failReason = "TSA_WD_Trench_OutpostOnly".Translate();
                 return false;
@@ -1174,7 +1207,7 @@ namespace TSA_WorldDomination
             {
                 var o = objs[i];
                 if (o == null || o.Destroyed) continue;
-                // Player trenches are outpost-owned; keep Settlement resolve only for future NPC owners / legacy IDs.
+                // Player outposts + player colony Settlement (and any legacy Settlement owner IDs).
                 if (o is WorldObject_WD_Outpost)
                     ownerById[o.ID] = o;
                 else if (o is Settlement s && player != null && s.Faction == player)

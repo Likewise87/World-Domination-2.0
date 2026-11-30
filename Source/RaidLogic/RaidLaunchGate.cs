@@ -209,7 +209,8 @@ namespace TSA_WorldDomination
                 return attPower / defTotal;
             }
 
-            var snap = Raid_MathSnapshot.BuildDefenders(candidate, traveler, traveler.Faction, lookup, manager, seth);
+            var snap = Raid_MathSnapshot.BuildDefenders(
+                candidate, traveler, traveler.Faction, lookup, manager, seth, arrivingRaider: traveler);
             defTotal = snap.Total > 0f ? snap.Total : 1f;
             return attPower / defTotal;
         }

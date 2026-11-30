@@ -635,6 +635,17 @@ namespace TSA_WorldDomination
         public List<int> trenchWaypointTiles = new List<int>();
         private int lastTrenchProgressTick = -1;
 
+        /// <summary>
+        /// Colony trench-eligible upgrade levels (defName → tier). Never cleared by strength bootstrap / zero-pool paths.
+        /// </summary>
+        public Dictionary<string, int> colonyTrenchUpgradeLevels;
+
+        /// <summary>Player colony pool readiness 0..1 (<see cref="ColonyStrengthPool"/>); -1 = seed full on first refresh.</summary>
+        public float colonyStrengthReadiness = -1f;
+        internal float colonyStrengthTargetCache = -1f;
+        internal int colonyStrengthTargetTick = -99999;
+        internal bool colonyStrengthDirty = true;
+
         /// <summary>Last <see cref="TickManager.TicksGame"/> when road progress was applied in batches; -1 = init on next batch.</summary>
         private int lastRoadProgressTick = -1;
         /// <summary>Last <see cref="TickManager.TicksGame"/> when daily strength regen fired; elapsed-tick gating replaces modulo alignment.</summary>
@@ -813,9 +824,7 @@ namespace TSA_WorldDomination
 
             if (WorldActions_WatchTowers.HasActiveWatchTowerProject(this) && !watchTowerBuilderInField)
             {
-                float cost = ColonyWorldBuildUtility.IsPlayerColonyBuildActor(parent)
-                    ? 0f
-                    : WorldActions_WatchTowers.GetExpeditionStrengthCost();
+                float cost = WorldActions_WatchTowers.GetExpeditionStrengthCost();
                 if (watchTowerProgress >= 1f
                     && cost > 0f
                     && !WorldActions_Utils.CanAffordExpeditionLeavingGarrison(this, cost))
@@ -829,7 +838,7 @@ namespace TSA_WorldDomination
             if (WorldActions_Decontamination.HasActiveDecontaminationProject(this) && !decontamBuilderInField)
             {
                 float cost = WorldActions_Decontamination.GetExpeditionStrengthCost();
-                if (decontamProgress >= 1f && strength < cost)
+                if (decontamProgress >= 1f && WorldActions_Utils.GetCurrentPoolStrength(this) < cost)
                 {
                     projectLabel = "TSA_WD_Inspect_DecontaminationBuild".Translate().ToString();
                     return true;
@@ -1159,6 +1168,9 @@ namespace TSA_WorldDomination
             WorldDominationSettings settings = WorldDominationMod.settings;
             return Mathf.Clamp(settings != null ? settings.outpostDefensiveRecoveryFractionPerDay : 0.1f, 0f, 1f);
         }
+
+        internal static float OutpostOffensiveRecoveryMinFlat => GetOutpostOffensiveRecoveryMinFlat();
+        internal static float OutpostOffensiveRecoveryFraction => GetOutpostOffensiveRecoveryFraction();
 
         private static float GetOutpostOffensiveRecoveryMinFlat()
         {
@@ -1570,6 +1582,8 @@ namespace TSA_WorldDomination
             if ((Find.TickManager.TicksGame + parent.ID) % 250 != 0) return;
 
             ColonyWorldBuildUtility.ClearProjectsIfFeatureDisabled(this);
+            if (IsPlayerMapSettlement)
+                ColonyStrengthPool.TickRare(this);
 
             var spreadMgr = SpreadManager;
             if (spreadMgr != null && lastActionDay != spreadMgr.ActionDayOfYearId)
@@ -1580,7 +1594,8 @@ namespace TSA_WorldDomination
 
             bool colonyWorldBuild = ColonyWorldBuildUtility.IsPlayerColonyBuildActor(parent);
 
-            // Prep accrues while a crew is in transit; only one traveler launches at a time (bank at 100% until return).
+            // Prep accrues while a crew is in transit only when more units remain after the in-flight one
+            // (bank at 100% until return). Single/last-unit projects must not restart the timer.
             if (roadTargetTile != -1 && (IsOutpost || (IsSettlement && playerOrderedRoad) || colonyWorldBuild))
             {
                 if (playerOrderedRoad && parent?.Faction != null
@@ -1598,9 +1613,14 @@ namespace TSA_WorldDomination
                     int dt = nowTick - lastRoadProgressTick;
                     dt = Mathf.Min(dt, MaxRoadProgressCatchUpTicks);
                     lastRoadProgressTick = nowTick;
-                    float workSpeed = WorldActions_Roads.GetRoadProgressWorkSpeed(parent);
-                    float requiredTicks = WorldActions_Roads.GetRoadProgressRequiredTicks(selectedRoadTier);
-                    WorldActions_Roads.ApplyWorldBuildProgress(ref roadProgress, workSpeed, requiredTicks, dt);
+                    bool accrueRoad = !builderInField
+                        || WorldActions_Roads.CountRemainingWorkSegments(this) > 1;
+                    if (accrueRoad)
+                    {
+                        float workSpeed = WorldActions_Roads.GetRoadProgressWorkSpeed(parent);
+                        float requiredTicks = WorldActions_Roads.GetRoadProgressRequiredTicks(selectedRoadTier);
+                        WorldActions_Roads.ApplyWorldBuildProgress(ref roadProgress, workSpeed, requiredTicks, dt);
+                    }
                     while (roadProgress >= 1f && !builderInField)
                     {
                         // Same gate as road blocks / traps: do not consume the ready segment while too weak to dispatch
@@ -1642,9 +1662,14 @@ namespace TSA_WorldDomination
                     int dtBr = nowTickBr - lastBridgeProgressTick;
                     dtBr = Mathf.Min(dtBr, MaxRoadProgressCatchUpTicks);
                     lastBridgeProgressTick = nowTickBr;
-                    float workSpeedBr = WorldActions_Roads.GetRoadProgressWorkSpeed(parent);
-                    float requiredBr = WorldActions_Roads.GetRoadProgressRequiredTicks(WorldActions_BuildBridge.BridgeRoadTier);
-                    WorldActions_Roads.ApplyWorldBuildProgress(ref bridgeProgress, workSpeedBr, requiredBr, dtBr);
+                    bool accrueBridge = !bridgeBuilderInField
+                        || WorldActions_BuildBridge.CountRemainingWaterWork(this) > 1;
+                    if (accrueBridge)
+                    {
+                        float workSpeedBr = WorldActions_Roads.GetRoadProgressWorkSpeed(parent);
+                        float requiredBr = WorldActions_Roads.GetRoadProgressRequiredTicks(WorldActions_BuildBridge.BridgeRoadTier);
+                        WorldActions_Roads.ApplyWorldBuildProgress(ref bridgeProgress, workSpeedBr, requiredBr, dtBr);
+                    }
                     while (bridgeProgress >= 1f && !bridgeBuilderInField)
                     {
                         if (!WorldActions_Utils.CanAffordExpeditionLeavingGarrison(
@@ -1677,9 +1702,14 @@ namespace TSA_WorldDomination
                     int dtRb = nowTickRb - lastRoadBlockProgressTick;
                     dtRb = Mathf.Min(dtRb, MaxRoadProgressCatchUpTicks);
                     lastRoadBlockProgressTick = nowTickRb;
-                    float workSpeedRb = WorldActions_Roads.GetRoadProgressWorkSpeed(parent);
-                    float requiredRb = WorldActions_RoadBlocks.GetRoadBlockProgressRequiredTicks(selectedRoadBlockKind);
-                    WorldActions_Roads.ApplyWorldBuildProgress(ref roadBlockProgress, workSpeedRb, requiredRb, dtRb);
+                    bool accrueRb = !roadBlockBuilderInField
+                        || WorldActions_Roads.HasQueuedUnitsAfterCurrent(roadBlockPlannedTiles, roadBlockWorkIndex);
+                    if (accrueRb)
+                    {
+                        float workSpeedRb = WorldActions_Roads.GetRoadProgressWorkSpeed(parent);
+                        float requiredRb = WorldActions_RoadBlocks.GetRoadBlockProgressRequiredTicks(selectedRoadBlockKind);
+                        WorldActions_Roads.ApplyWorldBuildProgress(ref roadBlockProgress, workSpeedRb, requiredRb, dtRb);
+                    }
                     while (roadBlockProgress >= 1f && !roadBlockBuilderInField)
                     {
                         if (!WorldActions_Utils.CanAffordExpeditionLeavingGarrison(this, WorldActions_RoadBlocks.GetExpeditionStrengthCost(selectedRoadBlockKind)))
@@ -1712,9 +1742,14 @@ namespace TSA_WorldDomination
                     int dtSt = nowTickSt - lastSpikeTrapProgressTick;
                     dtSt = Mathf.Min(dtSt, MaxRoadProgressCatchUpTicks);
                     lastSpikeTrapProgressTick = nowTickSt;
-                    float workSpeedSt = WorldActions_Roads.GetRoadProgressWorkSpeed(parent);
-                    float requiredSt = WorldActions_SpikeTraps.GetSpikeTrapProgressRequiredTicks(selectedSpikeTrapKind);
-                    WorldActions_Roads.ApplyWorldBuildProgress(ref spikeTrapProgress, workSpeedSt, requiredSt, dtSt);
+                    bool accrueSt = !spikeTrapBuilderInField
+                        || WorldActions_Roads.HasQueuedUnitsAfterCurrent(spikeTrapPlannedTiles, spikeTrapWorkIndex);
+                    if (accrueSt)
+                    {
+                        float workSpeedSt = WorldActions_Roads.GetRoadProgressWorkSpeed(parent);
+                        float requiredSt = WorldActions_SpikeTraps.GetSpikeTrapProgressRequiredTicks(selectedSpikeTrapKind);
+                        WorldActions_Roads.ApplyWorldBuildProgress(ref spikeTrapProgress, workSpeedSt, requiredSt, dtSt);
+                    }
                     while (spikeTrapProgress >= 1f && !spikeTrapBuilderInField)
                     {
                         if (!WorldActions_Utils.CanAffordExpeditionLeavingGarrison(this, WorldActions_SpikeTraps.GetExpeditionStrengthCost(selectedSpikeTrapKind)))
@@ -1746,9 +1781,14 @@ namespace TSA_WorldDomination
                     int dtAt = nowTickAt - lastAtTurretProgressTick;
                     dtAt = Mathf.Min(dtAt, MaxRoadProgressCatchUpTicks);
                     lastAtTurretProgressTick = nowTickAt;
-                    float workSpeedAt = WorldActions_Roads.GetRoadProgressWorkSpeed(parent);
-                    float requiredAt = WorldActions_AtTurrets.GetAtTurretProgressRequiredTicks(selectedAtTurretTier);
-                    WorldActions_Roads.ApplyWorldBuildProgress(ref atTurretProgress, workSpeedAt, requiredAt, dtAt);
+                    bool accrueAt = !atTurretBuilderInField
+                        || WorldActions_Roads.HasQueuedUnitsAfterCurrent(atTurretPlannedTiles, atTurretWorkIndex);
+                    if (accrueAt)
+                    {
+                        float workSpeedAt = WorldActions_Roads.GetRoadProgressWorkSpeed(parent);
+                        float requiredAt = WorldActions_AtTurrets.GetAtTurretProgressRequiredTicks(selectedAtTurretTier);
+                        WorldActions_Roads.ApplyWorldBuildProgress(ref atTurretProgress, workSpeedAt, requiredAt, dtAt);
+                    }
                     while (atTurretProgress >= 1f && !atTurretBuilderInField)
                     {
                         if (!WorldActions_Utils.CanAffordExpeditionLeavingGarrison(this, WorldActions_AtTurrets.GetExpeditionStrengthCost(selectedAtTurretTier)))
@@ -1779,14 +1819,17 @@ namespace TSA_WorldDomination
                     int dtWt = nowTickWt - lastWatchTowerProgressTick;
                     dtWt = Mathf.Min(dtWt, MaxRoadProgressCatchUpTicks);
                     lastWatchTowerProgressTick = nowTickWt;
-                    float workSpeedWt = WorldActions_Roads.GetRoadProgressWorkSpeed(parent);
-                    float requiredWt = WorldActions_WatchTowers.GetProgressRequiredTicks();
-                    WorldActions_Roads.ApplyWorldBuildProgress(ref watchTowerProgress, workSpeedWt, requiredWt, dtWt);
+                    bool accrueWt = !watchTowerBuilderInField
+                        || WorldActions_WatchTowers.CountRemainingPlanned(parent) > 1;
+                    if (accrueWt)
+                    {
+                        float workSpeedWt = WorldActions_Roads.GetRoadProgressWorkSpeed(parent);
+                        float requiredWt = WorldActions_WatchTowers.GetProgressRequiredTicks();
+                        WorldActions_Roads.ApplyWorldBuildProgress(ref watchTowerProgress, workSpeedWt, requiredWt, dtWt);
+                    }
                     while (watchTowerProgress >= 1f && !watchTowerBuilderInField)
                     {
-                        float costWt = ColonyWorldBuildUtility.IsPlayerColonyBuildActor(parent)
-                            ? 0f
-                            : WorldActions_WatchTowers.GetExpeditionStrengthCost();
+                        float costWt = WorldActions_WatchTowers.GetExpeditionStrengthCost();
                         if (costWt > 0f && !WorldActions_Utils.CanAffordExpeditionLeavingGarrison(this, costWt))
                             break;
                         if (ColonyWorldBuildRequirements.ActorPaysWorldBuildMaterials(parent)
@@ -1815,9 +1858,14 @@ namespace TSA_WorldDomination
                     int dtDc = nowTickDc - lastDecontamProgressTick;
                     dtDc = Mathf.Min(dtDc, MaxRoadProgressCatchUpTicks);
                     lastDecontamProgressTick = nowTickDc;
-                    float workSpeedDc = WorldActions_Roads.GetRoadProgressWorkSpeed(parent);
-                    float requiredDc = WorldActions_Decontamination.GetDecontaminationProgressRequiredTicks();
-                    WorldActions_Roads.ApplyWorldBuildProgress(ref decontamProgress, workSpeedDc, requiredDc, dtDc);
+                    bool accrueDc = !decontamBuilderInField
+                        || WorldActions_Roads.HasQueuedUnitsAfterCurrent(decontamPlannedTiles, decontamWorkIndex);
+                    if (accrueDc)
+                    {
+                        float workSpeedDc = WorldActions_Roads.GetRoadProgressWorkSpeed(parent);
+                        float requiredDc = WorldActions_Decontamination.GetDecontaminationProgressRequiredTicks();
+                        WorldActions_Roads.ApplyWorldBuildProgress(ref decontamProgress, workSpeedDc, requiredDc, dtDc);
+                    }
                     while (decontamProgress >= 1f && !decontamBuilderInField)
                     {
                         if (strength < WorldActions_Decontamination.GetExpeditionStrengthCost())
@@ -1835,8 +1883,9 @@ namespace TSA_WorldDomination
                 }
             }
 
-            // Player trenches are outpost-only (colony world-build still runs roads/blocks/etc.).
-            if (WorldActions_Trenches.HasActiveTrenchProject(this) && IsOutpost)
+            // Player trenches: outposts always; colony when world-build feature / map settlement.
+            if (WorldActions_Trenches.HasActiveTrenchProject(this)
+                && (IsOutpost || IsPlayerMapSettlement))
             {
                 int nowTickTr = Find.TickManager.TicksGame;
                 if (lastTrenchProgressTick < 0)
@@ -1846,16 +1895,33 @@ namespace TSA_WorldDomination
                     int dtTr = nowTickTr - lastTrenchProgressTick;
                     dtTr = Mathf.Min(dtTr, MaxRoadProgressCatchUpTicks);
                     lastTrenchProgressTick = nowTickTr;
-                    if (!trenchBuilderInField)
+                    bool accrueTr = !trenchBuilderInField
+                        || WorldActions_Trenches.CountRemainingTrenchWork(this, parent) > 1;
+                    if (accrueTr)
                     {
                         float workSpeedTr = WorldActions_Roads.GetRoadProgressWorkSpeed(parent);
                         float requiredTr = WorldActions_Trenches.GetTrenchProgressRequiredTicks(this, parent);
                         WorldActions_Roads.ApplyWorldBuildProgress(ref trenchProgress, workSpeedTr, requiredTr, dtTr);
-                        if (trenchProgress > 1f)
-                            trenchProgress = 1f;
-                        if (trenchProgress >= 1f)
-                            WorldActions_Trenches.TickProject(this, parent);
                     }
+                    while (trenchProgress >= 1f && !trenchBuilderInField)
+                    {
+                        float costTr = WorldActions_Trenches.GetTrenchDispatchExpeditionCost(this, parent);
+                        if (!WorldActions_Utils.CanAffordExpeditionLeavingGarrison(this, costTr))
+                            break;
+                        if (!trenchIsClearing
+                            && !ColonyWorldBuildMaterials.HasMaterialCosts(
+                                WorldActions_Trenches.GetWoodCostPerSegment(), out _))
+                            break;
+                        if (WorldActions_Trenches.TryLaunchReadyCrew(this, parent))
+                        {
+                            trenchProgress -= 1f;
+                            trenchBuilderInField = true;
+                        }
+                        else
+                            break;
+                    }
+                    if (trenchProgress > 1f)
+                        trenchProgress = 1f;
                 }
             }
 
@@ -1871,6 +1937,8 @@ namespace TSA_WorldDomination
             {
                 lastStrengthRegenTick = ticksNow;
                 TickOutpostOffensiveStrengthRecoveryDaily();
+                if (IsPlayerMapSettlement)
+                    ColonyStrengthPool.TickDaily(this);
                 TickSettlementPassiveOffensiveGrowthDaily();
                 TickDefensiveStrengthRecoveryDaily();
                 TickFortifyBuilderFactionChange();
@@ -2144,7 +2212,11 @@ namespace TSA_WorldDomination
         public void AddStrengthNoTierUpgrade(float amount)
         {
             if (amount <= 0f) return;
-            if (IsPlayerMapSettlement) return;
+            if (IsPlayerMapSettlement)
+            {
+                ColonyStrengthPool.Add(this, amount);
+                return;
+            }
             if (IsOutpost)
             {
                 float maxStr = GetOutpostOffensiveRegenTarget();
@@ -2722,6 +2794,10 @@ namespace TSA_WorldDomination
             Scribe_Collections.Look(ref trenchWaypointTiles, "trenchWaypointTiles", LookMode.Value);
             if (Scribe.mode == LoadSaveMode.PostLoadInit && trenchWaypointTiles == null)
                 trenchWaypointTiles = new List<int>();
+            Scribe_Collections.Look(ref colonyTrenchUpgradeLevels, "colonyTrenchUpgradeLevels", LookMode.Value, LookMode.Value);
+            if (Scribe.mode == LoadSaveMode.PostLoadInit && colonyTrenchUpgradeLevels == null)
+                colonyTrenchUpgradeLevels = new Dictionary<string, int>();
+            Scribe_Values.Look(ref colonyStrengthReadiness, "colonyStrengthReadiness", -1f);
             Scribe_Values.Look(ref lastDecontamProgressTick, "lastDecontamProgressTick", -1);
 
             Scribe_Values.Look(ref redirectionTargetTile, "redirectionTargetTile", -1);
@@ -2876,6 +2952,13 @@ namespace TSA_WorldDomination
                 if (parent.Faction != null && parent.Faction.IsPlayer)
                 {
                     sb.Append("TSA_WD_Inspect_PlayerColony".Translate());
+                    if (IsPlayerMapSettlement)
+                    {
+                        sb.AppendLine();
+                        sb.Append("TSA_WD_Inspect_StrengthSimpleLine".Translate(
+                            ColonyStrengthPool.GetCurrent(this).ToString("F0"),
+                            ColonyStrengthPool.GetTarget(this).ToString("F0")));
+                    }
                     if (ColonyWorldBuildUtility.IsPlayerColonyBuildActor(parent))
                         AppendActiveConstructionInspectLines(sb);
                 }

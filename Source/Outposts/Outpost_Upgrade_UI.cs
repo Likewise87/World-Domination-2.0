@@ -38,7 +38,8 @@ namespace TSA_WorldDomination
         PrisonerRecruitSpeed,
         UnwaveringRecruitUnlock,
         EcologyBaselineFloor,
-        PollutionScrubOneOff
+        PollutionScrubOneOff,
+        TrenchBuildRadius
     }
 
     internal struct AggregateBenefitLine
@@ -127,6 +128,7 @@ namespace TSA_WorldDomination
             if (WD_AssaultArtillerySupport.IsAssaultShellUnlockUpgrade(def)) n += 2;
             if (def.enablesAntiAir) n++;
             if (def.enablesTrenchDefenseTurrets) n++;
+            if (def.trenchBuildRadiusBonus > 0.01f) n++;
             if (def.enablesDecontaminationCrew) n++;
             if (def.researchEfficiencyBonus > 0f) n++;
             if (def.productionEfficiencyBonus > 0f) n++;
@@ -194,6 +196,8 @@ namespace TSA_WorldDomination
                 Add(Key("TSA_WD_OutpostUpgrades_BenefitAntiAirUnlock"));
             if (def.enablesTrenchDefenseTurrets)
                 Add(Key("TSA_WD_OutpostUpgrades_BenefitTrenchDefenseTurrets"));
+            if (def.trenchBuildRadiusBonus > 0.01f)
+                Add(Key("TSA_WD_OutpostUpgrades_BenefitTrenchBuildRadius", def.trenchBuildRadiusBonus.ToString("F0")));
             if (def.enablesDecontaminationCrew)
                 Add(Key("TSA_WD_OutpostUpgrades_BenefitDecontaminationUnlock"));
             if (def.researchEfficiencyBonus > 0f)
@@ -259,6 +263,7 @@ namespace TSA_WorldDomination
             if (WD_AssaultArtillerySupport.IsAssaultShellUnlockUpgrade(def)) into.Add(UpgradeBenefitKind.AssaultShellUnlock);
             if (def.enablesAntiAir) into.Add(UpgradeBenefitKind.AntiAirUnlock);
             if (def.enablesTrenchDefenseTurrets) into.Add(UpgradeBenefitKind.TrenchDefenseTurrets);
+            if (def.trenchBuildRadiusBonus > 0.01f) into.Add(UpgradeBenefitKind.TrenchBuildRadius);
             if (def.enablesDecontaminationCrew) into.Add(UpgradeBenefitKind.DecontaminationUnlock);
             if (def.researchEfficiencyBonus > 0f) into.Add(UpgradeBenefitKind.ResearchEfficiency);
             if (def.productionEfficiencyBonus > 0f) into.Add(UpgradeBenefitKind.ProductionEfficiency);
@@ -314,6 +319,8 @@ namespace TSA_WorldDomination
                     return Key("TSA_WD_OutpostUpgradeImpact_AntiAir");
                 case UpgradeBenefitKind.TrenchDefenseTurrets:
                     return Key("TSA_WD_OutpostUpgradeImpact_TrenchDefenseTurrets");
+                case UpgradeBenefitKind.TrenchBuildRadius:
+                    return Key("TSA_WD_OutpostUpgradeImpact_TrenchBuildRadius");
                 case UpgradeBenefitKind.DecontaminationUnlock:
                     return Key("TSA_WD_OutpostUpgradeImpact_Decontamination");
                 case UpgradeBenefitKind.ResearchEfficiency:
@@ -595,6 +602,8 @@ namespace TSA_WorldDomination
                     return def.enablesAntiAir ? 1f : 0f;
                 case UpgradeBenefitKind.TrenchDefenseTurrets:
                     return def.enablesTrenchDefenseTurrets ? 1f : 0f;
+                case UpgradeBenefitKind.TrenchBuildRadius:
+                    return def.trenchBuildRadiusBonus;
                 case UpgradeBenefitKind.DecontaminationUnlock:
                     return def.enablesDecontaminationCrew ? 1f : 0f;
                 case UpgradeBenefitKind.ResearchEfficiency:
@@ -646,6 +655,7 @@ namespace TSA_WorldDomination
                 case UpgradeBenefitKind.AssaultShellUnlock:
                 case UpgradeBenefitKind.AntiAirUnlock:
                 case UpgradeBenefitKind.TrenchDefenseTurrets:
+                case UpgradeBenefitKind.TrenchBuildRadius:
                 case UpgradeBenefitKind.DecontaminationUnlock:
                 case UpgradeBenefitKind.UnwaveringRecruitUnlock:
                 case UpgradeBenefitKind.EcologyBaselineFloor:
@@ -830,6 +840,11 @@ namespace TSA_WorldDomination
                     Key("TSA_WD_OutpostUpgrades_BenefitTrenchDefenseTurrets"),
                     benefitColor,
                     ResolveBenefitTooltip(outpost, def, benefitsActive, UpgradeBenefitKind.TrenchDefenseTurrets));
+            if (def.trenchBuildRadiusBonus > 0.01f)
+                y = DrawBenefitLine(x, y, w,
+                    Key("TSA_WD_OutpostUpgrades_BenefitTrenchBuildRadius", def.trenchBuildRadiusBonus.ToString("F0")),
+                    benefitColor,
+                    ResolveBenefitTooltip(outpost, def, benefitsActive, UpgradeBenefitKind.TrenchBuildRadius));
             if (def.enablesDecontaminationCrew)
                 y = DrawBenefitLine(x, y, w,
                     Key("TSA_WD_OutpostUpgrades_BenefitDecontaminationUnlock"),

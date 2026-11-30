@@ -43,7 +43,7 @@ namespace TSA_WorldDomination
                 return true;
 
             // Trench Choice / Deploy: StopDead on an arm tile until Skip / Fight-confirm / Auto resolves the owner.
-            if (TryGetPendingTrenchInterceptOutpost(traveler, out _))
+            if (TryGetPendingTrenchInterceptOwner(traveler, out _))
                 return true;
 
             if (WD_MapComponent_CaravanClash.TileHasBusyCampClash(traveler.Tile))
@@ -54,13 +54,13 @@ namespace TSA_WorldDomination
 
         /// <summary>
         /// Same eligibility as <see cref="Raid_Simulated.TryInterceptRaidAtTrench"/> minus StopDead / dialog open:
-        /// hostile fortress-eligible column on a connected player outpost trench arm, owner not yet resolved.
+        /// hostile fortress-eligible column on a connected player trench arm, owner not yet resolved.
         /// </summary>
-        public static bool TryGetPendingTrenchInterceptOutpost(
+        public static bool TryGetPendingTrenchInterceptOwner(
             WorldObject_Traveler traveler,
-            out WorldObject_WD_Outpost outpost)
+            out WorldObject owner)
         {
-            outpost = null;
+            owner = null;
             if (traveler == null || traveler.Destroyed) return false;
             if (!WorldComponent_WdTrenches.FeatureEnabled) return false;
             if (!Raid_Simulated.IsFortressChokeEligibleMission(traveler.mission)) return false;
@@ -71,17 +71,30 @@ namespace TSA_WorldDomination
 
             int tileId = traveler.Tile.tileId;
             if (!WorldComponent_WdTrenches.HasTrenchAt(tileId)) return false;
-            if (!WorldComponent_WdTrenches.TryGetOwnerAt(tileId, out WorldObject owner) || owner == null || owner.Destroyed)
+            if (!WorldComponent_WdTrenches.TryGetOwnerAt(tileId, out WorldObject o) || o == null || o.Destroyed)
                 return false;
-            if (owner is not WorldObject_WD_Outpost op || op.Faction != Faction.OfPlayer)
+            if (o.Faction != Faction.OfPlayer) return false;
+            if (o is not WorldObject_WD_Outpost && o is not Settlement) return false;
+            // Hub tile uses normal outpost/colony arrival; Choice is arm-only.
+            if (o.Tile.tileId == tileId) return false;
+            if (!WorldComponent_WdTrenches.IsConnectedToOwnerHubStatic(tileId, o))
                 return false;
-            // Hub tile uses normal outpost arrival; Choice is arm-only.
-            if (owner.Tile.tileId == tileId) return false;
-            if (!WorldComponent_WdTrenches.IsConnectedToOwnerHubStatic(tileId, owner))
-                return false;
-            if (WdTrenchInterceptUtility.HasResolvedOwner(traveler, owner))
+            if (WdTrenchInterceptUtility.HasResolvedOwner(traveler, o))
                 return false;
 
+            owner = o;
+            return true;
+        }
+
+        /// <summary>Outpost-only helper kept for existing call sites.</summary>
+        public static bool TryGetPendingTrenchInterceptOutpost(
+            WorldObject_Traveler traveler,
+            out WorldObject_WD_Outpost outpost)
+        {
+            outpost = null;
+            if (!TryGetPendingTrenchInterceptOwner(traveler, out WorldObject owner))
+                return false;
+            if (owner is not WorldObject_WD_Outpost op) return false;
             outpost = op;
             return true;
         }
@@ -92,13 +105,14 @@ namespace TSA_WorldDomination
         /// </summary>
         public static void TryReopenTrenchInterceptChoiceIfNeeded(WorldObject_Traveler traveler)
         {
-            if (!TryGetPendingTrenchInterceptOutpost(traveler, out WorldObject_WD_Outpost outpost))
+            if (!TryGetPendingTrenchInterceptOwner(traveler, out WorldObject owner))
                 return;
             if (WdPostLoadGuard.ShouldDeferTravelerArrival())
                 return;
             if (Find.WindowStack == null)
                 return;
-            if (WdTrenchInterceptUtility.OwnerBusy(outpost))
+            // Wait while any Choice/Deploy for this owner is open (forcePause); maps do not block reopen.
+            if (WdTrenchInterceptUtility.OwnerHasOpenDefenseDialog(owner))
                 return;
 
             var windows = Find.WindowStack.Windows;
@@ -108,11 +122,22 @@ namespace TSA_WorldDomination
                     return;
                 if (windows[i] is Dialog_OutpostDefenseDeploy deploy && deploy.IsForTraveler(traveler))
                     return;
+                if (windows[i] is Dialog_ColonyTrenchDefenseChoice colonyChoice && colonyChoice.IsForTraveler(traveler))
+                    return;
+                if (windows[i] is Dialog_OutpostDefenseDeploy colonyDeploy && colonyDeploy.IsForTraveler(traveler))
+                    return;
             }
 
             var manager = Find.World?.GetComponent<WorldComponent_SpreadManager>();
-            Find.WindowStack.Add(new Dialog_OutpostDefenseChoice(
-                traveler, outpost, manager, isSkirmishFollowUp: false, isTrenchIntercept: true));
+            if (owner is WorldObject_WD_Outpost outpost)
+            {
+                Find.WindowStack.Add(new Dialog_OutpostDefenseChoice(
+                    traveler, outpost, manager, isSkirmishFollowUp: false, isTrenchIntercept: true));
+            }
+            else if (owner is Settlement colony)
+            {
+                Find.WindowStack.Add(new Dialog_ColonyTrenchDefenseChoice(traveler, colony, manager));
+            }
         }
 
         /// <summary>

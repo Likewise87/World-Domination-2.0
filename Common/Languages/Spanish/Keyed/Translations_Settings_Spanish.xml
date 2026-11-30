@@ -76,6 +76,7 @@
   <TSA_WD_Combat_GateT4MortarTip>Cuándo las Torretas de mortero enemigas pueden apuntarte.</TSA_WD_Combat_GateT4MortarTip>
   <TSA_WD_Combat_GateT4AntiAir>Torretas AA PNJ vs jugador</TSA_WD_Combat_GateT4AntiAir>
   <TSA_WD_Combat_GateT4AntiAirTip>Cuándo las Torretas AA enemigas pueden apuntarte.</TSA_WD_Combat_GateT4AntiAirTip>
+  <TSA_WD_Combat_GateDropPodRaidTip>Cuándo los asentamientos T3+ pueden lanzar incursiones en cápsulas balísticas contra tu colonia o avanzadillas. Las cápsulas PNJ contra PNJ ignoran esta puerta. La probabilidad y la tech mínima de abajo siguen aplicando cuando la puerta lo permite. Por defecto Desde Mid.</TSA_WD_Combat_GateDropPodRaidTip>
   <TSA_WD_Combat_GateVanguard>Vanguardia</TSA_WD_Combat_GateVanguard>
   <TSA_WD_Combat_GateVanguardTip>Puerta para Vanguardia: pliega asentamientos lejanos en pocas caravanas fuertes que se atrincheran en tu frente (no en la colonia).</TSA_WD_Combat_GateVanguardTip>
   <TSA_WD_Combat_GateInvasion>Invasión</TSA_WD_Combat_GateInvasion>
@@ -480,7 +481,7 @@
   <TSA_WD_Caravans_AllowTravelOverWater>Permitir que las caravanas crucen agua</TSA_WD_Caravans_AllowTravelOverWater>
   <TSA_WD_Caravans_AllowTravelOverWaterTip>Si está activo, los viajeros WD pueden usar pathfinding especial por casillas cubiertas de agua (opciones abajo). Si está desactivado, solo se usan rutas mundiales normales y no se calcula ruta acuática. También se gestiona en Presets de ajustes → Rendimiento si usas esos packs.</TSA_WD_Caravans_AllowTravelOverWaterTip>
   <TSA_WD_Caravans_T3T4DropPodsOverWater>T3 y T4 siempre usan cápsulas para cruzar agua</TSA_WD_Caravans_T3T4DropPodsOverWater>
-  <TSA_WD_Caravans_T3T4DropPodsOverWaterTip>Si una incursión T3/T4 no tiene ruta por tierra, se lanza como incursión en cápsulas (atrición y AA normales de cápsula) en lugar de pathfinding acuático. Si está desactivado, esas incursiones cruzan agua a pie como T1/T2. No cambia incursiones con ruta terrestre ni otros viajeros. Activado por defecto.</TSA_WD_Caravans_T3T4DropPodsOverWaterTip>
+  <TSA_WD_Caravans_T3T4DropPodsOverWaterTip>Si una incursión T3/T4 no tiene ruta por tierra, se lanza como incursión en cápsulas (atrición y AA normales de cápsula) en lugar de pathfinding acuático. Las incursiones contra tu colonia o avanzadillas también necesitan la puerta de etapa de cápsulas en Dificultad de combate. Si está desactivado, esas incursiones cruzan agua a pie como T1/T2. No cambia incursiones con ruta terrestre ni otros viajeros. Activado por defecto.</TSA_WD_Caravans_T3T4DropPodsOverWaterTip>
   <TSA_WD_Caravans_HeaderTrader>Caravanas comerciales WD</TSA_WD_Caravans_HeaderTrader>
   <TSA_WD_Caravans_HeaderOutpostDelivery>Entregas de avanzadilla</TSA_WD_Caravans_HeaderOutpostDelivery>
   <TSA_WD_Caravans_HeaderStoryteller>Comerciantes del narrador</TSA_WD_Caravans_HeaderStoryteller>
@@ -804,7 +805,7 @@
   <TSA_WD_Daily_WeightFortifyTip>Probabilidad de que un asentamiento amenazado coloque bloqueos o trampas hacia el hostil más cercano. Los niveles altos pueden enviar varias cuadrillas a la vez (T1 suele 1, T3 siempre 2, T4 hasta 3). Solo se elige si hay un hostil en rango de ataque y un anillo libre.</TSA_WD_Daily_WeightFortifyTip>
   <TSA_WD_Daily_CdFortify>Enfriamiento tras fortificar</TSA_WD_Daily_CdFortify>
   <TSA_WD_Daily_CdFortifyTip>Días antes de que este asentamiento pueda fortificar de nuevo. No bloquea otros tipos de acción.</TSA_WD_Daily_CdFortifyTip>
-  <TSA_WD_DescLateGame>Configura el contraataque Mid Game y Late Game cuando te haces fuerte: umbrales, incursiones sesgadas, crecimiento más rápido, expansión, drenaje de buena voluntad, morteros T4, incidentes en avanzadillas, y caravanas de intercepción enemigas que pueden golpear tus caravanas y viajeros (la intercepción PNJ contra PNJ ya funciona en la partida temprana).</TSA_WD_DescLateGame>
+  <TSA_WD_DescLateGame>Configura el contraataque Mid Game y Late Game cuando te haces fuerte: umbrales, incursiones sesgadas, crecimiento más rápido, expansión, drenaje de buena voluntad, morteros T4, incursiones en cápsulas T3+ contra ti cuando esa puerta de Dificultad de combate lo permite (por defecto Desde Mid), incidentes en avanzadillas, y caravanas de intercepción enemigas que pueden golpear tus caravanas y viajeros (la intercepción PNJ contra PNJ ya funciona en la partida temprana).</TSA_WD_DescLateGame>
   <TSA_WD_DescT4Mortar>Configura morteros y antiaéreos de asentamientos enemigos de nivel 4: si disparan, si pueden apuntarte, y sus alcances, enfriamientos, daño y precisión.</TSA_WD_DescT4Mortar>
   <TSA_WD_DescPlayerArtillery>Lógica de combate de mortero, antiaéreo y respuesta rápida de avanzadilla (daño, alcance, enfriamientos, bandas de acierto, fuerza de interceptación). Las velocidades de viaje (viajeros a pie, cápsulas y caravanas de interceptación) están en Caravanas y comercio.</TSA_WD_DescPlayerArtillery>
   <TSA_WD_Diplo_LaunchPodGiftStrengthPer100>Fuerza por regalo en cápsula por 100 de valor de mercado</TSA_WD_Diplo_LaunchPodGiftStrengthPer100>
@@ -928,7 +929,7 @@
   <TSA_WD_Important_Diff_Easy>Dificultad fácil</TSA_WD_Important_Diff_Easy>
   <TSA_WD_Important_Diff_Medium>Dificultad media</TSA_WD_Important_Diff_Medium>
   <TSA_WD_Important_Diff_Hard>Dificultad difícil</TSA_WD_Important_Diff_Hard>
-  <TSA_WD_Important_Diff_EasyDesc>Enfriamientos de incursión más largos, menos incursiones, límite del narrador más débil (50–150%), menor peso de incursión. Mid Game y Late Game no se activan. Coste de componentes de transporte por cápsula desactivado. Requisito de energía de avanzadillas desactivado.</TSA_WD_Important_Diff_EasyDesc>
+  <TSA_WD_Important_Diff_EasyDesc>Enfriamientos de incursión más largos, menos incursiones, límite del narrador más débil (50–150%), menor peso de incursión. Puertas de etapa Nunca (ToO, T4 contra ti, cápsulas contra ti, Vanguardia/Invasión, etc.). Mid Game y Late Game no se activan. Coste de componentes de transporte por cápsula desactivado. Requisito de energía de avanzadillas desactivado.</TSA_WD_Important_Diff_EasyDesc>
   <TSA_WD_Important_Diff_MediumDesc>Presión de incursión por defecto. Mid Game al 8% de cuota o 4.000 de fuerza de avanzadillas; Late Game al 14% o 7.500. Morteros/AA T4 contra ti solo en Late Game. Requisito de energía de avanzadillas activado.</TSA_WD_Important_Diff_MediumDesc>
   <TSA_WD_Important_Diff_HardDesc>Enfriamientos más cortos, más incursiones, límite del narrador más fuerte (100–300%), mayor peso de incursión. Misma sincronización Mid Game / Late Game que Medio, pero Late Game golpea más duro y morteros/AA T4 contra ti ya están activos en Mid Game. Requisito de energía de avanzadillas activado.</TSA_WD_Important_Diff_HardDesc>
 
@@ -979,7 +980,7 @@
   <TSA_WD_Msg_RaidCancelledPollution>Incursión cancelada: la ruta perdería unas {0} de fuerza por contaminación.</TSA_WD_Msg_RaidCancelledPollution>
   <TSA_WD_Experimental_HeaderWorldActionsRaidLogic>Acciones mundiales y lógica de incursión</TSA_WD_Experimental_HeaderWorldActionsRaidLogic>
   <TSA_WD_Experimental_ColonyWorldBuild>Construcción mundial desde la colonia (carreteras / bloqueos / trampas)</TSA_WD_Experimental_ColonyWorldBuild>
-  <TSA_WD_Experimental_ColonyWorldBuildTip>Si está activo, tu asentamiento colonia obtiene el gizmo cian Construir (carreteras, bloqueos, trampas de pinchos). La velocidad y los desbloqueos usan la suma de Construcción de los colonos en el mapa. Sin bonus de Ingeniero y sin coste de fuerza WD. Desactivarlo cancela proyectos activos de la colonia.</TSA_WD_Experimental_ColonyWorldBuildTip>
+  <TSA_WD_Experimental_ColonyWorldBuildTip>Si está activo, tu asentamiento colonia obtiene el gizmo cian Construir (carreteras, bloqueos, trampas de pinchos). La velocidad y los desbloqueos usan la suma de Construcción de los colonos en el mapa. Sin bonus de Ingeniero. Las cuadrillas pagan desde la reserva de fuerza de la colonia, igual que en un puesto. Desactivarlo cancela proyectos activos de la colonia.</TSA_WD_Experimental_ColonyWorldBuildTip>
   <TSA_WD_Experimental_PlayerConquestRaze>La conquista del jugador puede arrasar</TSA_WD_Experimental_PlayerConquestRaze>
   <TSA_WD_Experimental_PlayerConquestRazeTip>Si está activo, al destruir tú mismo un asentamiento PNJ (o una conquista simulada que abriría el menú de conquista) se tira la misma probabilidad de Arrasar que las incursiones automáticas PNJ. Si arrasa, no hay recluta / regalo / oportunidad de avanzada, y quedan ruinas temporizadas. Desactivado por defecto.</TSA_WD_Experimental_PlayerConquestRazeTip>
   <TSA_WD_Experimental_EnableTrenches>Defensas de trincheras</TSA_WD_Experimental_EnableTrenches>

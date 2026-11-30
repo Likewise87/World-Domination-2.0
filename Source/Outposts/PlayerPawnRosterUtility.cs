@@ -97,6 +97,8 @@ namespace TSA_WorldDomination
         public Caravan? sourceCaravan;
         public Texture2D? locationIcon;
         public Color locationIconColor = Color.white;
+        /// <summary>Soft site band for multi-origin rosters; set by <see cref="PlayerPawnRosterUtility.AssignLocationStackRowColors"/>.</summary>
+        public Color locationStackRowColor = Color.clear;
         public bool isMovable;
         public bool isSlave;
         public bool needsHealing;
@@ -721,8 +723,65 @@ namespace TSA_WorldDomination
                 _ => 99
             };
 
-        private static string BuildLocationGroupKey(PlayerPawnRosterEntry entry) =>
-            entry.locationSortTier + "|" + entry.colonySortIndex + "|" + (entry.locationTypeLabel ?? "") + "|" + (entry.locationLabel ?? "");
+        private static string BuildLocationGroupKey(PlayerPawnRosterEntry entry)
+        {
+            // Include a stable site id so two outposts with the same label never collide.
+            int siteId = entry.sourceOutpost?.ID
+                ?? entry.sourceCaravan?.ID
+                ?? entry.mapParent?.ID
+                ?? entry.colonySortIndex;
+            return entry.locationSortTier + "|" + siteId + "|" + (entry.locationTypeLabel ?? "") + "|" + (entry.locationLabel ?? "");
+        }
+
+        /// <summary>
+        /// Soft site palette. Colors are keyed by location identity (colony / outpost / caravan),
+        /// not by contiguous row stacks, so the same site keeps one color when rows interleave.
+        /// </summary>
+        public static readonly Color[] LocationStackRowPalette =
+        {
+            new Color(0.14f, 0.22f, 0.30f, 0.42f),
+            new Color(0.26f, 0.18f, 0.12f, 0.42f),
+            new Color(0.14f, 0.26f, 0.16f, 0.42f),
+            new Color(0.26f, 0.14f, 0.22f, 0.42f),
+            new Color(0.12f, 0.22f, 0.26f, 0.42f),
+            new Color(0.24f, 0.24f, 0.12f, 0.42f),
+            new Color(0.20f, 0.14f, 0.28f, 0.42f),
+            new Color(0.16f, 0.20f, 0.14f, 0.42f),
+        };
+
+        public static void AssignLocationStackRowColors(List<PlayerPawnRosterEntry> rows)
+        {
+            if (rows == null || rows.Count == 0)
+                return;
+
+            Color[] palette = LocationStackRowPalette;
+            // Stable ordinals from sorted unique keys so pawn sort order cannot recolor a site.
+            var keyToOrdinal = new Dictionary<string, int>();
+            var uniqueKeys = new List<string>();
+            for (int i = 0; i < rows.Count; i++)
+            {
+                string key = rows[i].locationGroupKey;
+                if (key.NullOrEmpty())
+                    key = rows[i].locationLabel ?? "";
+                if (keyToOrdinal.ContainsKey(key))
+                    continue;
+                keyToOrdinal[key] = -1; // placeholder until sorted
+                uniqueKeys.Add(key);
+            }
+
+            uniqueKeys.Sort(StringComparer.Ordinal);
+            for (int i = 0; i < uniqueKeys.Count; i++)
+                keyToOrdinal[uniqueKeys[i]] = i;
+
+            for (int i = 0; i < rows.Count; i++)
+            {
+                PlayerPawnRosterEntry e = rows[i];
+                string key = e.locationGroupKey;
+                if (key.NullOrEmpty())
+                    key = e.locationLabel ?? "";
+                e.locationStackRowColor = palette[keyToOrdinal[key] % palette.Length];
+            }
+        }
 
         private static void PopulateLocationIcon(PlayerPawnRosterEntry entry)
         {

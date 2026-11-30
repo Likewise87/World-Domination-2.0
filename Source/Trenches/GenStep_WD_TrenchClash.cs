@@ -146,7 +146,7 @@ namespace TSA_WorldDomination
             layout.HostileFromNorthOrEast = OctantPrefersHigh(layout.HostileOctant);
 
             HashSet<IntVec3> nestReserved = new HashSet<IntVec3>();
-            WorldObject_WD_Outpost defending = ResolveDefendingOutpost(map.Tile);
+            WorldObject defending = ResolveDefendingOwner(map.Tile);
             SpawnTrenchMapTurrets(map, layout, defending, lateral, center, arms, nestReserved);
 
             ThingDef approachDef = ResolveApproachStrandDef(out bool approachIsTrap);
@@ -241,27 +241,51 @@ namespace TSA_WorldDomination
                 || outpost.GetUpgradeLevel("BOR_TSA_WD_Upgrade_Adv_AutoTurrets") > 0;
         }
 
+        /// <summary>Outpost AutoTurrets or colony trench-turret upgrade (not medieval).</summary>
+        public static bool AllowTrenchMapTurrets(WorldObject defender)
+        {
+            if (WdMedievalMode.Active) return false;
+            if (defender == null || defender.Destroyed) return false;
+            if (defender is WorldObject_WD_Outpost outpost)
+                return AllowTrenchMapTurrets(outpost);
+            if (defender is Settlement settlement && settlement.Faction == Faction.OfPlayer)
+                return ColonyTrenchUpgrades.HasTrenchDefenseTurrets(settlement.GetComponent<CompViralSpread>());
+            return false;
+        }
+
         public static WorldObject_WD_Outpost ResolveDefendingOutpost(PlanetTile tile)
+        {
+            WorldObject owner = ResolveDefendingOwner(tile);
+            return owner as WorldObject_WD_Outpost;
+        }
+
+        /// <summary>Pending outpost, else trench tile owner (outpost or player colony).</summary>
+        public static WorldObject ResolveDefendingOwner(PlanetTile tile)
         {
             if (pendingDefendingOutpost != null && !pendingDefendingOutpost.Destroyed)
                 return pendingDefendingOutpost;
             if (!tile.Valid) return null;
             if (WorldComponent_WdTrenches.TryGetOwnerAt(tile.tileId, out WorldObject owner)
-                && owner is WorldObject_WD_Outpost op && !op.Destroyed)
-                return op;
+                && owner != null && !owner.Destroyed)
+                return owner;
             return null;
         }
 
         /// <summary>Post-gen backup when outpost is known (map gen may have missed pending owner).</summary>
-        public static void EnsureTrenchMapTurrets(Map map, WorldObject_WD_Outpost outpost)
+        public static void EnsureTrenchMapTurrets(Map map, WorldObject_WD_Outpost outpost) =>
+            EnsureTrenchMapTurrets(map, (WorldObject)outpost);
+
+        /// <summary>Post-gen backup for outpost or colony trench owners.</summary>
+        public static void EnsureTrenchMapTurrets(Map map, WorldObject defender)
         {
-            if (map == null || !AllowTrenchMapTurrets(outpost)) return;
+            if (map == null || !AllowTrenchMapTurrets(defender)) return;
             if (CountTrenchMapTurrets(map) > 0) return;
 
             var layout = map.GetComponent<MapComponent_WdTrenchClashLayout>();
             if (layout == null) return;
 
-            PushDefendingOutpost(outpost);
+            if (defender is WorldObject_WD_Outpost outpost)
+                PushDefendingOutpost(outpost);
             try
             {
                 bool anyEW = layout.ArmDirections != null
@@ -286,7 +310,7 @@ namespace TSA_WorldDomination
                     arms.Add(MakeArmFromDirectedAngle(axis + 180f, axis + 180f));
                 }
                 var reserved = new HashSet<IntVec3>();
-                SpawnTrenchMapTurrets(map, layout, outpost, lateral, map.Center, arms, reserved);
+                SpawnTrenchMapTurrets(map, layout, defender, lateral, map.Center, arms, reserved);
             }
             finally
             {
@@ -296,7 +320,7 @@ namespace TSA_WorldDomination
             if (CountTrenchMapTurrets(map) == 0)
             {
                 Log.Warning(
-                    $"[TSA WD] Trench turrets: AutoTurrets OK on {outpost.LabelCap} but placed 0 guns on clash map.");
+                    $"[TSA WD] Trench turrets: upgrade OK on {defender.LabelCap} but placed 0 guns on clash map.");
             }
         }
 
@@ -317,7 +341,7 @@ namespace TSA_WorldDomination
         private static void SpawnTrenchMapTurrets(
             Map map,
             MapComponent_WdTrenchClashLayout layout,
-            WorldObject_WD_Outpost defending,
+            WorldObject defending,
             int[] lateral,
             IntVec3 center,
             List<TrenchArm> arms,
@@ -328,7 +352,7 @@ namespace TSA_WorldDomination
             // Guns face hostile approach (cardinal MG layouts); nest centers follow trench along/perp.
             Rot4 facing = DominantCardinalFromOctant(layout.HostileOctant);
             TrenchArm nestArm = PickNestAxisArm(arms, layout.HostileOctant);
-            Faction nestFaction = Faction.OfPlayer ?? map.ParentFaction ?? defending.Faction;
+            Faction nestFaction = Faction.OfPlayer ?? map.ParentFaction ?? defending?.Faction;
 
             HashSet<IntVec3> corridorSet = null;
             if (layout.CorridorCells != null && layout.CorridorCells.Count > 0)

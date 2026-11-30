@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using RimWorld;
 using RimWorld.Planet;
+using UnityEngine;
 using Verse;
 
 namespace TSA_WorldDomination
@@ -99,7 +100,8 @@ namespace TSA_WorldDomination
             Dictionary<Faction, List<WorldObject>> lookup,
             WorldComponent_SpreadManager manager,
             WorldDominationSettings seth,
-            bool foggedAssess = false)
+            bool foggedAssess = false,
+            WorldObject_Traveler arrivingRaider = null)
         {
             var snap = new RaidDefenderSnapshot { target = target };
             var targetComp = target?.GetComponent<CompViralSpread>();
@@ -110,6 +112,9 @@ namespace TSA_WorldDomination
             float primaryDefense = fog && targetComp != null
                 ? targetComp.GetTotalLocalDefensePowerFogged(attackerFaction)
                 : (targetComp?.GetTotalLocalDefensePower() ?? 0f);
+            // Concurrent defense maps: MDA freezes logical strength; subtract primary pawns already fighting.
+            if (target is WorldObject_WD_Outpost defOutpost && defOutpost.Faction?.IsPlayer == true)
+                primaryDefense = Mathf.Max(0f, primaryDefense - WD_MapComponent_OutpostDefense.SumCommittedPrimaryDefenseCost(defOutpost));
             snap.primary = new RaidContribEntry
             {
                 obj = target,
@@ -145,10 +150,46 @@ namespace TSA_WorldDomination
                 snap.Total += available;
             }
 
+            AppendAssistingRapidResponses(snap, target, arrivingRaider, attackerFaction, fog, intel);
+
             if (fog && intel != null)
                 snap.Total = intel.ApplyGotBurnedInflate(attackerFaction, target, snap.Total);
 
             return snap;
+        }
+
+        private static void AppendAssistingRapidResponses(
+            RaidDefenderSnapshot snap,
+            WorldObject target,
+            WorldObject_Traveler arrivingRaider,
+            Faction attackerFaction,
+            bool fog,
+            WorldComponent_SettlementIntel intel)
+        {
+            if (snap == null || target == null) return;
+            List<WorldObject_Traveler> assisting = RapidResponseLateAssistUtility.CollectAssistingInterceptsScratch(
+                target, arrivingRaider);
+            for (int i = 0; i < assisting.Count; i++)
+            {
+                WorldObject_Traveler rr = assisting[i];
+                if (rr == null || rr.Destroyed) continue;
+                WorldObject knowTarget = rr.originObject ?? rr;
+                if (fog && intel != null && attackerFaction != null && !intel.Knows(attackerFaction, knowTarget))
+                    continue;
+
+                float strength = rr.travelerStrength;
+                if (strength <= 0.01f) continue;
+                snap.allies.Add(new RaidContribEntry
+                {
+                    obj = rr,
+                    role = RaidContribRole.DefenderAlly,
+                    committed = strength,
+                    currentOffensive = strength,
+                    totalLocalDefense = strength,
+                    hitGarrisonCap = false,
+                });
+                snap.Total += strength;
+            }
         }
 
         /// <summary>

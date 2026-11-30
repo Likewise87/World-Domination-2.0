@@ -18,7 +18,8 @@ namespace TSA_WorldDomination
         public const float ColStrength = 72f;
         /// <summary>Wider strength column on the defense deploy picker only.</summary>
         public const float ColStrengthDeploy = 102f;
-        public const float ColGear = 220f;
+        /// <summary>Wider than legacy so equipped-icon rows truncate less (takes space from Colonist/name).</summary>
+        public const float ColGear = 300f;
         public const float ColShoot = 52f;
         public const float ColMelee = 52f;
         public const float ColHealth = 58f;

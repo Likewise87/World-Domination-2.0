@@ -158,6 +158,10 @@
   <TSA_WD_Outpost_RapidResponseAutoRange>快速反應自動攔截範圍</TSA_WD_Outpost_RapidResponseAutoRange>
   <!-- EN: Maximum world-tile distance for automatic Rapid Response virtual counter-caravans. Drawn as a purple ring while the outpost is selected. -->
   <TSA_WD_Outpost_RapidResponseAutoRangeTooltip>快速反應自動派出虛擬反擊旅隊的最大世界地塊距離。選取哨站時以紫色圓環顯示。</TSA_WD_Outpost_RapidResponseAutoRangeTooltip>
+  <!-- EN: Rapid Response late-assist radius -->
+  <TSA_WD_Outpost_RapidResponseLateAssistRadius>快速反應遲到支援半徑</TSA_WD_Outpost_RapidResponseLateAssistRadius>
+  <!-- EN: If an Interception Caravan ... -->
+  <TSA_WD_Outpost_RapidResponseLateAssistRadiusTooltip>若攔截旅隊（玩家快速反應或NPC據點伏擊）在突襲結算時距離防守地點不超過此世界地塊數，其旅隊戰力會計入虛擬防守，而不是因中止全額退還。手動部署也可將該快速反應哨站列為支援分頁（僅剩留守戰力預算）。</TSA_WD_Outpost_RapidResponseLateAssistRadiusTooltip>
   <!-- EN: Rapid Response drop-pod range -->
   <TSA_WD_Outpost_RapidResponseDropPodRange>快速反應運輸艙範圍</TSA_WD_Outpost_RapidResponseDropPodRange>
   <!-- EN: Maximum world-tile distance for manual Rapid Response pawn drop-pod dispatch from the Pawns tab. -->

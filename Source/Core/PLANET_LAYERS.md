@@ -126,9 +126,9 @@ When Settlement Intel tracking is on (`WdFowDraw.IsActive`), surface FoW meshes 
 | `WD_WorldLayer_FowBlackout` | Full cover while meshes rebuild on view switch |
 
 Explored / sight state: `WdFowTileMemory` on `WorldComponent_SettlementIntel`. Explored `BitArray`
-is kept and scribed for the **player only** (plus the active debug view faction for the session).
+is kept and scribed for the **player only**.
 Explore radius = Awareness; clear LOS = `Awareness × intelLosFrac`. Current sight is per-tile observer
-counts (`losCount` / `awarenessCount`) built from one tile list per view-faction observer.
+counts (`losCount` / `awarenessCount`) built from one tile list per player-view observer.
 Reveal via daily observers, travelers, scouts, caravans (scout Awareness), drop pods (2× land Awareness).
 Progressive dirty queues — do not rebuild full-planet verts every discovery. Observer-structure
 dirty re-floods only the observers that moved, resized or vanished; a full disk rebuild happens

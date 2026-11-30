@@ -184,6 +184,7 @@
   <TSA_WD_Lost>derrota</TSA_WD_Lost>
   <TSA_WD_Pod_AddToOutpost>Añadir a {0} (cápsulas de transporte)</TSA_WD_Pod_AddToOutpost>
   <TSA_WD_Pod_ReinforceDefense>Reforzar defensa de {0} (cápsulas de transporte)</TSA_WD_Pod_ReinforceDefense>
+  <TSA_WD_Pod_ReinforceDefenseAtTile>Reforzar defensa de {0} en casilla {1} (cápsulas de transporte)</TSA_WD_Pod_ReinforceDefenseAtTile>
   <TSA_WD_Pod_ReinforcedDefense>Las cápsulas de transporte aterrizaron como refuerzos en el campo de batalla temporal de {0}.</TSA_WD_Pod_ReinforcedDefense>
   <TSA_WD_Pod_AddedPawn>{0} se unió a {1} desde cápsulas de transporte.</TSA_WD_Pod_AddedPawn>
   <TSA_WD_PodArrival_ItemNotStored>No se puede almacenar {0} en esta avanzadilla (solo colonos virtuales). Objeto perdido.</TSA_WD_PodArrival_ItemNotStored>
@@ -1189,9 +1190,10 @@
   <TSA_WD_RoadTargetSet>Destino de carretera establecido en la casilla {0}.</TSA_WD_RoadTargetSet>
   <TSA_WD_RoadPathCrossesWater>Las cuadrillas de carreteras no pueden cruzar océano ni agua. Elige un destino alcanzable solo por tierra.</TSA_WD_RoadPathCrossesWater>
   <TSA_WD_RoadBuilderCannotCrossWater>Construcción de carretera detenida: la ruta cruzaría agua.</TSA_WD_RoadBuilderCannotCrossWater>
-  <TSA_WD_RoadWaypointTip>Mayús+clic para añadir un punto · Clic para confirmar destino</TSA_WD_RoadWaypointTip>
-  <TSA_WD_RoadWaypointAdded>Punto {0} añadido. Mayús+clic para más, o clic para confirmar el destino.</TSA_WD_RoadWaypointAdded>
-  <TSA_WD_RoadWaypointLabel>Puntos: {0} (Mayús+clic para añadir, clic para terminar)</TSA_WD_RoadWaypointLabel>
+  <TSA_WD_RoadWaypointTip>Mayús+clic para añadir un punto. Clic en un azulejo nuevo o en un marcador para confirmar. Mayús+clic derecho quita el último punto.</TSA_WD_RoadWaypointTip>
+  <TSA_WD_RoadWaypointAdded>Punto {0} añadido. Mayús+clic para más, clic en un marcador para confirmar, o Mayús+clic derecho para quitar el último.</TSA_WD_RoadWaypointAdded>
+  <TSA_WD_RoadWaypointLabel>Puntos: {0} (Mayús+clic añadir, clic en marcador para terminar, Mayús+clic derecho deshacer)</TSA_WD_RoadWaypointLabel>
+  <TSA_WD_RoadWaypointRemoved>Punto eliminado ({0} restantes).</TSA_WD_RoadWaypointRemoved>
   <TSA_WD_RoadWaypointOutOfRange>Esa casilla está fuera del alcance de construcción desde el punto actual.</TSA_WD_RoadWaypointOutOfRange>
   <TSA_WD_SelectOutpostType>Seleccionar tipo de avanzadilla</TSA_WD_SelectOutpostType>
   <TSA_WD_SelectOutpostType_Ruins>Establecer avanzadilla en las ruinas de {0}</TSA_WD_SelectOutpostType_Ruins>
@@ -1673,6 +1675,8 @@
   <TSA_WD_OutpostUpgradeImpact_AssaultShells>Proyectiles de asalto</TSA_WD_OutpostUpgradeImpact_AssaultShells>
   <TSA_WD_OutpostUpgradeImpact_AntiAir>Antiaéreo</TSA_WD_OutpostUpgradeImpact_AntiAir>
   <TSA_WD_OutpostUpgradeImpact_TrenchDefenseTurrets>Torretas de trinchera</TSA_WD_OutpostUpgradeImpact_TrenchDefenseTurrets>
+  <TSA_WD_OutpostUpgradeImpact_TrenchBuildRadius>Alcance de construcción de trincheras</TSA_WD_OutpostUpgradeImpact_TrenchBuildRadius>
+  <TSA_WD_OutpostUpgrades_BenefitTrenchBuildRadius>+{0} de alcance de construcción de trincheras</TSA_WD_OutpostUpgrades_BenefitTrenchBuildRadius>
   <TSA_WD_OutpostUpgrades_BenefitTrenchDefenseTurrets>Añade torretas a los mapas de defensa de trinchera</TSA_WD_OutpostUpgrades_BenefitTrenchDefenseTurrets>
   <TSA_WD_OutpostUpgradeImpact_Decontamination>Descontaminación</TSA_WD_OutpostUpgradeImpact_Decontamination>
   <TSA_WD_OutpostUpgradeImpact_ResearchEfficiency>Eficiencia de investigación</TSA_WD_OutpostUpgradeImpact_ResearchEfficiency>
@@ -2253,7 +2257,7 @@
   <TSA_WD_CancelPlayerWatchTowerDesc>Aborta el proyecto de torre de vigía y destruye cualquier cuadrilla en ruta. Sin reembolso de fuerza.</TSA_WD_CancelPlayerWatchTowerDesc>
   <TSA_WD_PlayerWatchTowerCancelled>Proyecto de torre de vigía en {0} cancelado.</TSA_WD_PlayerWatchTowerCancelled>
   <TSA_WD_PlayerWatchTowerTooltip>Explora el área alrededor en un radio de {0} casillas. Cuesta {1} de fuerza. Unos {2} días por torre (habilidad de Construcción).</TSA_WD_PlayerWatchTowerTooltip>
-  <TSA_WD_PlayerWatchTowerTooltip_NoStrength>Explora el área alrededor en un radio de {0} casillas. Unos {1} días por torre (habilidad de Construcción). Las colonias no gastan fuerza.</TSA_WD_PlayerWatchTowerTooltip_NoStrength>
+  <TSA_WD_PlayerWatchTowerTooltip_NoStrength>Explora el área alrededor en un radio de {0} casillas. Unos {1} días por torre (habilidad de Construcción). Paga fuerza de expedición desde la reserva de la colonia.</TSA_WD_PlayerWatchTowerTooltip_NoStrength>
   <TSA_WD_PlayerWatchTower_TargetPrompt>Haz clic en una casilla al alcance para colocar una torre de vigía. Mayús+clic para encolar varias.</TSA_WD_PlayerWatchTower_TargetPrompt>
   <TSA_WD_PlayerWatchTower_InvalidTile>No se puede construir una torre de vigía en esa casilla.</TSA_WD_PlayerWatchTower_InvalidTile>
   <TSA_WD_PlayerWatchTower_TargetSet>Proyecto de torre de vigía fijado ({0} casillas).</TSA_WD_PlayerWatchTower_TargetSet>
@@ -2337,7 +2341,7 @@
   <TSA_WD_Build>Construir</TSA_WD_Build>
   <TSA_WD_BuildAndScout>Build &amp; Scout</TSA_WD_BuildAndScout>
   <TSA_WD_BuildDesc>Construye carreteras, bloqueos de carretera o trampas de pinchos desde esta avanzadilla.</TSA_WD_BuildDesc>
-  <TSA_WD_ColonyBuildDesc>Construye carreteras, bloqueos o trampas desde tu colonia. El progreso usa la Construcción de la colonia. Sin coste de fuerza.</TSA_WD_ColonyBuildDesc>
+  <TSA_WD_ColonyBuildDesc>Construye carreteras, bloqueos o trampas desde tu colonia, y lanza exploradores virtuales si la niebla de guerra está activa. El progreso usa la Construcción de la colonia. Construcciones y exploradores pagan desde la reserva de fuerza de la colonia. Un explorador activo por colonia.</TSA_WD_ColonyBuildDesc>
   <TSA_WD_Conquest_AllyGiftBlockedAlliedToConquered>No se puede entregar este asentamiento a esta facción porque está aliada con la facción a la que pertenecía.</TSA_WD_Conquest_AllyGiftBlockedAlliedToConquered>
   <TSA_WD_DeliverySpot_AlreadyExists>Solo se permite un punto de entrega de avanzadilla WD por mapa.</TSA_WD_DeliverySpot_AlreadyExists>
   <TSA_WD_RemotePowerSpot_NeedColonyHome>Coloca esto solo en el mapa de tu colonia principal.</TSA_WD_RemotePowerSpot_NeedColonyHome>
@@ -2377,8 +2381,8 @@
 
   <!-- Trench defenses — action labels: singular (match Construir carretera) -->
   <TSA_WD_BuildTrench>Construir trinchera</TSA_WD_BuildTrench>
-  <TSA_WD_BuildTrenchDesc>Excava brazos de trinchera desde este puesto (máx. {0} casillas). Cuesta {1} madera por segmento. Cruza carreteras en una casilla compartida por otro borde. Clic para cavar o reconectar tus propios brazos (bucles OK). Mayúsculas+clic para puntos. Las columnas hostiles en tus trincheras abren un diálogo de defensa.</TSA_WD_BuildTrenchDesc>
-  <TSA_WD_Trench_OutpostOnly>Las trincheras solo se pueden construir desde puestos de avanzada del jugador.</TSA_WD_Trench_OutpostOnly>
+  <TSA_WD_BuildTrenchDesc>Excava brazos de trinchera desde este puesto o la colonia del jugador (máx. {0} casillas). Cuesta {1} madera por segmento. Cruza carreteras en una casilla compartida por otro borde. Clic para cavar o reconectar tus propios brazos (bucles OK). Mayúsculas+clic para puntos. Las columnas hostiles en tus trincheras abren un diálogo de defensa.</TSA_WD_BuildTrenchDesc>
+  <TSA_WD_Trench_OutpostOnly>Las trincheras solo se pueden construir desde puestos de avanzada del jugador o la colonia del jugador.</TSA_WD_Trench_OutpostOnly>
   <TSA_WD_Trench_WaypointTip>Clic para cavar, extender, ramificar o reconectar. Mayúsculas+clic añade puntos.</TSA_WD_Trench_WaypointTip>
   <TSA_WD_Trench_WaypointAdded>Punto {0} añadido. Mayúsculas+clic para más, o clic para confirmar destino.</TSA_WD_Trench_WaypointAdded>
   <TSA_WD_Trench_TipSelected>Punto de trinchera seleccionado. Clic en casilla vacía para extender o ramificar, o en otra de tus trincheras para reconectar.</TSA_WD_Trench_TipSelected>

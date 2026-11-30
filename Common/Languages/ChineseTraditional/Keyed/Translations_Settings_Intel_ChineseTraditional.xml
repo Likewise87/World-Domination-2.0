@@ -76,7 +76,7 @@
   <TSA_WD_Intel_ScoutClearWeightMult>無已知敵時偵察權重倍率</TSA_WD_Intel_ScoutClearWeightMult>
   <TSA_WD_Intel_ScoutClearWeightMultTip>當據點攻擊範圍內沒有已知敵人時，偵察權重乘以此值。</TSA_WD_Intel_ScoutClearWeightMultTip>
   <TSA_WD_Intel_ScoutStrengthMin>偵察最低力量</TSA_WD_Intel_ScoutStrengthMin>
-  <TSA_WD_Intel_ScoutStrengthMinTip>偵察出發力量下限。保持在 T2 等級邊界以上，以便可被遠程 AT 交戰。</TSA_WD_Intel_ScoutStrengthMinTip>
+  <TSA_WD_Intel_ScoutStrengthMinTip>偵察出發力量下限。玩家偵察也會從其前哨或殖民地戰力池扣除該數值。</TSA_WD_Intel_ScoutStrengthMinTip>
   <TSA_WD_Intel_ScoutStrengthMax>偵察最高力量</TSA_WD_Intel_ScoutStrengthMax>
   <TSA_WD_Intel_ScoutStrengthMaxTip>偵察出發力量上限。</TSA_WD_Intel_ScoutStrengthMaxTip>
   <TSA_WD_Intel_ScoutCooldownDays>偵察冷卻（天）</TSA_WD_Intel_ScoutCooldownDays>
@@ -127,9 +127,9 @@
   <TSA_WD_Intel_PlayerScout_PrepareTimeNeedPawns>準備時間：至少需要一名人員。</TSA_WD_Intel_PlayerScout_PrepareTimeNeedPawns>
   <TSA_WD_Intel_PlayerScout_PrepareTimeInstant>準備時間：即時。</TSA_WD_Intel_PlayerScout_PrepareTimeInstant>
   <TSA_WD_Intel_PlayerScout_StrengthCost>戰力消耗：{0} 至 {1}。</TSA_WD_Intel_PlayerScout_StrengthCost>
-  <TSA_WD_Intel_PlayerScout_StrengthCostNone>戰力消耗：無（殖民地）。</TSA_WD_Intel_PlayerScout_StrengthCostNone>
-  <TSA_WD_Intel_PlayerScout_BuildTip>點擊地塊作為第一個偵察目的地。Shift+點擊添加更多航點；再點擊確認集結。</TSA_WD_Intel_PlayerScout_BuildTip>
-  <TSA_WD_Intel_PlayerScout_SelectTiles>點擊地塊選一個目的地，或 Shift+點擊航點後點擊確認集結。</TSA_WD_Intel_PlayerScout_SelectTiles>
+  <TSA_WD_Intel_PlayerScout_StrengthCostNone>戰力消耗：殖民地戰力池（範圍同上）。</TSA_WD_Intel_PlayerScout_StrengthCostNone>
+  <TSA_WD_Intel_PlayerScout_BuildTip>點擊地塊作為第一個偵察目的地。Shift+點擊添加更多航點；點擊標記或新地塊確認集結。Shift+右鍵移除最後一個。</TSA_WD_Intel_PlayerScout_BuildTip>
+  <TSA_WD_Intel_PlayerScout_SelectTiles>點擊地塊選一個目的地，或 Shift+點擊航點後點擊標記確認集結。Shift+右鍵移除最後一個。</TSA_WD_Intel_PlayerScout_SelectTiles>
   <TSA_WD_Intel_PlayerScout_TileAdded>已添加偵察航點 {0}。</TSA_WD_Intel_PlayerScout_TileAdded>
   <TSA_WD_Intel_PlayerScout_OnCooldown>偵察冷卻中。</TSA_WD_Intel_PlayerScout_OnCooldown>
   <TSA_WD_Intel_PlayerScout_AlreadyActive>此殖民地或哨站同時只能有一支活躍偵察。</TSA_WD_Intel_PlayerScout_AlreadyActive>

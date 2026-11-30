@@ -38,12 +38,17 @@ namespace TSA_WorldDomination
             return remainingRatio * uncappedMax;
         }
 
-        /// <summary>Budget for manual defense deploy: full current offensive strength (no retain floor).</summary>
+        /// <summary>
+        /// Budget for manual defense deploy: current offensive strength minus combat cost of primary
+        /// pawns already committed to active defense maps (logical strength updates freeze during MDA).
+        /// </summary>
         public static float GetAvailableForDefense(WorldObject_WD_Outpost outpost)
         {
             if (outpost == null || outpost.Destroyed) return 0f;
             CompViralSpread comp = outpost.GetComponent<CompViralSpread>();
-            return Mathf.Max(0f, comp?.strength ?? 0f);
+            float raw = Mathf.Max(0f, comp?.strength ?? 0f);
+            float committed = WD_MapComponent_OutpostDefense.SumCommittedPrimaryDefenseCost(outpost);
+            return Mathf.Max(0f, raw - committed);
         }
 
         /// <summary>

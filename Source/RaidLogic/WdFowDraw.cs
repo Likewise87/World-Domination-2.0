@@ -6,19 +6,12 @@ using Verse;
 namespace TSA_WorldDomination
 {
     /// <summary>
-    /// Session FoW overlay. Normal play uses player discovery when Settlement Intel is on.
-    /// Debug "View World as" may override <see cref="ViewFaction"/> to an NPC.
+    /// Session FoW overlay. Draw uses player discovery when Settlement Intel is on.
+    /// Debug may turn <see cref="ShowFogOfWar"/> off to see the full map while inspecting.
     /// </summary>
     public static class WdFowDraw
     {
         public const float DimAlphaMul = 0.40f;
-
-
-        /// <summary>
-        /// Null or player = player FoW (normal play).
-        /// Non-player = debug View World as that faction. Session only.
-        /// </summary>
-        public static Faction ViewFaction;
 
         /// <summary>Session toggle (default on). Debug may turn off to see full map while inspecting.</summary>
         public static bool ShowFogOfWar = true;
@@ -33,30 +26,20 @@ namespace TSA_WorldDomination
 
         /// <summary>
         /// Whether the current view should hide/draw FoW tiles and icons.
-        /// Player view also requires <see cref="WorldDominationSettings.intelPlayerFogOfWar"/>.
-        /// Debug View-as-NPC still draws that faction's fog when the player toggle is off.
+        /// Requires <see cref="WorldDominationSettings.intelPlayerFogOfWar"/> when the gate is on.
         /// </summary>
         public static bool DrawFogForCurrentView
         {
             get
             {
                 if (!IsActive) return false;
-                if (!IsViewingAsPlayer) return true;
                 var seth = WorldDominationMod.settings;
                 return seth == null || seth.intelPlayerFogOfWar;
             }
         }
 
-        /// <summary>Faction whose discovery / explored tiles drive the overlay.</summary>
-        public static Faction EffectiveViewFaction
-        {
-            get
-            {
-                if (ViewFaction != null && !ViewFaction.IsPlayer)
-                    return ViewFaction;
-                return Faction.OfPlayerSilentFail;
-            }
-        }
+        /// <summary>Faction whose discovery / explored tiles drive the overlay (always the player).</summary>
+        public static Faction EffectiveViewFaction => Faction.OfPlayerSilentFail;
 
         public static bool IsFowTarget(WorldObject wo)
         {
@@ -95,34 +78,10 @@ namespace TSA_WorldDomination
             Patch_WdWorldObjectNoExpandingIcon.NotifyIconModeChanged();
         }
 
-        public static void SetViewFaction(Faction faction)
-        {
-            if (faction != null && !WorldComponent_SettlementIntel.IsGateConfigured())
-                faction = null;
-            // Player / null = player FoW (not omniscient).
-            if (faction != null && faction.IsPlayer)
-                faction = null;
-            if (ViewFaction == faction) return;
-            ViewFaction = faction;
-            var intel = WorldComponent_SettlementIntel.Get();
-            intel?.InvalidateFowDrawCache();
-            intel?.NotifyTileFowViewChanged();
-            Patch_WdWorldObjectNoExpandingIcon.NotifyIconModeChanged();
-        }
-
-        /// <summary>True when overlay uses player discovery (normal play or debug reset).</summary>
-        public static bool IsViewingAsPlayer =>
-            ViewFaction == null || ViewFaction.IsPlayer;
-
         public static void ClearIfGateOff()
         {
-            if (!WorldComponent_SettlementIntel.IsGateConfigured())
-            {
-                if (ViewFaction != null)
-                    SetViewFaction(null);
-                if (!ShowFogOfWar)
-                    SetShowFogOfWar(true);
-            }
+            if (!WorldComponent_SettlementIntel.IsGateConfigured() && !ShowFogOfWar)
+                SetShowFogOfWar(true);
         }
 
         /// <summary>Multiply alpha when dimmed. Cache read only.</summary>

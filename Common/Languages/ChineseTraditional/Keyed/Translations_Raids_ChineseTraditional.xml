@@ -62,6 +62,12 @@
   <TSA_WD_InterceptionFled>旅隊交戰失利。你的旅隊已撤逃。{0}繼續執行任務。</TSA_WD_InterceptionFled>
   <!-- EN: Caravan clash won! Hostile forces have been eliminated and their mission is over. -->
   <TSA_WD_InterceptionVictory>旅隊交戰勝利！敵對部隊已被消滅，其任務就此結束。</TSA_WD_InterceptionVictory>
+  <!-- EN: Colony trench fight lost. {0} has broken off and is continuing its mission. -->
+  <TSA_WD_ColonyTrenchClashFailed>殖民地戰壕戰失利。{0}已脫離戰鬥並繼續執行任務。</TSA_WD_ColonyTrenchClashFailed>
+  <!-- EN: Colony trench fight lost. Your force fled. {0} is continuing its mission. -->
+  <TSA_WD_ColonyTrenchClashFled>殖民地戰壕戰失利。你的部隊已撤逃。{0}繼續執行任務。</TSA_WD_ColonyTrenchClashFled>
+  <!-- EN: Colony trench fight won! Hostile forces have been eliminated and their mission is over. -->
+  <TSA_WD_ColonyTrenchClashVictory>殖民地戰壕戰勝利！敵對部隊已被消滅，其任務就此結束。</TSA_WD_ColonyTrenchClashVictory>
   <!-- EN: Camp defense lost. {0} has broken off and is continuing its mission. -->
   <TSA_WD_CampClashFailed>營地防守失利。{0}已脫離戰鬥並繼續執行任務。</TSA_WD_CampClashFailed>
   <!-- EN: Camp defense lost. Your force fled. {0} is continuing its mission. -->
@@ -96,6 +102,9 @@
   <TSA_WD_OutpostDefense_FrozenDuringManualDefense>手動防守進行期間，此哨站已鎖定。</TSA_WD_OutpostDefense_FrozenDuringManualDefense>
   <!-- EN: Join defense -->
   <TSA_WD_OutpostDefense_JoinBattle>加入防守</TSA_WD_OutpostDefense_JoinBattle>
+  <TSA_WD_OutpostDefense_JoinBattleAtTile>加入防守（地塊 {0}）</TSA_WD_OutpostDefense_JoinBattleAtTile>
+  <TSA_WD_OutpostDefense_FightDisabledSameArm>此戰壕臂上已有戰鬥進行中。請自動結算或放行。</TSA_WD_OutpostDefense_FightDisabledSameArm>
+  <TSA_WD_OutpostDefense_TrenchLossResumed>{0} 輸掉了一場戰壕戰，但其他防禦仍在進行。{1} 繼續前往前哨。</TSA_WD_OutpostDefense_TrenchLossResumed>
   <!-- EN: Enter the temporary battlefield defending {0}. Extra fighters return as a caravan when the battle ends. -->
   <TSA_WD_OutpostDefense_JoinBattleDesc>進入防守{0}的臨時戰場。戰鬥結束後，額外加入的戰鬥人員會以旅隊形式返回。</TSA_WD_OutpostDefense_JoinBattleDesc>
   <!-- EN: Defense win likelihood: {0} -->
@@ -122,6 +131,7 @@
   <TSA_WD_OutpostDefense_AutoResolve>自動結算</TSA_WD_OutpostDefense_AutoResolve>
   <!-- EN: Fight manually -->
   <TSA_WD_OutpostDefense_FightManually>手動作戰</TSA_WD_OutpostDefense_FightManually>
+  <TSA_WD_OutpostDefense_DeployNeedFightersTip>請從防守地點或支援哨站至少選擇一名戰鬥人員。</TSA_WD_OutpostDefense_DeployNeedFightersTip>
   <!-- EN: Let them pass -->
   <TSA_WD_OutpostDefense_SkipTrench>放行</TSA_WD_OutpostDefense_SkipTrench>
   <!-- EN: Enemies arriving in 15 seconds -->
@@ -134,6 +144,16 @@
   <TSA_WD_OutpostDefense_LetterImmediate_Text>{0}正遭到{1}攻擊。你的哨站駐員已部署到臨時戰場。敵人立即抵達。</TSA_WD_OutpostDefense_LetterImmediate_Text>
   <!-- EN: Outpost raid -->
   <TSA_WD_OutpostDefense_RaidLabel>哨站突襲</TSA_WD_OutpostDefense_RaidLabel>
+  <!-- EN: Trench fight: enemies arriving in 15 seconds -->
+  <TSA_WD_OutpostTrench_Letter_Label>戰壕戰：敵人將於15秒後抵達</TSA_WD_OutpostTrench_Letter_Label>
+  <!-- EN: {0}'s trench line is under attack by {1}. Your defenders have deployed to the trench corridor. Enemies will arrive in about 15 seconds. -->
+  <TSA_WD_OutpostTrench_Letter_Text>{0}的戰壕線正遭到{1}攻擊。你的防守者已部署到戰壕走廊。敵人約15秒後抵達。</TSA_WD_OutpostTrench_Letter_Text>
+  <!-- EN: Trench fight: enemies arriving now -->
+  <TSA_WD_OutpostTrench_LetterImmediate_Label>戰壕戰：敵人即將抵達</TSA_WD_OutpostTrench_LetterImmediate_Label>
+  <!-- EN: {0}'s trench line is under attack by {1}. Your defenders have deployed to the trench corridor. Enemies are arriving immediately. -->
+  <TSA_WD_OutpostTrench_LetterImmediate_Text>{0}的戰壕線正遭到{1}攻擊。你的防守者已部署到戰壕走廊。敵人立即抵達。</TSA_WD_OutpostTrench_LetterImmediate_Text>
+  <!-- EN: Outpost trench fight -->
+  <TSA_WD_OutpostTrench_RaidLabel>哨站戰壕戰</TSA_WD_OutpostTrench_RaidLabel>
   <!-- EN: Outpost defense won. {0} survivor(s) returned to {1}. -->
   <TSA_WD_OutpostDefense_Victory>哨站防守勝利。{0}名倖存者已返回{1}。</TSA_WD_OutpostDefense_Victory>
   <!-- EN: Outpost defense lost. Applying simulated raid defeat to {0}. -->
@@ -142,12 +162,22 @@
   <TSA_WD_OutpostDefense_VictoryLetter_Label>哨站防守勝利</TSA_WD_OutpostDefense_VictoryLetter_Label>
   <!-- EN: Your defenders at {0} defeated the attack by {1} on the temporary battlefield.\n\n{2} surviving defender(s) returned to the outpost. -->
   <TSA_WD_OutpostDefense_VictoryLetter_Text>你在{0}的防守者於臨時戰場上擊退了{1}的攻擊。\n\n{2}名倖存的防守者已返回哨站。</TSA_WD_OutpostDefense_VictoryLetter_Text>
+  <!-- EN: Outpost trench fight won -->
+  <TSA_WD_OutpostTrench_VictoryLetter_Label>哨站戰壕戰勝利</TSA_WD_OutpostTrench_VictoryLetter_Label>
+  <!-- EN: Your defenders held the trenches of {0} against {1}.\n\n{2} surviving defender(s) returned to the outpost. -->
+  <TSA_WD_OutpostTrench_VictoryLetter_Text>你的防守者守住了{0}的戰壕，擊退了{1}。\n\n{2}名倖存的防守者已返回哨站。</TSA_WD_OutpostTrench_VictoryLetter_Text>
+  <TSA_WD_OutpostTrench_AutoWinLetter_Label>哨站戰壕戰勝利</TSA_WD_OutpostTrench_AutoWinLetter_Label>
+  <TSA_WD_OutpostTrench_AutoWinLetter_Text>{0}守住了戰壕，並以自動結算擊退了{1}。</TSA_WD_OutpostTrench_AutoWinLetter_Text>
   <!-- EN: {0} salvaged item(s) were stored in {1}'s armory. -->
   <TSA_WD_OutpostDefense_LootStored>{0}件繳獲物品已存入{1}的軍械庫。</TSA_WD_OutpostDefense_LootStored>
   <!-- EN: Outpost Defense Lost -->
   <TSA_WD_OutpostDefense_DefeatLetter_Label>哨站防守失敗</TSA_WD_OutpostDefense_DefeatLetter_Label>
   <!-- EN: Your defenders at {0} were defeated by {1}.\n\nThe outpost raid has been resolved as a lost defense. -->
   <TSA_WD_OutpostDefense_DefeatLetter_Text>你在{0}的防守者被{1}擊敗了。\n\n此次哨站突襲已判定為防守失敗。</TSA_WD_OutpostDefense_DefeatLetter_Text>
+  <!-- EN: Outpost trench fight lost -->
+  <TSA_WD_OutpostTrench_DefeatLetter_Label>哨站戰壕戰失敗</TSA_WD_OutpostTrench_DefeatLetter_Label>
+  <!-- EN: Your defenders failed to hold the trenches of {0} against {1}.\n\nThe trench fight has been resolved as a lost defense. -->
+  <TSA_WD_OutpostTrench_DefeatLetter_Text>你的防守者未能守住{0}的戰壕，敗於{1}。\n\n此戰壕戰已判定為防守失敗。</TSA_WD_OutpostTrench_DefeatLetter_Text>
   <!-- EN: Retreating garrison -->
   <TSA_WD_OutpostRetreat_Letter_Label>駐軍撤退</TSA_WD_OutpostRetreat_Letter_Label>
   <!-- EN: Some defenders escaped from {0} before it fell. {1} colonists retreated in a caravan. -->

@@ -204,6 +204,10 @@ namespace TSA_WorldDomination
             if (attacker.Faction?.def == null
                 || attacker.Faction.def.techLevel < WdMedievalMode.EffectiveDropPodRaidMinTech(seth))
                 return false;
+            // Vs-player pods also need the drop-pod stage gate (NPC wars ignore it).
+            if (target.Faction != null && target.Faction.IsPlayer
+                && !WdEscalation.CanUseDropPodRaidVsPlayer(seth, Find.World?.GetComponent<WorldComponent_SpreadManager>()))
+                return false;
             return !HasVanillaLandPath(attacker.Tile, target.Tile);
         }
 

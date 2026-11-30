@@ -27,8 +27,8 @@ namespace TSA_WorldDomination
         private List<WorldObject> contributionKeys = new List<WorldObject>();
         private List<float> contributionValues = new List<float>();
         private List<Pawn> borrowedPawns = new List<Pawn>();
-        /// <summary>Parallel to <see cref="borrowedPawns"/>: home outpost for each borrowed humanlike.</summary>
-        private List<WorldObject_WD_Outpost> borrowedPawnHomes = new List<WorldObject_WD_Outpost>();
+        /// <summary>Parallel to <see cref="borrowedPawns"/>: home outpost or colony for each borrowed fighter.</summary>
+        private List<WorldObject> borrowedPawnHomes = new List<WorldObject>();
         /// <summary>Player support outposts that lent real pawns; skip virtual ally loss on shared resolve.</summary>
         private List<WorldObject_WD_Outpost> realSupportDonors = new List<WorldObject_WD_Outpost>();
         private List<Pawn> borrowedStoredTransportPawns = new List<Pawn>();
@@ -143,9 +143,9 @@ namespace TSA_WorldDomination
         public bool BlocksPlayerEdgeExit => (encounterActive || playerFled || aerialLeaveInProgress) && !resolved;
 
         public static bool HasActiveEncounterFor(WorldObject_WD_Outpost target)
-            => FindActiveMapFor(target) != null;
+            => CountActiveEncountersFor(target) > 0;
 
-        /// <summary>Active temporary defense map for this outpost, or null if none.</summary>
+        /// <summary>Active temporary defense map for this outpost, or null if none (first match).</summary>
         public static Map FindActiveMapFor(WorldObject_WD_Outpost target)
         {
             if (target == null || target.Destroyed)
@@ -163,6 +163,176 @@ namespace TSA_WorldDomination
             }
 
             return null;
+        }
+
+        public static int CountActiveEncountersFor(WorldObject_WD_Outpost target)
+        {
+            if (target == null || target.Destroyed) return 0;
+            var maps = Current.Game?.Maps;
+            if (maps == null) return 0;
+            int n = 0;
+            for (int i = 0; i < maps.Count; i++)
+            {
+                WD_MapComponent_OutpostDefense tracker = maps[i]?.GetComponent<WD_MapComponent_OutpostDefense>();
+                if (tracker != null && tracker.IsActiveEncounterFor(target))
+                    n++;
+            }
+            return n;
+        }
+
+        /// <summary>Active defense map for this outpost on a specific world tile, or null.</summary>
+        public static Map FindActiveMapOnTile(WorldObject_WD_Outpost target, int tileId)
+        {
+            if (target == null || target.Destroyed || tileId < 0) return null;
+            var maps = Current.Game?.Maps;
+            if (maps == null) return null;
+            for (int i = 0; i < maps.Count; i++)
+            {
+                Map m = maps[i];
+                if (m == null || !m.Tile.Valid || m.Tile.tileId != tileId) continue;
+                WD_MapComponent_OutpostDefense tracker = m.GetComponent<WD_MapComponent_OutpostDefense>();
+                if (tracker != null && tracker.IsActiveEncounterFor(target))
+                    return m;
+            }
+            return null;
+        }
+
+        /// <summary>Collect every active defense map for this outpost into <paramref name="into"/>.</summary>
+        public static void CollectActiveMapsFor(WorldObject_WD_Outpost target, List<Map> into)
+        {
+            into?.Clear();
+            if (into == null || target == null || target.Destroyed) return;
+            var maps = Current.Game?.Maps;
+            if (maps == null) return;
+            for (int i = 0; i < maps.Count; i++)
+            {
+                Map m = maps[i];
+                if (m == null) continue;
+                WD_MapComponent_OutpostDefense tracker = m.GetComponent<WD_MapComponent_OutpostDefense>();
+                if (tracker != null && tracker.IsActiveEncounterFor(target))
+                    into.Add(m);
+            }
+        }
+
+        /// <summary>
+        /// Combat strength of primary-home borrowed pawns still on active defense maps for this outpost.
+        /// Used while <see cref="WorldObject_WD_Outpost.ManualDefenseActive"/> freezes logical strength updates.
+        /// </summary>
+        public static float SumCommittedPrimaryDefenseCost(WorldObject_WD_Outpost target)
+        {
+            if (target == null || target.Destroyed) return 0f;
+            var maps = Current.Game?.Maps;
+            if (maps == null) return 0f;
+            float sum = 0f;
+            for (int i = 0; i < maps.Count; i++)
+            {
+                WD_MapComponent_OutpostDefense tracker = maps[i]?.GetComponent<WD_MapComponent_OutpostDefense>();
+                if (tracker == null || !tracker.IsActiveEncounterFor(target)) continue;
+                sum += tracker.SumPrimaryBorrowedCombatCost(target);
+            }
+            return sum;
+        }
+
+        private float SumPrimaryBorrowedCombatCost(WorldObject_WD_Outpost primary)
+        {
+            float sum = 0f;
+            AddPrimaryCost(borrowedPawns, borrowedPawnHomes, primary, ref sum);
+            AddPrimaryCost(borrowedMechanoids, borrowedMechanoidHomes, primary, ref sum);
+            AddPrimaryCost(borrowedStoredTransportPawns, borrowedStoredTransportHomes, primary, ref sum);
+            return sum;
+        }
+
+        private static void AddPrimaryCost(
+            List<Pawn> pawns,
+            List<WorldObject> homes,
+            WorldObject_WD_Outpost primary,
+            ref float sum)
+        {
+            if (pawns == null) return;
+            for (int i = 0; i < pawns.Count; i++)
+            {
+                Pawn p = pawns[i];
+                if (p == null || p.Destroyed || p.Dead) continue;
+                WorldObject home = primary;
+                if (homes != null && i < homes.Count && homes[i] != null && !homes[i].Destroyed)
+                    home = homes[i];
+                if (home != primary) continue;
+                sum += OutpostStrengthBudget.GetPawnCost(p);
+            }
+        }
+
+        private static void AddPrimaryCost(
+            List<Pawn> pawns,
+            List<WorldObject_WD_Outpost> homes,
+            WorldObject_WD_Outpost primary,
+            ref float sum)
+        {
+            if (pawns == null) return;
+            for (int i = 0; i < pawns.Count; i++)
+            {
+                Pawn p = pawns[i];
+                if (p == null || p.Destroyed || p.Dead) continue;
+                WorldObject_WD_Outpost home = primary;
+                if (homes != null && i < homes.Count && homes[i] != null && !homes[i].Destroyed)
+                    home = homes[i];
+                if (home != primary) continue;
+                sum += OutpostStrengthBudget.GetPawnCost(p);
+            }
+        }
+
+        /// <summary>Clear MDA only when no active defense maps remain for this outpost.</summary>
+        public static void TryClearManualDefenseActiveIfNoEncounters(WorldObject_WD_Outpost target)
+        {
+            if (target == null || target.Destroyed) return;
+            if (CountActiveEncountersFor(target) > 0) return;
+            target.ClearManualDefenseActive();
+        }
+
+        /// <summary>Before outpost Destroy: dump survivors from every active defense map as a caravan.</summary>
+        public static void EvacuateSurvivorsToCaravanBeforeOwnerDestroy(WorldObject_WD_Outpost target)
+        {
+            if (target == null) return;
+            var maps = Current.Game?.Maps;
+            if (maps == null) return;
+            for (int i = maps.Count - 1; i >= 0; i--)
+            {
+                Map m = maps[i];
+                if (m == null) continue;
+                WD_MapComponent_OutpostDefense tracker = m.GetComponent<WD_MapComponent_OutpostDefense>();
+                if (tracker == null || !tracker.IsActiveEncounterFor(target)) continue;
+                tracker.EvacuateSurvivorsAsCaravanForOwnerDestroy();
+            }
+        }
+
+        private void EvacuateSurvivorsAsCaravanForOwnerDestroy()
+        {
+            if (resolved) return;
+            resolved = true;
+            encounterActive = false;
+            ReturnInterceptRrPawns();
+            ReturnExtraPlayerPawnsAsCaravan(includeDowned: true);
+            // Borrowed primary pawns: return as caravan body rather than AddPawn to a dying outpost.
+            List<Pawn> body = SurvivingBorrowedPawns();
+            body.AddRange(SurvivingBorrowedMechanoids());
+            body.AddRange(SurvivingBorrowedStoredTransportPawns());
+            if (body.Count > 0 && map != null && map.Tile.Valid)
+            {
+                for (int i = 0; i < body.Count; i++)
+                {
+                    Pawn p = body[i];
+                    if (p == null || p.Destroyed || p.Dead) continue;
+                    if (p.Spawned) p.DeSpawn();
+                }
+                try
+                {
+                    CaravanMaker.MakeCaravan(body, Faction.OfPlayer, map.Tile, true);
+                }
+                catch (Exception ex)
+                {
+                    Log.Warning($"[TSA WD] EvacuateSurvivorsAsCaravanForOwnerDestroy failed: {ex.Message}");
+                }
+            }
+            QueueTemporaryMapRemoval();
         }
 
         /// <summary>Defense map on tile that still needs aerial flee Phase A/B (not yet resolved).</summary>
@@ -191,7 +361,7 @@ namespace TSA_WorldDomination
             WorldObject_Traveler traveler,
             WorldObject_WD_Outpost targetOutpost,
             List<Pawn> defenders,
-            List<WorldObject_WD_Outpost> defenderHomes,
+            List<WorldObject> defenderHomes,
             List<Pawn> storedTransportPawns,
             List<WorldObject_WD_Outpost> storedTransportHomes = null,
             List<Pawn> mechanoidPawns = null,
@@ -227,7 +397,7 @@ namespace TSA_WorldDomination
             }
 
             borrowedPawns = defenders != null ? new List<Pawn>(defenders) : new List<Pawn>();
-            borrowedPawnHomes = defenderHomes != null ? new List<WorldObject_WD_Outpost>(defenderHomes) : new List<WorldObject_WD_Outpost>();
+            borrowedPawnHomes = defenderHomes != null ? new List<WorldObject>(defenderHomes) : new List<WorldObject>();
             realSupportDonors = supportDonors != null ? new List<WorldObject_WD_Outpost>(supportDonors) : new List<WorldObject_WD_Outpost>();
             RepairBorrowedHomesParity();
             borrowedStoredTransportPawns = storedTransportPawns != null ? new List<Pawn>(storedTransportPawns) : new List<Pawn>();
@@ -538,7 +708,7 @@ namespace TSA_WorldDomination
             ReturnBorrowedMechanoidsByHome();
             ReturnBorrowedPawnsByHome();
             ReturnInterceptRrPawns();
-            outpost?.ClearManualDefenseActive();
+            TryClearManualDefenseActiveIfNoEncounters(outpost);
         }
 
         /// <summary>
@@ -635,13 +805,19 @@ namespace TSA_WorldDomination
 
             ResolveSharedOutpostRaid(attackerWon: false);
 
-            string letterText = "TSA_WD_OutpostDefense_VictoryLetter_Text".Translate(outpostLabel, enemyFaction?.Name ?? "Unknown", returned);
+            bool trench = IsTrenchClashMap;
+            string letterText = (trench
+                    ? "TSA_WD_OutpostTrench_VictoryLetter_Text"
+                    : "TSA_WD_OutpostDefense_VictoryLetter_Text")
+                .Translate(outpostLabel, enemyFaction?.Name ?? "Unknown", returned);
             if (captivesTaken > 0)
                 letterText += "\n\n" + "TSA_WD_Letter_OutpostDefended_Captives".Translate(captivesTaken.ToString());
             if (lootStored > 0)
                 letterText += "\n\n" + "TSA_WD_OutpostDefense_LootStored".Translate(lootStored.ToString(), outpostLabel);
             Find.LetterStack.ReceiveLetter(
-                "TSA_WD_OutpostDefense_VictoryLetter_Label".Translate(),
+                (trench
+                    ? "TSA_WD_OutpostTrench_VictoryLetter_Label"
+                    : "TSA_WD_OutpostDefense_VictoryLetter_Label").Translate(),
                 letterText,
                 LetterDefOf.PositiveEvent,
                 outpost ?? (LookTargets)new GlobalTargetInfo(map.Center, map));
@@ -660,19 +836,32 @@ namespace TSA_WorldDomination
             KillRemainingBorrowedPawns();
             KillRemainingBorrowedStoredTransportPawns();
             KillRemainingBorrowedMechanoids();
-            outpost?.ClearManualDefenseActive();
-            ResolveSharedOutpostRaid(attackerWon: true);
+            TryClearManualDefenseActiveIfNoEncounters(outpost);
+            // Other maps still fighting: do not Destroy the outpost; resume stored column with losses.
+            if (outpost != null && !outpost.Destroyed && CountActiveEncountersFor(outpost) > 0)
+                ResolveSharedOutpostRaidWithoutDestroy(attackerWon: true);
+            else
+                ResolveSharedOutpostRaid(attackerWon: true);
 
             if (WorldDominationMod.settings?.notifyOutpostDestroyed ?? true)
             {
+                bool trench = IsTrenchClashMap;
                 Find.LetterStack.ReceiveLetter(
-                    "TSA_WD_OutpostDefense_DefeatLetter_Label".Translate(),
-                    "TSA_WD_OutpostDefense_DefeatLetter_Text".Translate(outpostLabel, enemyFaction?.Name ?? "Unknown"),
+                    (trench
+                        ? "TSA_WD_OutpostTrench_DefeatLetter_Label"
+                        : "TSA_WD_OutpostDefense_DefeatLetter_Label").Translate(),
+                    (trench
+                        ? "TSA_WD_OutpostTrench_DefeatLetter_Text"
+                        : "TSA_WD_OutpostDefense_DefeatLetter_Text")
+                        .Translate(outpostLabel, enemyFaction?.Name ?? "Unknown"),
                     LetterDefOf.NegativeEvent,
                     new GlobalTargetInfo(map.Center, map));
             }
             QueueTemporaryMapRemoval();
         }
+
+        private bool IsTrenchClashMap =>
+            map?.GetComponent<MapComponent_WdTrenchClashLayout>() != null;
 
         private void KillRemainingBorrowedPawns()
         {
@@ -949,6 +1138,26 @@ namespace TSA_WorldDomination
                 skipAllyVirtualLoss: skipAllyVirtualLoss);
         }
 
+        /// <summary>
+        /// Concurrent maps still live: apply virtual losses but keep the outpost; respawn the column toward the hub.
+        /// </summary>
+        private void ResolveSharedOutpostRaidWithoutDestroy(bool attackerWon)
+        {
+            WorldObject_Traveler traveler = RecreateTransientTraveler();
+            if (traveler == null) return;
+            if (map != null && map.Tile.Valid)
+                traveler.Tile = map.Tile;
+            HashSet<WorldObject> skipAllyVirtualLoss = BuildRealSupportSkipSet();
+            Raid_Simulated.ResolvePlayerOutpostRaidArrival(
+                traveler,
+                Find.World.GetComponent<WorldComponent_SpreadManager>(),
+                attackerWon,
+                suppressOutpostLetter: true,
+                allowSkirmishRetry: false,
+                skipAllyVirtualLoss: skipAllyVirtualLoss,
+                preservePlayerOutpostDespiteAttackerWin: true);
+        }
+
         private HashSet<WorldObject> BuildRealSupportSkipSet()
         {
             var set = new HashSet<WorldObject>();
@@ -962,7 +1171,7 @@ namespace TSA_WorldDomination
             return set;
         }
 
-        /// <summary>Return surviving borrowed humanlikes to their home outposts; clears primary ManualDefenseActive.</summary>
+        /// <summary>Return surviving borrowed fighters to home outposts or the colony.</summary>
         private int ReturnBorrowedPawnsByHome()
         {
             RepairBorrowedHomesParity();
@@ -971,30 +1180,20 @@ namespace TSA_WorldDomination
             for (int i = 0; i < survivors.Count; i++)
             {
                 Pawn pawn = survivors[i];
-                WorldObject_WD_Outpost home = ResolveBorrowedHome(pawn);
+                WorldObject home = ResolveBorrowedHome(pawn);
                 if (home == null || home.Destroyed)
                     home = outpost;
                 if (home == null || home.Destroyed) continue;
 
-                pawn.GetCaravan()?.RemovePawn(pawn);
-                if (pawn.Spawned) pawn.DeSpawn();
-                Outpost_OccupantProgression.TryRefreshOccupantHealthState(pawn);
-                if (home == outpost)
-                {
-                    if (home.AddPawn(pawn, null))
-                        returned++;
-                }
-                else if (home.ReturnDefenseSupportPawns(new List<Pawn> { pawn }) > 0)
-                {
-                    returned++;
-                }
+                WD_OutpostDefenseEncounterUtility.ReturnOneDefenderToHome(pawn, home, outpost);
+                returned++;
             }
 
-            outpost?.ClearManualDefenseActive();
+            // ManualDefenseActive cleared by TryClearManualDefenseActiveIfNoEncounters after all maps end.
             return returned;
         }
 
-        private WorldObject_WD_Outpost ResolveBorrowedHome(Pawn pawn)
+        private WorldObject ResolveBorrowedHome(Pawn pawn)
         {
             if (pawn == null || borrowedPawns == null || borrowedPawnHomes == null) return outpost;
             for (int i = 0; i < borrowedPawns.Count; i++)
@@ -1070,7 +1269,7 @@ namespace TSA_WorldDomination
         private void RepairBorrowedHomesParity(bool logMismatch = false)
         {
             if (borrowedPawns == null) borrowedPawns = new List<Pawn>();
-            if (borrowedPawnHomes == null) borrowedPawnHomes = new List<WorldObject_WD_Outpost>();
+            if (borrowedPawnHomes == null) borrowedPawnHomes = new List<WorldObject>();
             if (realSupportDonors == null) realSupportDonors = new List<WorldObject_WD_Outpost>();
 
             bool mismatched = borrowedPawnHomes.Count != borrowedPawns.Count;
@@ -1144,8 +1343,11 @@ namespace TSA_WorldDomination
                     KillRemainingBorrowedPawns();
                     KillRemainingBorrowedStoredTransportPawns();
                     KillRemainingBorrowedMechanoids();
-                    outpost?.ClearManualDefenseActive();
-                    ResolveSharedOutpostRaid(attackerWon: true);
+                    TryClearManualDefenseActiveIfNoEncounters(outpost);
+                    if (outpost != null && !outpost.Destroyed && CountActiveEncountersFor(outpost) > 0)
+                        ResolveSharedOutpostRaidWithoutDestroy(attackerWon: true);
+                    else
+                        ResolveSharedOutpostRaid(attackerWon: true);
                 }
                 return;
             }
@@ -1220,7 +1422,7 @@ namespace TSA_WorldDomination
             if (contributionKeys == null) contributionKeys = new List<WorldObject>();
             if (contributionValues == null) contributionValues = new List<float>();
             if (borrowedPawns == null) borrowedPawns = new List<Pawn>();
-            if (borrowedPawnHomes == null) borrowedPawnHomes = new List<WorldObject_WD_Outpost>();
+            if (borrowedPawnHomes == null) borrowedPawnHomes = new List<WorldObject>();
             if (realSupportDonors == null) realSupportDonors = new List<WorldObject_WD_Outpost>();
             if (borrowedStoredTransportPawns == null) borrowedStoredTransportPawns = new List<Pawn>();
             if (borrowedStoredTransportHomes == null) borrowedStoredTransportHomes = new List<WorldObject_WD_Outpost>();

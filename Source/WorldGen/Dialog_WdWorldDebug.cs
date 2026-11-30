@@ -622,9 +622,9 @@ namespace TSA_WorldDomination
                 "Immediately destroy every spawned WD traveler.",
                 DebugDashKind.Instant, DebugActions_Travelers.DestroyAllActiveTravelers);
 
-            Add(intelTools, "View World as / Show FoW", IconConfig,
-                "Debug: pick a faction POV or toggle Show fog of war. Normal play uses player FoW when Settlement Intel is enabled.",
-                DebugDashKind.Instant, WorldComponent_WDVisualizerToggle.OpenViewWorldAsFloatMenu);
+            Add(intelTools, "Toggle FoW Visibility", IconConfig,
+                "Debug: show or hide FoW tiles/icons for the player view. Session only; Settlement Intel tracking stays on.",
+                DebugDashKind.Instant, WorldComponent_WDVisualizerToggle.ToggleFogOfWarVisibility);
             Add(intelTools, "Make site known to faction", IconConfig,
                 "Click a settlement/outpost, then pick To all factions or a single faction to Discover it.",
                 DebugDashKind.SelfManaged, WD_WorldDebugOps.BeginMakeSiteKnownToFaction);

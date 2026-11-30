@@ -129,6 +129,40 @@ namespace TSA_WorldDomination
             onExtraSort = SetSort;
         }
 
+        public override void PostOpen()
+        {
+            base.PostOpen();
+            SeedSelectionFromMapSelector();
+        }
+
+        /// <summary>
+        /// Checkbox-select any map-selected pawns that exist in the player roster
+        /// (colony / camp / caravan / outpost / physical map). Ideology leave-behind rules still prune.
+        /// </summary>
+        private void SeedSelectionFromMapSelector()
+        {
+            selectedThingIds.Clear();
+            List<Pawn> selected = Find.Selector?.SelectedPawns;
+            if (selected != null)
+            {
+                for (int i = 0; i < selected.Count; i++)
+                {
+                    Pawn p = selected[i];
+                    if (p == null || p.Destroyed) continue;
+                    string tid = p.ThingID;
+                    if (!tid.NullOrEmpty())
+                        selectedThingIds.Add(tid);
+                }
+            }
+            if (selectedThingIds.Count == 0) return;
+
+            cachedList = BuildCurrentRoster(
+                ColOn(PawnRosterColumnIds.Type) ? pawnTypeFilter : PlayerPawnTypeFilter.All);
+            PlayerPawnRosterUtility.PruneSelectionToLastScan(selectedThingIds);
+            PruneAllOutpostRemovalSelections();
+            lastUpdateTick = Find.TickManager.TicksGame;
+        }
+
         public static void InvalidateCache() => _cacheInvalidated = true;
 
         public PawnRosterColumnWindow RosterWindow => ColWindow;
@@ -422,6 +456,7 @@ namespace TSA_WorldDomination
                 PawnRosterTraitFilter.ApplyPsycastToPlayerRows(list, psycastFilter);
             if (applyIdeology && ColOn(PawnRosterColumnIds.Ideology))
                 PawnRosterTraitFilter.ApplyIdeologyToPlayerRows(list, ideoFilter);
+            PlayerPawnRosterUtility.AssignLocationStackRowColors(list);
             return list;
         }
 
@@ -887,29 +922,6 @@ namespace TSA_WorldDomination
             SoundDefOf.Click.PlayOneShotOnCamera();
         }
 
-        /// <summary>Soft alternating-site palette so same colony/outpost/caravan rows share a background.</summary>
-        private static readonly Color[] LocationStackRowColors =
-        {
-            new Color(0.14f, 0.22f, 0.30f, 0.42f),
-            new Color(0.26f, 0.18f, 0.12f, 0.42f),
-            new Color(0.14f, 0.26f, 0.16f, 0.42f),
-            new Color(0.26f, 0.14f, 0.22f, 0.42f),
-            new Color(0.12f, 0.22f, 0.26f, 0.42f),
-            new Color(0.24f, 0.24f, 0.12f, 0.42f),
-            new Color(0.20f, 0.14f, 0.28f, 0.42f),
-            new Color(0.16f, 0.20f, 0.14f, 0.42f),
-        };
-
-        private static Color LocationStackRowBg(PlayerPawnRosterEntry entry)
-        {
-            string key = entry?.locationGroupKey;
-            if (key.NullOrEmpty())
-                key = entry?.locationLabel ?? "";
-            int hash = key.GetHashCode();
-            if (hash == int.MinValue) hash = 0;
-            return LocationStackRowColors[Mathf.Abs(hash) % LocationStackRowColors.Length];
-        }
-
         private void DrawRow(float x, float y, float width, PlayerPawnRosterEntry entry)
         {
             float rowH = EffectiveRowHeight();
@@ -919,7 +931,8 @@ namespace TSA_WorldDomination
                 return;
 
             Rect row = new Rect(x, y, width, rowH);
-            Widgets.DrawBoxSolid(row, LocationStackRowBg(entry));
+            if (entry.locationStackRowColor.a > 0.01f)
+                Widgets.DrawBoxSolid(row, entry.locationStackRowColor);
             if (Mouse.IsOver(row)) Widgets.DrawLightHighlight(row);
 
             if (entry.isSlave)

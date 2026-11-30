@@ -6,7 +6,7 @@ using Verse;
 namespace TSA_WorldDomination
 {
     /// <summary>
-    /// Hide landform / feature name labels for features the View World as faction has never explored.
+    /// Hide landform / feature name labels for features the player has never explored.
     /// Cheap: HashSet lookup of feature uniqueIDs filled when tiles are revealed.
     /// </summary>
     [HarmonyPatch(typeof(WorldFeatures), "UpdateAlpha")]

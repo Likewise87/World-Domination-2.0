@@ -91,7 +91,8 @@ namespace TSA_WorldDomination
                 return;
 
             var lookup = WorldActions_Utils.GetWorldObjectsWithCompByFaction();
-            var defSnap = Raid_MathSnapshot.BuildDefenders(outpost, traveler.originObject, traveler.Faction, lookup, manager, seth);
+            var defSnap = Raid_MathSnapshot.BuildDefenders(
+                outpost, traveler.originObject, traveler.Faction, lookup, manager, seth, arrivingRaider: traveler);
             defenderStrength = defSnap.Total;
             defDetails = defSnap.BuildDetails(seth);
             defForceRows = defSnap.BuildForceRows(seth);
@@ -253,6 +254,8 @@ namespace TSA_WorldDomination
             listing.Gap(8f);
             if (isTrenchIntercept)
             {
+                bool sameArmBusy = traveler != null
+                    && WdTrenchInterceptUtility.HasLiveDefenseMapOnTile(outpost, traveler.Tile.tileId);
                 Rect actionRow = listing.GetRect(42f);
                 float third = (actionRow.width - 12f) / 3f;
                 Rect autoRect = new Rect(actionRow.x, actionRow.y, third, actionRow.height);
@@ -264,14 +267,24 @@ namespace TSA_WorldDomination
                     outpost?.ClearPendingSkirmishDefense();
                     Close();
                     traveler.targetObject = outpost;
-                    Raid_Simulated.ResolvePlayerOutpostRaidArrival(traveler, manager, allowSkirmishRetry: false);
-                    if (traveler != null && !traveler.Destroyed)
+                    bool preserve = outpost != null
+                        && WD_MapComponent_OutpostDefense.CountActiveEncountersFor(outpost) > 0;
+                    Raid_Simulated.ResolvePlayerOutpostRaidArrival(
+                        traveler,
+                        manager,
+                        allowSkirmishRetry: false,
+                        preservePlayerOutpostDespiteAttackerWin: preserve,
+                        trenchDefenseLetter: true);
+                    // Preserve-loss resumes the column; win / non-preserve consume it.
+                    if (traveler != null && !traveler.Destroyed
+                        && !(preserve && traveler.pather != null && traveler.pather.moving))
                     {
                         traveler.suppressDestroyedWorldFx = true;
                         traveler.Destroy();
                     }
                 }
-                if (Widgets.ButtonText(manualRect, "TSA_WD_OutpostDefense_FightManually".Translate()))
+                bool fightOk = !sameArmBusy && outpost != null && outpost.HasOnSiteLivingManualDefensePawns();
+                if (fightOk && Widgets.ButtonText(manualRect, "TSA_WD_OutpostDefense_FightManually".Translate()))
                 {
                     // Keep the live column through Deploy (same contract as hub Fight). Early Destroy
                     // made CameFromWorldTile return -1 (wrong trench hostile edge) and broke PostClose
@@ -280,6 +293,14 @@ namespace TSA_WorldDomination
                     if (traveler != null && !traveler.Destroyed)
                         traveler.targetObject = outpost;
                     Find.WindowStack.Add(new Dialog_OutpostDefenseDeploy(traveler, outpost, manager, isSkirmishFollowUp, isTrenchCorridor: true));
+                }
+                else if (!fightOk)
+                {
+                    GUI.color = Color.gray;
+                    Widgets.ButtonText(manualRect, "TSA_WD_OutpostDefense_FightManually".Translate());
+                    GUI.color = Color.white;
+                    if (sameArmBusy)
+                        TooltipHandler.TipRegion(manualRect, "TSA_WD_OutpostDefense_FightDisabledSameArm".Translate());
                 }
                 if (Widgets.ButtonText(skipRect, "TSA_WD_OutpostDefense_SkipTrench".Translate()))
                 {

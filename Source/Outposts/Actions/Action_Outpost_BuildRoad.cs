@@ -284,8 +284,6 @@ namespace TSA_WorldDomination
                 float days = WorldActions_Roads.GetEstimatedDaysPerRoadSegment(actor, tier);
                 if (days >= 0f) timeStr = days.ToString("F2");
             }
-            if (ColonyWorldBuildUtility.IsPlayerColonyBuildActor(actor))
-                strength = 0f;
             if (strength <= 0f)
             {
                 return "TSA_WD_RoadKindTooltip_NoStrength".Translate(
@@ -339,6 +337,13 @@ namespace TSA_WorldDomination
 
             int LastNodeOrNone() => sessionNodes.Count > 0 ? sessionNodes[sessionNodes.Count - 1] : -1;
 
+            void RefreshAfterSessionChange()
+            {
+                committedPathTiles = BuildPathAlongNodes(sessionNodes);
+                previewMouseTile = int.MinValue;
+                previewLegTiles = null;
+            }
+
             bool TileReachableFromSource(int tile)
             {
                 // Source itself is a valid first-node start (no path needed).
@@ -353,17 +358,103 @@ namespace TSA_WorldDomination
                 }
             }
 
+            bool TryCommitClickedNodes(List<int> clickedNodes)
+            {
+                if (clickedNodes == null || clickedNodes.Count == 0) return false;
+                if (!WorldActions_Roads.TryBuildPathAlongWaypoints(clickedNodes, out List<int> fullPath))
+                {
+                    Messages.Message("TSA_WD_RoadAlreadyExists".Translate(), MessageTypeDefOf.RejectInput);
+                    return false;
+                }
+                if (WorldActions_Roads.RoadBuildingTileListTouchesWater(fullPath))
+                {
+                    Messages.Message("TSA_WD_RoadPathCrossesWater".Translate(), MessageTypeDefOf.RejectInput);
+                    return false;
+                }
+
+                int destTile = clickedNodes[clickedNodes.Count - 1];
+                var waypointsCopy = new List<int>(clickedNodes.Count - 1);
+                for (int i = 0; i < clickedNodes.Count - 1; i++)
+                    waypointsCopy.Add(clickedNodes[i]);
+                bool detachedStart = true;
+                WorldActions_Roads.ApplyCorridorSourceOrientationSideEffects(
+                    fullPath, waypointsCopy, source.Tile, ref destTile, ref detachedStart);
+
+                int currentGap;
+                int segmentCount;
+                if (clearing)
+                {
+                    currentGap = WorldActions_Roads.GetFirstRoadRemovalWorkTileOnTileList(fullPath, source.Tile);
+                    if (currentGap == -1)
+                    {
+                        Messages.Message("TSA_WD_RoadRemovalEmpty".Translate(), MessageTypeDefOf.RejectInput);
+                        return false;
+                    }
+                    segmentCount = WorldActions_Roads.CountRoadRemovalSegmentsOnTileList(fullPath);
+                }
+                else
+                {
+                    currentGap = WorldActions_Roads.GetFirstRoadWorkTileOnTileList(fullPath, comp.selectedRoadTier, source.Tile);
+                    if (currentGap == -1)
+                    {
+                        Messages.Message("TSA_WD_RoadAlreadyExists".Translate(), MessageTypeDefOf.RejectInput);
+                        return false;
+                    }
+                    if (WorldActions_Roads.CorridorHasTrenchBlockedRoadWork(fullPath, comp.selectedRoadTier))
+                    {
+                        Messages.Message("TSA_WD_RoadBlockedByTrench".Translate(), MessageTypeDefOf.RejectInput);
+                        return false;
+                    }
+                    segmentCount = WorldActions_Roads.CountRoadWorkSegmentsOnTileList(fullPath, comp.selectedRoadTier);
+                }
+
+                var worldObject = Find.WorldObjects.ObjectsAt(destTile).FirstOrDefault(x => x is Settlement || x is WorldObject_WD_Outpost);
+                string targetName = worldObject != null ? worldObject.LabelCap : "Tile " + destTile;
+
+                if (onTargetAccepted != null)
+                {
+                    onTargetAccepted(new RoadTargetSelection
+                    {
+                        TargetTile = destTile,
+                        TargetName = targetName,
+                        PathTiles = fullPath,
+                        WaypointTiles = waypointsCopy,
+                        WorkTile = currentGap,
+                        SegmentCount = segmentCount
+                    });
+                    return true;
+                }
+
+                if (clearing)
+                    comp.selectedRoadTier = SettlementTier.T1;
+                comp.roadIsClearing = clearing;
+                comp.roadTargetTile = destTile;
+                comp.roadProgress = 0f;
+                comp.cachedRoadPathTiles = fullPath;
+                comp.roadWaypointTiles = waypointsCopy;
+                comp.lastPathSourceTile = source.Tile;
+                comp.roadTargetUsesDetachedStart = detachedStart;
+                comp.cachedWorkTile = currentGap;
+                comp.roadTargetName = targetName;
+                Messages.Message(
+                    clearing
+                        ? "TSA_WD_RoadRemovalTargetSet".Translate(segmentCount)
+                        : "TSA_WD_RoadTargetSet".Translate(comp.roadTargetName),
+                    MessageTypeDefOf.PositiveEvent);
+                return true;
+            }
+
             Find.WorldTargeter.BeginTargeting(
                 (target) =>
                 {
                     if (target.Tile < 0) return false;
 
+                    // LMB on any placed marker confirms the current session as-is.
+                    if (sessionNodes.Count > 0 && sessionNodes.Contains(target.Tile))
+                        return TryCommitClickedNodes(new List<int>(sessionNodes));
+
                     bool shift = Event.current != null && Event.current.shift;
                     int lastNode = LastNodeOrNone();
-                    // After the first node, reject re-clicking the current anchor.
-                    // First click may be the initiating outpost/settlement itself.
-                    if (lastNode >= 0 && target.Tile == lastNode)
-                        return false;
 
                     // Project range always from the building outpost/colony (not the last waypoint).
                     if (Find.WorldGrid.ApproxDistanceInTiles(source.Tile, target.Tile) > range)
@@ -386,17 +477,22 @@ namespace TSA_WorldDomination
                         if (lastNode >= 0)
                         {
                             if (!WorldActions_Roads.TryBuildPathAlongWaypoints(
-                                new List<int> { lastNode, target.Tile }, out _))
+                                new List<int> { lastNode, target.Tile }, out List<int> leg))
                             {
                                 Messages.Message("TSA_WD_RoadAlreadyExists".Translate(), MessageTypeDefOf.RejectInput);
+                                return false;
+                            }
+                            // Reject as soon as this leg shares a trench ditch (same check as final commit).
+                            if (!clearing
+                                && WorldActions_Roads.CorridorHasTrenchBlockedRoadWork(leg, comp.selectedRoadTier))
+                            {
+                                Messages.Message("TSA_WD_RoadBlockedByTrench".Translate(), MessageTypeDefOf.RejectInput);
                                 return false;
                             }
                         }
 
                         sessionNodes.Add(target.Tile);
-                        committedPathTiles = BuildPathAlongNodes(sessionNodes);
-                        previewMouseTile = int.MinValue;
-                        previewLegTiles = null;
+                        RefreshAfterSessionChange();
                         Messages.Message("TSA_WD_RoadWaypointAdded".Translate(sessionNodes.Count), MessageTypeDefOf.TaskCompletion);
                         return false; // keep targeting
                     }
@@ -405,85 +501,7 @@ namespace TSA_WorldDomination
                     var clickedNodes = new List<int>(sessionNodes.Count + 1);
                     clickedNodes.AddRange(sessionNodes);
                     clickedNodes.Add(target.Tile);
-                    if (!WorldActions_Roads.TryBuildPathAlongWaypoints(clickedNodes, out List<int> fullPath))
-                    {
-                        Messages.Message("TSA_WD_RoadAlreadyExists".Translate(), MessageTypeDefOf.RejectInput);
-                        return false;
-                    }
-                    if (WorldActions_Roads.RoadBuildingTileListTouchesWater(fullPath))
-                    {
-                        Messages.Message("TSA_WD_RoadPathCrossesWater".Translate(), MessageTypeDefOf.RejectInput);
-                        return false;
-                    }
-
-                    var waypointsCopy = new List<int>(sessionNodes);
-                    int destTile = target.Tile;
-                    bool detachedStart = true;
-                    WorldActions_Roads.ApplyCorridorSourceOrientationSideEffects(
-                        fullPath, waypointsCopy, source.Tile, ref destTile, ref detachedStart);
-
-                    int currentGap;
-                    int segmentCount;
-                    if (clearing)
-                    {
-                        currentGap = WorldActions_Roads.GetFirstRoadRemovalWorkTileOnTileList(fullPath, source.Tile);
-                        if (currentGap == -1)
-                        {
-                            Messages.Message("TSA_WD_RoadRemovalEmpty".Translate(), MessageTypeDefOf.RejectInput);
-                            return false;
-                        }
-                        segmentCount = WorldActions_Roads.CountRoadRemovalSegmentsOnTileList(fullPath);
-                    }
-                    else
-                    {
-                        currentGap = WorldActions_Roads.GetFirstRoadWorkTileOnTileList(fullPath, comp.selectedRoadTier, source.Tile);
-                        if (currentGap == -1)
-                        {
-                            Messages.Message("TSA_WD_RoadAlreadyExists".Translate(), MessageTypeDefOf.RejectInput);
-                            return false;
-                        }
-                        if (WorldActions_Roads.CorridorHasTrenchBlockedRoadWork(fullPath, comp.selectedRoadTier))
-                        {
-                            Messages.Message("TSA_WD_RoadBlockedByTrench".Translate(), MessageTypeDefOf.RejectInput);
-                            return false;
-                        }
-                        segmentCount = WorldActions_Roads.CountRoadWorkSegmentsOnTileList(fullPath, comp.selectedRoadTier);
-                    }
-
-                    var worldObject = Find.WorldObjects.ObjectsAt(destTile).FirstOrDefault(x => x is Settlement || x is WorldObject_WD_Outpost);
-                    string targetName = worldObject != null ? worldObject.LabelCap : "Tile " + destTile;
-
-                    if (onTargetAccepted != null)
-                    {
-                        onTargetAccepted(new RoadTargetSelection
-                        {
-                            TargetTile = destTile,
-                            TargetName = targetName,
-                            PathTiles = fullPath,
-                            WaypointTiles = waypointsCopy,
-                            WorkTile = currentGap,
-                            SegmentCount = segmentCount
-                        });
-                        return true;
-                    }
-
-                    if (clearing)
-                        comp.selectedRoadTier = SettlementTier.T1;
-                    comp.roadIsClearing = clearing;
-                    comp.roadTargetTile = destTile;
-                    comp.roadProgress = 0f;
-                    comp.cachedRoadPathTiles = fullPath;
-                    comp.roadWaypointTiles = waypointsCopy;
-                    comp.lastPathSourceTile = source.Tile;
-                    comp.roadTargetUsesDetachedStart = detachedStart;
-                    comp.cachedWorkTile = currentGap;
-                    comp.roadTargetName = targetName;
-                    Messages.Message(
-                        clearing
-                            ? "TSA_WD_RoadRemovalTargetSet".Translate(segmentCount)
-                            : "TSA_WD_RoadTargetSet".Translate(comp.roadTargetName),
-                        MessageTypeDefOf.PositiveEvent);
-                    return true;
+                    return TryCommitClickedNodes(clickedNodes);
                 },
                 true,
                 null,
@@ -537,6 +555,9 @@ namespace TSA_WorldDomination
                 (target) =>
                 {
                     if (!target.IsValid || target.Tile < 0) return false;
+                    // Placed markers must stay clickable so LMB can confirm.
+                    if (sessionNodes.Count > 0 && sessionNodes.Contains(target.Tile))
+                        return true;
                     int anchor = LastNodeOrNone();
                     if (Find.WorldGrid.ApproxDistanceInTiles(source.Tile, target.Tile) > range) return false;
                     PlanetLayer pLayer = PlanetSurfaceWorldActions.LayerOf(source);
@@ -556,6 +577,7 @@ namespace TSA_WorldDomination
                 null,
                 true
             );
+            WdWorldTargeterWaypointSession.Bind(sessionNodes, RefreshAfterSessionChange);
         }
 
         /// <summary>Dest-first path along clicked nodes only (no implicit source leg).</summary>

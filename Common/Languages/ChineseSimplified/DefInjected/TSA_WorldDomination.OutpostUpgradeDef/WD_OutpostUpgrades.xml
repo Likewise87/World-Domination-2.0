@@ -125,4 +125,7 @@
 
   <TSA_WD_Upgrade_ConversionChair.label>转化椅</TSA_WD_Upgrade_ConversionChair.label>
   <TSA_WD_Upgrade_ConversionChair.description>使意志坚定的囚犯可被招募，并加快抵抗下降。可与宣传线路叠加。</TSA_WD_Upgrade_ConversionChair.description>
+
+  <TSA_WD_Upgrade_ImprovedTrenchBuilding.label>改进战壕建造</TSA_WD_Upgrade_ImprovedTrenchBuilding.label>
+  <TSA_WD_Upgrade_ImprovedTrenchBuilding.description>延长战壕建造范围，并强化该地点的战壕自动防御。</TSA_WD_Upgrade_ImprovedTrenchBuilding.description>
 </LanguageData>

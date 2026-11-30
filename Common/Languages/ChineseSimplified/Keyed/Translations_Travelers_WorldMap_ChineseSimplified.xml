@@ -95,6 +95,9 @@
   <TSA_WD_Interception_Label>商队冲突</TSA_WD_Interception_Label>
   <TSA_WD_Letter_Interception_Label>商队冲突</TSA_WD_Letter_Interception_Label>
   <TSA_WD_Letter_Interception_Text>你的商队与来自 {1} 的一支 {0} 发生冲突。准备战斗！</TSA_WD_Letter_Interception_Text>
+  <TSA_WD_ColonyTrenchClash_Label>殖民地战壕战</TSA_WD_ColonyTrenchClash_Label>
+  <TSA_WD_Letter_ColonyTrenchClash_Label>殖民地战壕战</TSA_WD_Letter_ColonyTrenchClash_Label>
+  <TSA_WD_Letter_ColonyTrenchClash_Text>来自 {1} 的一支 {0} 已越过你的殖民地战壕。准备战斗！</TSA_WD_Letter_ColonyTrenchClash_Text>
   <TSA_WD_CampClash_Label>营地遇袭</TSA_WD_CampClash_Label>
   <TSA_WD_Letter_CampClash_Label>营地遭到攻击</TSA_WD_Letter_CampClash_Label>
   <TSA_WD_Letter_CampClash_Text>来自 {1} 的一支 {0} 已踏入你的营地。准备战斗！</TSA_WD_Letter_CampClash_Text>

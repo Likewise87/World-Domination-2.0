@@ -9,7 +9,7 @@ using Verse;
 namespace TSA_WorldDomination
 {
     /// <summary>
-    /// Explored tiles (player, plus the active debug "View World as" faction) and session sight disks for tile FoW.
+    /// Explored tiles (player only) and session sight disks for tile FoW.
     /// Sight disks are per-observer and incremental: one observer change touches only that observer's tiles.
     /// Draw layers read dirty queues and bits only; no sight math on the draw path.
     /// </summary>
@@ -178,17 +178,16 @@ namespace TSA_WorldDomination
         }
 
         /// <summary>
-        /// Explored tiles are tracked for the player and for the active debug "View World as" faction only.
+        /// Explored tiles are tracked for the player only.
         /// NPC factions keep no tile history (their site / traveler knowledge is separate and unaffected).
         /// </summary>
         public static bool TracksExploredFor(Faction faction)
         {
-            if (faction == null) return false;
-            return faction.IsPlayer || faction == WdFowDraw.ViewFaction;
+            return faction != null && faction.IsPlayer;
         }
 
         /// <summary>
-        /// Drop explored memory of every faction except the player and the active debug view.
+        /// Drop explored memory of every faction except the player.
         /// No-op when the player faction cannot be resolved (never risk the player's map).
         /// </summary>
         public void DropNonPlayerExplored()
@@ -196,13 +195,11 @@ namespace TSA_WorldDomination
             Faction player = Faction.OfPlayerSilentFail;
             if (player == null) return;
             int playerId = player.loadID;
-            Faction debugView = WdFowDraw.ViewFaction;
-            int keepId = debugView != null && !debugView.IsPlayer ? debugView.loadID : playerId;
 
             List<int> drop = null;
             foreach (var kv in exploredByFaction)
             {
-                if (kv.Key == playerId || kv.Key == keepId) continue;
+                if (kv.Key == playerId) continue;
                 drop ??= new List<int>();
                 drop.Add(kv.Key);
             }
@@ -381,7 +378,7 @@ namespace TSA_WorldDomination
             EnsureTilesCount();
             InvalidateVisibleCache();
             ClearDirtyQueues();
-            // NPC tile history is not kept: only the player and the faction being debug-viewed hold explored bits.
+            // NPC tile history is not kept: only the player holds explored bits.
             DropNonPlayerExplored();
 
             if (!WdFowDraw.IsActive)
@@ -404,16 +401,6 @@ namespace TSA_WorldDomination
                 LayersReady = true;
                 WD_WorldLayer_FowBlackout.SetDirty();
                 return;
-            }
-
-            // Debug view of an NPC faction starts from what it sees right now (the forced refresh below
-            // explores its current Awareness disks); it accumulates only while it stays the view.
-            Faction view = WdFowDraw.EffectiveViewFaction;
-            if (view != null && !view.IsPlayer)
-            {
-                exploredByFaction.Remove(view.loadID);
-                knownFeaturesByFaction.Remove(view.loadID);
-                revealMemo.Clear();
             }
 
             EnsureVisibleCacheFresh(force: true);
@@ -652,8 +639,8 @@ namespace TSA_WorldDomination
 
         /// <summary>
         /// Reveal Awareness disk into explored for a faction (gameplay tracking). Does not clear tiles.
-        /// Only the player and the active debug view keep tile memory, and a (centre, radius) already flooded
-        /// this session is skipped: stationary observers only flood again when their radius grows.
+        /// Only the player keeps tile memory, and a (centre, radius) already flooded this session is skipped:
+        /// stationary observers only flood again when their radius grows.
         /// </summary>
         public void RevealTilesInRadius(Faction faction, PlanetTile center, float awarenessRadius)
         {
@@ -846,6 +833,9 @@ namespace TSA_WorldDomination
             {
                 trenchOverlayDirty = false;
                 WD_WorldLayer_Trenches.SetDirty();
+                // Same explored-bit change: blocked-tile / fortify-blacklist hatch honor ShouldDrawTileOverlay.
+                WorldComponent_WDVisualizerToggle.MarkFortifyBlacklistOverlayDirtyPublic();
+                WorldComponent_WDVisualizerToggle.MarkEstablishmentBlockedOverlayDirtyPublic();
             }
         }
 

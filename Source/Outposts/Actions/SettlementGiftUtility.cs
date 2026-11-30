@@ -246,10 +246,11 @@ namespace TSA_WorldDomination
 
             int change = Mathf.RoundToInt(marketValue / GoodwillDivisor);
             if (change == 0) return 0;
+            // Letter on gift arrival reports goodwill / allegiance; skip the vanilla goodwill Message.
             settlement.Faction.TryAffectGoodwillWith(
                 Faction.OfPlayer,
                 change,
-                canSendMessage: true,
+                canSendMessage: false,
                 canSendHostilityLetter: true,
                 reason: HistoryEventDefOf.GaveGift);
             return change;

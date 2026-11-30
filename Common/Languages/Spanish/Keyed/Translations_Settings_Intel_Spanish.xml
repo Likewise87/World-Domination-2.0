@@ -76,7 +76,7 @@
   <TSA_WD_Intel_ScoutClearWeightMult>Mult. de peso sin hostiles conocidos</TSA_WD_Intel_ScoutClearWeightMult>
   <TSA_WD_Intel_ScoutClearWeightMultTip>Cuando el alcance de ataque del asentamiento no tiene hostiles conocidos, el peso de exploración se multiplica por esto.</TSA_WD_Intel_ScoutClearWeightMultTip>
   <TSA_WD_Intel_ScoutStrengthMin>Fuerza mín. de explorador</TSA_WD_Intel_ScoutStrengthMin>
-  <TSA_WD_Intel_ScoutStrengthMinTip>Fuerza mínima al partir de un explorador. Se mantiene en o por encima del límite de clase T2 para que sigan siendo elegibles para AT a larga distancia.</TSA_WD_Intel_ScoutStrengthMinTip>
+  <TSA_WD_Intel_ScoutStrengthMinTip>Fuerza mínima al partir de un explorador. Los exploradores del jugador también la pagan desde la reserva de su puesto o colonia.</TSA_WD_Intel_ScoutStrengthMinTip>
   <TSA_WD_Intel_ScoutStrengthMax>Fuerza máx. de explorador</TSA_WD_Intel_ScoutStrengthMax>
   <TSA_WD_Intel_ScoutStrengthMaxTip>Fuerza máxima al partir de un explorador.</TSA_WD_Intel_ScoutStrengthMaxTip>
   <TSA_WD_Intel_ScoutCooldownDays>Enfriamiento de explorador (días)</TSA_WD_Intel_ScoutCooldownDays>
@@ -127,9 +127,9 @@
   <TSA_WD_Intel_PlayerScout_PrepareTimeNeedPawns>Tiempo de preparación: hace falta al menos un peón.</TSA_WD_Intel_PlayerScout_PrepareTimeNeedPawns>
   <TSA_WD_Intel_PlayerScout_PrepareTimeInstant>Tiempo de preparación: instantáneo.</TSA_WD_Intel_PlayerScout_PrepareTimeInstant>
   <TSA_WD_Intel_PlayerScout_StrengthCost>Coste de fuerza: {0} a {1}.</TSA_WD_Intel_PlayerScout_StrengthCost>
-  <TSA_WD_Intel_PlayerScout_StrengthCostNone>Coste de fuerza: ninguno (colonia).</TSA_WD_Intel_PlayerScout_StrengthCostNone>
-  <TSA_WD_Intel_PlayerScout_BuildTip>Clic en una baldosa para el primer destino. Mayús+clic para más waypoints; clic para confirmar el alistamiento.</TSA_WD_Intel_PlayerScout_BuildTip>
-  <TSA_WD_Intel_PlayerScout_SelectTiles>Clic en una baldosa para un destino, o Mayús+clic en waypoints y clic para confirmar el alistamiento.</TSA_WD_Intel_PlayerScout_SelectTiles>
+  <TSA_WD_Intel_PlayerScout_StrengthCostNone>Coste de fuerza: reserva de la colonia (mismo rango que arriba).</TSA_WD_Intel_PlayerScout_StrengthCostNone>
+  <TSA_WD_Intel_PlayerScout_BuildTip>Clic en una baldosa para el primer destino. Mayús+clic para más waypoints; clic en un marcador o baldosa nueva para confirmar. Mayús+clic derecho quita el último.</TSA_WD_Intel_PlayerScout_BuildTip>
+  <TSA_WD_Intel_PlayerScout_SelectTiles>Clic en una baldosa para un destino, o Mayús+clic en waypoints y clic en un marcador para confirmar. Mayús+clic derecho quita el último.</TSA_WD_Intel_PlayerScout_SelectTiles>
   <TSA_WD_Intel_PlayerScout_TileAdded>Waypoint de exploración {0} añadido.</TSA_WD_Intel_PlayerScout_TileAdded>
   <TSA_WD_Intel_PlayerScout_OnCooldown>Exploración en enfriamiento.</TSA_WD_Intel_PlayerScout_OnCooldown>
   <TSA_WD_Intel_PlayerScout_AlreadyActive>Solo puede haber un explorador activo a la vez desde esta colonia o puesto.</TSA_WD_Intel_PlayerScout_AlreadyActive>

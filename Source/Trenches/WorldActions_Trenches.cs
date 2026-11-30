@@ -128,8 +128,7 @@ namespace TSA_WorldDomination
                 failReason = "TSA_WD_Trench_InvalidPath".Translate();
                 return false;
             }
-            // Player trenches are outpost-only. NPC Settlements may own trenches later; block player Settlement hubs only.
-            if (hub.Faction == Faction.OfPlayer && hub is not WorldObject_WD_Outpost)
+            if (hub.Faction == Faction.OfPlayer && !WorldComponent_WdTrenches.IsEligiblePlayerTrenchOwner(hub))
             {
                 failReason = "TSA_WD_Trench_OutpostOnly".Translate();
                 return false;
@@ -229,11 +228,11 @@ namespace TSA_WorldDomination
             {
                 int tile = intoHubFirst[i];
                 int prev = intoHubFirst[i - 1];
+                int maxR = WorldComponent_WdTrenches.GetMaxBuildRadiusTiles(hub);
                 float dist = Find.WorldGrid.ApproxDistanceInTiles(hub.Tile, new PlanetTile(tile));
-                if (dist > WorldComponent_WdTrenches.MaxBuildRadiusTiles + 0.01f)
+                if (dist > maxR + 0.01f)
                 {
-                    failReason = "TSA_WD_Trench_OutOfRange".Translate(
-                        WorldComponent_WdTrenches.MaxBuildRadiusTiles.ToString());
+                    failReason = "TSA_WD_Trench_OutOfRange".Translate(maxR.ToString());
                     return false;
                 }
 
@@ -511,6 +510,60 @@ namespace TSA_WorldDomination
             return false;
         }
 
+        /// <summary>
+        /// Remaining dig edges or clear-all tips (includes the in-flight unit until arrival).
+        /// Prep may accrue while a crew is out only when this is &gt; 1 (same rule as roads).
+        /// Mid-cut clear is always a single dispatch (returns 0 or 1).
+        /// </summary>
+        public static int CountRemainingTrenchWork(CompViralSpread comp, WorldObject actor)
+        {
+            if (comp == null || actor == null || !HasActiveTrenchProject(comp)) return 0;
+            if (comp.trenchIsClearing)
+            {
+                int hub = actor.Tile.tileId;
+                if (comp.trenchTargetTile == hub)
+                    return CountClearAllTips(actor);
+                // Mid-cut: one trip covers the whole cut; never prep a second while in flight.
+                return 1;
+            }
+            return CountRemainingBuildEdges(comp);
+        }
+
+        public static int CountRemainingBuildEdges(CompViralSpread comp)
+        {
+            List<int> path = comp?.cachedTrenchPathTiles;
+            if (path == null || path.Count < 2) return 0;
+            var c = WorldComponent_WdTrenches.Get();
+            if (c == null) return 0;
+            int n = 0;
+            for (int i = 0; i < path.Count - 1; i++)
+            {
+                if (!c.HasEdge(path[i], path[i + 1]))
+                    n++;
+            }
+            return n;
+        }
+
+        public static int CountClearAllTips(WorldObject owner)
+        {
+            if (owner == null) return 0;
+            var c = WorldComponent_WdTrenches.Get();
+            if (c == null || !c.HasAny) return 0;
+            int hub = owner.Tile.tileId;
+            var edges = c.Edges;
+            var tips = new HashSet<int>();
+            for (int i = 0; i < edges.Count; i++)
+            {
+                var e = edges[i];
+                if (e == null) continue;
+                if (!c.TryGetOwner(e.tileA, out var o) || o != owner) continue;
+                if (c.Degree(e.tileA) == 1) tips.Add(e.tileA);
+                if (c.Degree(e.tileB) == 1) tips.Add(e.tileB);
+            }
+            tips.Remove(hub);
+            return tips.Count;
+        }
+
         public static bool TryGetNextClearTip(WorldObject owner, out int tipTile)
         {
             tipTile = -1;
@@ -543,63 +596,64 @@ namespace TSA_WorldDomination
             return tipTile >= 0;
         }
 
-        /// <summary>Called when <see cref="CompViralSpread.trenchProgress"/> has reached 1 and no crew is in field.</summary>
-        public static void TickProject(CompViralSpread comp, WorldObject actor)
+        /// <summary>
+        /// Launch one trench crew when prep ≥ 1 and no crew is in field.
+        /// Caller banks progress (<c>trenchProgress -= 1f</c>); do not wipe banked next-leg prep here.
+        /// </summary>
+        public static bool TryLaunchReadyCrew(CompViralSpread comp, WorldObject actor)
         {
-            if (comp == null || actor == null || !HasActiveTrenchProject(comp)) return;
-            if (comp.trenchBuilderInField) return;
+            if (comp == null || actor == null || !HasActiveTrenchProject(comp)) return false;
+            if (comp.trenchBuilderInField) return false;
             if (!WorldComponent_WdTrenches.FeatureEnabled)
             {
                 ClearTrenchProject(comp);
-                return;
+                return false;
             }
-            if (comp.trenchProgress < 1f) return;
 
-            if (comp.trenchIsClearing)
-                TryLaunchClearCrew(actor, comp);
-            else
-                TryLaunchBuildCrew(actor, comp);
+            return comp.trenchIsClearing
+                ? TryLaunchClearCrew(actor, comp)
+                : TryLaunchBuildCrew(actor, comp);
         }
 
-        private static void TryLaunchBuildCrew(WorldObject actor, CompViralSpread comp)
+        private static bool TryLaunchBuildCrew(WorldObject actor, CompViralSpread comp)
         {
             if (!TryGetFirstUnfinishedBuildEdge(comp.cachedTrenchPathTiles, out int from, out int to))
             {
                 ClearTrenchProject(comp);
                 Messages.Message("TSA_WD_Trench_BuildComplete".Translate(actor.LabelCap), actor, MessageTypeDefOf.PositiveEvent);
-                return;
+                return false;
             }
 
             // Road appeared on the next dig tile after the project was issued — cancel, do not redispatch.
             if (NextDigBlockedByExistingRoad(actor, from, to))
             {
                 CancelTrenchProjectBlockedByRoad(actor);
-                return;
+                return false;
             }
 
             float cost = WorldActions_Roads.GetExpeditionStrengthCost(SettlementTier.T1);
             if (!WorldActions_Utils.CanAffordExpeditionLeavingGarrison(comp, cost))
-                return;
+                return false;
 
             var materials = GetWoodCostPerSegment();
             if (!ColonyWorldBuildMaterials.HasMaterialCosts(materials, out _))
-                return;
+                return false;
 
             if (!WorldActions_Utils.TryConsumeExpeditionStrength(comp, cost))
-                return;
+                return false;
 
             if (!SpawnTrenchTraveler(actor, to, TravelerMission.TrenchBuilding, cost, materials))
             {
                 WorldActions_Utils.RefundExpeditionStrength(comp, cost);
-                return;
+                return false;
             }
 
             comp.trenchBuilderInField = true;
-            comp.trenchProgress = 0f;
             comp.trenchCachedWorkTile = to;
+            return true;
         }
 
-        private static void TryLaunchClearCrew(WorldObject actor, CompViralSpread comp)
+        private static bool TryLaunchClearCrew(WorldObject actor, CompViralSpread comp)
         {
             int hubTile = actor.Tile.tileId;
             int target = comp.trenchTargetTile;
@@ -611,56 +665,55 @@ namespace TSA_WorldDomination
                 {
                     ClearTrenchProject(comp);
                     Messages.Message("TSA_WD_Trench_ClearComplete".Translate(actor.LabelCap), actor, MessageTypeDefOf.PositiveEvent);
-                    return;
+                    return false;
                 }
 
                 float tipCost = WorldActions_Roads.GetExpeditionStrengthCost(SettlementTier.T1);
                 if (!WorldActions_Utils.CanAffordExpeditionLeavingGarrison(comp, tipCost))
-                    return;
+                    return false;
                 if (!WorldActions_Utils.TryConsumeExpeditionStrength(comp, tipCost))
-                    return;
+                    return false;
 
                 if (!SpawnTrenchTraveler(actor, tip, TravelerMission.TrenchClearing, tipCost, null))
                 {
                     WorldActions_Utils.RefundExpeditionStrength(comp, tipCost);
-                    return;
+                    return false;
                 }
 
                 comp.trenchBuilderInField = true;
-                comp.trenchProgress = 0f;
                 comp.trenchCachedWorkTile = tip;
-                return;
+                return true;
             }
 
             // Mid-cut: one trip; strength + muster time scale with GetTrenchDispatchSegmentCount.
             if (target < 0 || WorldComponent_WdTrenches.Get() == null)
             {
                 ClearTrenchProject(comp);
-                return;
+                return false;
             }
 
             if (GetTrenchDispatchSegmentCount(comp, actor) <= 0)
             {
                 ClearTrenchProject(comp);
                 Messages.Message("TSA_WD_Trench_ClearComplete".Translate(actor.LabelCap), actor, MessageTypeDefOf.PositiveEvent);
-                return;
+                return false;
             }
 
             float cost = GetTrenchDispatchExpeditionCost(comp, actor);
             if (!WorldActions_Utils.CanAffordExpeditionLeavingGarrison(comp, cost))
-                return;
+                return false;
             if (!WorldActions_Utils.TryConsumeExpeditionStrength(comp, cost))
-                return;
+                return false;
 
             if (!SpawnTrenchTraveler(actor, target, TravelerMission.TrenchClearing, cost, null))
             {
                 WorldActions_Utils.RefundExpeditionStrength(comp, cost);
-                return;
+                return false;
             }
 
             comp.trenchBuilderInField = true;
-            comp.trenchProgress = 0f;
             comp.trenchCachedWorkTile = target;
+            return true;
         }
 
         private static bool SpawnTrenchTraveler(
@@ -719,7 +772,6 @@ namespace TSA_WorldDomination
                     if (comp != null)
                     {
                         comp.trenchBuilderInField = false;
-                        comp.trenchProgress = 0f;
                         if (!TryGetNextClearTip(origin, out _))
                             ClearTrenchProject(comp);
                     }
@@ -731,7 +783,6 @@ namespace TSA_WorldDomination
                     if (comp != null)
                     {
                         comp.trenchBuilderInField = false;
-                        comp.trenchProgress = 0f;
                         ClearTrenchProject(comp);
                         Messages.Message(
                             "TSA_WD_Trench_ClearComplete".Translate(origin.LabelCap),
@@ -766,8 +817,8 @@ namespace TSA_WorldDomination
 
             if (comp != null)
             {
+                // Preserve banked next-leg prep; only clear the in-field flag (Destroy also notifies).
                 comp.trenchBuilderInField = false;
-                comp.trenchProgress = 0f;
                 if (!TryGetFirstUnfinishedBuildEdge(comp.cachedTrenchPathTiles, out _, out _))
                     ClearTrenchProject(comp);
             }

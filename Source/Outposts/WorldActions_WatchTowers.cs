@@ -200,9 +200,7 @@ namespace TSA_WorldDomination
                 return false;
 
             float cost = GetExpeditionStrengthCost();
-            if (ColonyWorldBuildUtility.IsPlayerColonyBuildActor(actor))
-                cost = 0f;
-            else if (!WorldActions_Utils.CanAffordExpeditionLeavingGarrison(comp, cost))
+            if (cost > 0f && !WorldActions_Utils.CanAffordExpeditionLeavingGarrison(comp, cost))
                 return false;
 
             return SpawnCrewTraveler(actor, workTile, cost);

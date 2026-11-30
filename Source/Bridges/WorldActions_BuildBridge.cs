@@ -231,6 +231,22 @@ namespace TSA_WorldDomination
             return false;
         }
 
+        /// <summary>Water tiles still needing work (includes the in-flight segment until painted/cleared).</summary>
+        public static int CountRemainingWaterWork(CompViralSpread comp)
+        {
+            if (!HasActiveBridgeProject(comp)) return 0;
+            List<int> chain = comp.bridgeSpanTiles;
+            bool clearing = comp.bridgeIsClearing;
+            int n = 0;
+            for (int i = 1; i < chain.Count; i++)
+            {
+                if (!IsChainWaterIndex(chain, i)) continue;
+                if (WaterSegmentNeedsWork(chain, i, clearing))
+                    n++;
+            }
+            return n;
+        }
+
         public static bool IsChainWaterIndex(List<int> chain, int index)
         {
             if (chain == null || index < 0 || index >= chain.Count) return false;

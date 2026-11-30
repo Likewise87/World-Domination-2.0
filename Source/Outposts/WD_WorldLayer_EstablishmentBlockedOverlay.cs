@@ -135,13 +135,22 @@ namespace TSA_WorldDomination
         {
             blockedOverlayTiles.Clear();
             blockedOverlayTileIds.Clear();
+
+            int minDist = Outpost_EstablishmentRequirements.MinDistanceTiles;
+            if (minDist <= 0 || !centerTile.Valid) return;
+
+            CollectKnownNearbyBlockers(grid, centerTile, OverlayRadius + minDist + BlockerScanDistancePad);
+            if (nearbyBlockers.Count == 0) return;
+
             for (int i = 0; i < overlayTiles.Count; i++)
             {
                 PlanetTile tile = overlayTiles[i];
+                if (!WdFowDraw.ShouldDrawTileOverlay(tile.tileId))
+                    continue;
                 Tile tileInfo = grid[tile];
                 if (tileInfo == null || tileInfo.WaterCovered)
                     continue;
-                if (!Outpost_EstablishmentRequirements.IsTileBlockedByMinDistanceCached(tile.tileId))
+                if (!IsBlockedByKnownBlocker(grid, tile, minDist))
                     continue;
                 blockedOverlayTiles.Add(tile);
                 blockedOverlayTileIds.Add(tile.tileId);
@@ -149,33 +158,63 @@ namespace TSA_WorldDomination
         }
 
         /// <summary>
-        /// Closest up to four distinct blocking factions (null faction = grey slot for ruins).
-        /// Uses the same ApproxDistance &lt; minDist rule as
-        /// <see cref="Outpost_EstablishmentRequirements.MeetsMinDistanceOnly"/>.
+        /// FoW draw view: only blockers the current view can see. Omniscient when FoW draw is off.
         /// </summary>
-        private void BuildTileBlockerSlots(WorldGrid grid, PlanetTile root, int overlayRadius)
+        private static bool IsKnownBlockerForOverlay(WorldObject o)
         {
-            tileBlockerSlots.Clear();
+            if (o == null || o.Destroyed) return false;
+            if (!WdFowDraw.DrawFogForCurrentView) return true;
+            Faction view = WdFowDraw.EffectiveViewFaction;
+            if (view == null) return true;
+            var intel = WorldComponent_SettlementIntel.Get();
+            if (intel == null) return true;
+            return intel.CanViewForFow(view, o);
+        }
+
+        private void CollectKnownNearbyBlockers(WorldGrid grid, PlanetTile root, int scanRadius)
+        {
             nearbyBlockers.Clear();
-
-            int minDist = Outpost_EstablishmentRequirements.MinDistanceTiles;
-            if (minDist <= 0 || blockedOverlayTileIds.Count == 0) return;
-
-            int scanRadius = overlayRadius + minDist + BlockerScanDistancePad;
             var allObjs = Find.WorldObjects?.AllWorldObjects;
-            if (allObjs == null) return;
+            if (allObjs == null || !root.Valid) return;
 
             for (int i = 0; i < allObjs.Count; i++)
             {
                 WorldObject o = allObjs[i];
                 if (!Outpost_EstablishmentRequirements.IsEstablishmentMinDistanceBlocker(o)) continue;
                 if (!o.Tile.Valid) continue;
+                if (!IsKnownBlockerForOverlay(o)) continue;
                 // Layer-correct distance: never compare bare tileIds (orbit ids collide with surface).
                 if ((int)grid.ApproxDistanceInTiles(root, o.Tile) > scanRadius)
                     continue;
                 nearbyBlockers.Add(o);
             }
+        }
 
+        private bool IsBlockedByKnownBlocker(WorldGrid grid, PlanetTile tile, int minDist)
+        {
+            for (int i = 0; i < nearbyBlockers.Count; i++)
+            {
+                WorldObject o = nearbyBlockers[i];
+                if (o == null || !o.Tile.Valid) continue;
+                if ((int)grid.ApproxDistanceInTiles(tile, o.Tile) < minDist)
+                    return true;
+            }
+            return false;
+        }
+
+        /// <summary>
+        /// Closest up to four distinct blocking factions (null faction = grey slot for ruins).
+        /// Uses the same ApproxDistance &lt; minDist rule as
+        /// <see cref="Outpost_EstablishmentRequirements.MeetsMinDistanceOnly"/>, known blockers only.
+        /// </summary>
+        private void BuildTileBlockerSlots(WorldGrid grid, PlanetTile root, int overlayRadius)
+        {
+            tileBlockerSlots.Clear();
+
+            int minDist = Outpost_EstablishmentRequirements.MinDistanceTiles;
+            if (minDist <= 0 || blockedOverlayTileIds.Count == 0) return;
+
+            // nearbyBlockers already filled by CollectBlockedOverlayTiles (known + in scan range).
             if (nearbyBlockers.Count == 0) return;
 
             for (int t = 0; t < blockedOverlayTileIds.Count; t++)

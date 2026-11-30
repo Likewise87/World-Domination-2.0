@@ -51,7 +51,7 @@ namespace TSA_WorldDomination
                 yield return g;
         }
 
-        /// <summary>Experimental colony Build menu (roads / blocks / traps; no decontamination).</summary>
+        /// <summary>Experimental colony Build menu (roads / blocks / traps / trenches; no decontamination).</summary>
         public static IEnumerable<Gizmo> GetColonyGizmos(Settlement colony)
         {
             if (!ColonyWorldBuildUtility.IsPlayerColonyBuildActor(colony)) yield break;
@@ -79,6 +79,8 @@ namespace TSA_WorldDomination
             foreach (var g in Action_Outpost_AtTurrets.GetGizmos(colony))
                 yield return g;
             foreach (var g in Action_Outpost_WatchTower.GetGizmos(colony))
+                yield return g;
+            foreach (var g in Action_Outpost_BuildTrench.GetGizmos(colony))
                 yield return g;
             foreach (var g in WorldActions_PlayerScout.GetGizmos(colony))
                 yield return g;
@@ -127,8 +129,8 @@ namespace TSA_WorldDomination
                 list.Add(removeRoads);
             }
 
-            // Player trenches are outpost-only (colony Build menu still offers roads/blocks/etc.).
-            if ((seth == null || seth.enableTrenches) && outpost is WorldObject_WD_Outpost)
+            if ((seth == null || seth.enableTrenches)
+                && WorldComponent_WdTrenches.IsEligiblePlayerTrenchOwner(outpost))
             {
                 var buildTrench = Action_Outpost_BuildTrench.MakeBuildMenuOption(outpost, comp);
                 buildTrench.orderInPriority = 480;

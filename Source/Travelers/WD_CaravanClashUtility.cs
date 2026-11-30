@@ -218,17 +218,20 @@ namespace TSA_WorldDomination
         /// Colony trench walk-over fight: real Encounter biome map with <c>WD_TrenchClash</c> corridor overlay.
         /// Loss/flee respawns the traveler toward its saved destination (colony).
         /// </summary>
+        /// <param name="pawnHomes">Per-pawn return target (colony trench with lending outposts); null = all return to <paramref name="origin"/>.</param>
         public static void StartTrenchInterceptionEncounterDropPods(
             IReadOnlyList<Pawn> playerPawns,
             WorldObject_Traveler traveler,
-            WorldObject origin = null)
-            => StartInterceptionEncounterDropPods(playerPawns, traveler, origin, forceTrenchCorridorMap: true);
+            WorldObject origin = null,
+            Dictionary<Pawn, WorldObject> pawnHomes = null)
+            => StartInterceptionEncounterDropPods(playerPawns, traveler, origin, forceTrenchCorridorMap: true, pawnHomes);
 
         public static void StartInterceptionEncounterDropPods(
             IReadOnlyList<Pawn> playerPawns,
             WorldObject_Traveler traveler,
             WorldObject origin,
-            bool forceTrenchCorridorMap)
+            bool forceTrenchCorridorMap,
+            Dictionary<Pawn, WorldObject> pawnHomes = null)
         {
             if (playerPawns == null || playerPawns.Count == 0 || traveler == null || traveler.Destroyed) return;
 
@@ -254,7 +257,7 @@ namespace TSA_WorldDomination
             {
                 if (traveler == null || traveler.Destroyed)
                 {
-                    WdRrInterceptDropUtility.ReturnPawnsToOrigin(origin, playerPawns as List<Pawn> ?? new List<Pawn>(playerPawns), tileId);
+                    WdRrInterceptDropUtility.ReturnPawnsByHome(origin, playerPawns, pawnHomes, tileId);
                     return;
                 }
 
@@ -280,7 +283,7 @@ namespace TSA_WorldDomination
                 if (map == null)
                 {
                     ResumeTravelerAfterFailedClashEncounter(traveler);
-                    WdRrInterceptDropUtility.ReturnPawnsToOrigin(origin, playerPawns as List<Pawn> ?? new List<Pawn>(playerPawns), fightTile);
+                    WdRrInterceptDropUtility.ReturnPawnsByHome(origin, playerPawns, pawnHomes, fightTile);
                     return;
                 }
                 Faction encounterFaction = traveler.Faction;
@@ -294,7 +297,7 @@ namespace TSA_WorldDomination
                         Faction.OfPlayer))
                 {
                     traveler.Destroy();
-                    WdRrInterceptDropUtility.ReturnPawnsToOrigin(origin, playerPawns as List<Pawn> ?? new List<Pawn>(playerPawns), fightTile);
+                    WdRrInterceptDropUtility.ReturnPawnsByHome(origin, playerPawns, pawnHomes, fightTile);
                     return;
                 }
 
@@ -313,6 +316,11 @@ namespace TSA_WorldDomination
                     RapidResponseUtility.DropPawnsViaDropPods(playerPawns, map);
                 }
                 WdRrInterceptDropUtility.RegisterOnMap(map, origin, playerPawns);
+                if (pawnHomes != null)
+                {
+                    foreach (KeyValuePair<Pawn, WorldObject> kv in pawnHomes)
+                        tracker.SetInterceptPawnHome(kv.Key, kv.Value);
+                }
 
                 if (traveler.mission == TravelerMission.Trader)
                 {
@@ -326,7 +334,10 @@ namespace TSA_WorldDomination
                         try
                         {
                             Raid_OnPlayerColony.IsCaravanClashInterception = true;
-                            ExecuteInterceptionRaidIncident(map, encounterFaction, traderFallbackPoints);
+                            string traderRaidLabel = forceTrenchCorridorMap
+                                ? "TSA_WD_ColonyTrenchClash_Label".Translate()
+                                : "TSA_WD_Interception_Label".Translate();
+                            ExecuteInterceptionRaidIncident(map, encounterFaction, traderFallbackPoints, traderRaidLabel);
                         }
                         finally
                         {
@@ -344,7 +355,10 @@ namespace TSA_WorldDomination
                     try
                     {
                         Raid_OnPlayerColony.IsCaravanClashInterception = true;
-                        ExecuteInterceptionRaidIncident(map, encounterFaction, points);
+                        string raidLabel = forceTrenchCorridorMap
+                            ? "TSA_WD_ColonyTrenchClash_Label".Translate()
+                            : "TSA_WD_Interception_Label".Translate();
+                        ExecuteInterceptionRaidIncident(map, encounterFaction, points, raidLabel);
                     }
                     finally
                     {
@@ -353,7 +367,10 @@ namespace TSA_WorldDomination
                     }
                 }
 
-                SendPlayerCaravanClashStartedLetter(map, letterTravelerLabel, letterFactionName);
+                if (forceTrenchCorridorMap)
+                    SendPlayerColonyTrenchClashStartedLetter(map, letterTravelerLabel, letterFactionName);
+                else
+                    SendPlayerCaravanClashStartedLetter(map, letterTravelerLabel, letterFactionName);
             }, "GeneratingArea", false, null);
         }
 
@@ -532,6 +549,18 @@ namespace TSA_WorldDomination
             Find.LetterStack.ReceiveLetter(
                 "TSA_WD_Letter_Interception_Label".Translate(),
                 "TSA_WD_Letter_Interception_Text".Translate(travelerLabel, factionName),
+                LetterDefOf.ThreatBig,
+                new GlobalTargetInfo(map.Center, map)
+            );
+        }
+
+        private static void SendPlayerColonyTrenchClashStartedLetter(Map map, string travelerLabel, string factionName)
+        {
+            if (!(WorldDominationMod.settings?.notifyPlayerCaravanClash ?? WorldDominationSettings.DefNotifyPlayerCaravanClash))
+                return;
+            Find.LetterStack.ReceiveLetter(
+                "TSA_WD_Letter_ColonyTrenchClash_Label".Translate(),
+                "TSA_WD_Letter_ColonyTrenchClash_Text".Translate(travelerLabel, factionName),
                 LetterDefOf.ThreatBig,
                 new GlobalTargetInfo(map.Center, map)
             );
@@ -744,8 +773,9 @@ namespace TSA_WorldDomination
             Map existingAmbush = Current.Game.Maps.FirstOrDefault(m => m.Tile == tile && IsTemporaryClashAmbushMap(m));
             if (existingAmbush != null) return existingAmbush;
 
-            WorldObject_WD_Outpost pending = GenStep_WD_TrenchClash.ResolveDefendingOutpost(tile);
-            GenStep_WD_TrenchClash.PushDefendingOutpost(pending);
+            WorldObject pending = GenStep_WD_TrenchClash.ResolveDefendingOwner(tile);
+            if (pending is WorldObject_WD_Outpost pendingOutpost)
+                GenStep_WD_TrenchClash.PushDefendingOutpost(pendingOutpost);
             GenStep_WD_TrenchClash.PushEncounterApproaches(playerFromTile, hostileFromTile);
             Map map;
             try

@@ -156,10 +156,51 @@ namespace TSA_WorldDomination
                     new PlanetTile(source.Tile, layer), new PlanetTile(tile, layer));
             }
 
+            void RefreshAfterSessionChange()
+            {
+                committedNodePathTiles = BuildPathAlongNodes(sessionNodes);
+                previewMouseTile = int.MinValue;
+                previewLegTiles = null;
+            }
+
+            bool TryCommitClickedNodes(List<int> clickedNodes)
+            {
+                if (clickedNodes == null || clickedNodes.Count == 0) return false;
+                List<int> planned = WorldActions_Decontamination.FilterPlannedTilesFromClickedNodes(clickedNodes);
+                if (planned.Count == 0)
+                {
+                    Messages.Message("TSA_WD_DecontaminationBuildEmpty".Translate(), MessageTypeDefOf.RejectInput);
+                    return false;
+                }
+
+                string targetName = "Tile " + planned[planned.Count - 1];
+                var worldObject = Find.WorldObjects.ObjectsAt(planned[planned.Count - 1])
+                    .FirstOrDefault(x => x is Settlement || x is WorldObject_WD_Outpost);
+                if (worldObject != null)
+                    targetName = worldObject.LabelCap;
+
+                comp.decontamPlannedTiles = planned;
+                comp.decontamClickedNodes = new List<int>(clickedNodes);
+                var drawPath = BuildPathAlongNodes(clickedNodes);
+                comp.decontamCachedPathTiles = drawPath != null
+                    ? new List<int>(drawPath)
+                    : new List<int>(clickedNodes);
+                comp.decontamWorkIndex = 0;
+                comp.decontamProgress = 0f;
+                comp.decontamTargetName = targetName;
+                comp.decontamCachedWorkTile = WorldActions_Decontamination.GetCurrentWorkTile(comp);
+
+                Messages.Message("TSA_WD_DecontaminationBuildTargetSet".Translate(planned.Count), MessageTypeDefOf.PositiveEvent);
+                return true;
+            }
+
             Find.WorldTargeter.BeginTargeting(
                 (target) =>
                 {
                     if (target.Tile < 0) return false;
+
+                    if (sessionNodes.Count > 0 && sessionNodes.Contains(target.Tile))
+                        return TryCommitClickedNodes(new List<int>(sessionNodes));
 
                     bool shift = Event.current != null && Event.current.shift;
                     int lastNode = LastNodeOrNone();
@@ -170,9 +211,6 @@ namespace TSA_WorldDomination
                         Messages.Message("TSA_WD_DecontaminationWaypointOutOfRange".Translate(), MessageTypeDefOf.RejectInput);
                         return false;
                     }
-
-                    if (lastNode >= 0 && target.Tile == lastNode)
-                        return false;
 
                     if (lastNode < 0 && !TileReachableFromOutpost(target.Tile))
                     {
@@ -206,9 +244,7 @@ namespace TSA_WorldDomination
                         }
 
                         sessionNodes.Add(target.Tile);
-                        committedNodePathTiles = BuildPathAlongNodes(sessionNodes);
-                        previewMouseTile = int.MinValue;
-                        previewLegTiles = null;
+                        RefreshAfterSessionChange();
                         Messages.Message("TSA_WD_RoadWaypointAdded".Translate(sessionNodes.Count), MessageTypeDefOf.TaskCompletion);
                         return false;
                     }
@@ -216,33 +252,7 @@ namespace TSA_WorldDomination
                     var clickedNodes = new List<int>(sessionNodes.Count + 1);
                     clickedNodes.AddRange(sessionNodes);
                     clickedNodes.Add(target.Tile);
-
-                    List<int> planned = WorldActions_Decontamination.FilterPlannedTilesFromClickedNodes(clickedNodes);
-                    if (planned.Count == 0)
-                    {
-                        Messages.Message("TSA_WD_DecontaminationBuildEmpty".Translate(), MessageTypeDefOf.RejectInput);
-                        return false;
-                    }
-
-                    string targetName = "Tile " + planned[planned.Count - 1];
-                    var worldObject = Find.WorldObjects.ObjectsAt(planned[planned.Count - 1])
-                        .FirstOrDefault(x => x is Settlement || x is WorldObject_WD_Outpost);
-                    if (worldObject != null)
-                        targetName = worldObject.LabelCap;
-
-                    comp.decontamPlannedTiles = planned;
-                    comp.decontamClickedNodes = new List<int>(clickedNodes);
-                    var drawPath = BuildPathAlongNodes(clickedNodes);
-                    comp.decontamCachedPathTiles = drawPath != null
-                        ? new List<int>(drawPath)
-                        : new List<int>(clickedNodes);
-                    comp.decontamWorkIndex = 0;
-                    comp.decontamProgress = 0f;
-                    comp.decontamTargetName = targetName;
-                    comp.decontamCachedWorkTile = WorldActions_Decontamination.GetCurrentWorkTile(comp);
-
-                    Messages.Message("TSA_WD_DecontaminationBuildTargetSet".Translate(planned.Count), MessageTypeDefOf.PositiveEvent);
-                    return true;
+                    return TryCommitClickedNodes(clickedNodes);
                 },
                 true,
                 null,
@@ -303,6 +313,8 @@ namespace TSA_WorldDomination
                 (target) =>
                 {
                     if (!target.IsValid || target.Tile < 0) return false;
+                    if (sessionNodes.Count > 0 && sessionNodes.Contains(target.Tile))
+                        return true;
 
                     int anchor = LastNodeOrNone();
                     if (Find.WorldGrid.ApproxDistanceInTiles(source.Tile, target.Tile) > range) return false;
@@ -321,6 +333,7 @@ namespace TSA_WorldDomination
                 null,
                 true
             );
+            WdWorldTargeterWaypointSession.Bind(sessionNodes, RefreshAfterSessionChange);
         }
 
         private static List<int> BuildPathAlongNodes(List<int> nodes)

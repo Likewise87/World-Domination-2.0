@@ -100,6 +100,10 @@ namespace TSA_WorldDomination
 
         private List<Pawn> interceptRrPawns = new List<Pawn>();
         private WorldObject interceptRrOrigin;
+        /// <summary>Per-pawn home when a colony trench fight mixes colony and support-outpost pawns. Missing = <see cref="interceptRrOrigin"/>.</summary>
+        private Dictionary<Pawn, WorldObject> interceptPawnHomes = new Dictionary<Pawn, WorldObject>();
+        private List<Pawn> interceptPawnHomesKeys;
+        private List<WorldObject> interceptPawnHomesValues;
 
         /// <summary>True only while the interception raid incident is executing; not saved.</summary>
         public bool InterceptionRaidPending { get; set; }
@@ -122,6 +126,10 @@ namespace TSA_WorldDomination
 
         /// <summary>True while a WD caravan/camp/bridge clash fight is active (mech control bypass gate).</summary>
         public bool EncounterActive => encounterActive;
+
+        /// <summary>RR / colony-trench intercept origin registered via <see cref="RegisterInterceptRrDrop"/>.</summary>
+        public bool IsInterceptOrigin(WorldObject origin) =>
+            origin != null && interceptRrOrigin != null && ReferenceEquals(interceptRrOrigin, origin);
 
         /// <summary>
         /// Won WD Ambush clash on this tile (for reform caravan ambush target re-stamp).
@@ -153,6 +161,13 @@ namespace TSA_WorldDomination
             && !map.Parent.Destroyed
             && Outpost_EstablishmentRequirements.IsActiveCamp(map.Parent);
 
+        /// <summary>
+        /// Colony trench Fight Ambush (trench corridor layout). Outpost trenches use
+        /// <see cref="WD_MapComponent_OutpostDefense"/> instead.
+        /// </summary>
+        public bool IsColonyTrenchClash =>
+            !IsCampClash && map?.GetComponent<MapComponent_WdTrenchClashLayout>() != null;
+
         public WD_MapComponent_CaravanClash(Map map) : base(map) { }
 
         public void RegisterInterceptRrDrop(WorldObject origin, IReadOnlyList<Pawn> pawns)
@@ -173,14 +188,166 @@ namespace TSA_WorldDomination
         public bool IsInterceptRrTagged(Pawn pawn)
             => pawn != null && interceptRrPawns != null && interceptRrPawns.Contains(pawn);
 
+        public void SetInterceptPawnHome(Pawn pawn, WorldObject home)
+        {
+            if (pawn == null || home == null) return;
+            interceptPawnHomes ??= new Dictionary<Pawn, WorldObject>();
+            interceptPawnHomes[pawn] = home;
+        }
+
+        public WorldObject GetInterceptPawnHome(Pawn pawn)
+        {
+            if (pawn != null && interceptPawnHomes != null
+                && interceptPawnHomes.TryGetValue(pawn, out WorldObject home) && home != null)
+                return home;
+            return interceptRrOrigin;
+        }
+
+        /// <summary>Live tagged pawns whose home is <paramref name="home"/>.</summary>
+        public void AppendPawnsWithHome(WorldObject home, List<Pawn> into)
+        {
+            if (home == null || into == null || interceptRrPawns == null) return;
+            for (int i = 0; i < interceptRrPawns.Count; i++)
+            {
+                Pawn p = interceptRrPawns[i];
+                if (p == null || p.Destroyed || p.Dead) continue;
+                if (ReferenceEquals(GetInterceptPawnHome(p), home))
+                    into.Add(p);
+            }
+        }
+
+        public void MarkHomeColoniesDirty()
+        {
+            ColonyStrengthPool.MarkDirty(ColonyStrengthPool.CompFor(interceptRrOrigin));
+            if (interceptPawnHomes == null) return;
+            foreach (var kv in interceptPawnHomes)
+                ColonyStrengthPool.MarkDirty(ColonyStrengthPool.CompFor(kv.Value));
+        }
+
         /// <summary>Ambush teardown only. Camp clashes keep tagged pawns on the persistent map.</summary>
         public void ReturnInterceptRrPawnsIfTempMap()
         {
             if (IsCampClash) return;
             if (interceptRrPawns == null || interceptRrPawns.Count == 0) return;
             int tile = map != null && map.Tile.Valid ? map.Tile.tileId : -1;
-            WdRrInterceptDropUtility.ReturnPawnsToOrigin(interceptRrOrigin, interceptRrPawns, tile);
+            WdRrInterceptDropUtility.ReturnPawnsByHome(interceptRrOrigin, interceptRrPawns, interceptPawnHomes, tile);
+            interceptRrPawns.Clear();
+            interceptPawnHomes?.Clear();
             interceptRrOrigin = null;
+        }
+
+        /// <summary>Return tagged pawns whose home is a live player outpost (not the colony); leaves the rest tagged.</summary>
+        private void ReturnOutpostHomedPawns()
+        {
+            if (interceptRrPawns == null || interceptPawnHomes == null || interceptPawnHomes.Count == 0) return;
+            var byOutpost = new Dictionary<WorldObject_WD_Outpost, List<Pawn>>();
+            for (int i = interceptRrPawns.Count - 1; i >= 0; i--)
+            {
+                Pawn p = interceptRrPawns[i];
+                if (p == null) continue;
+                if (!(GetInterceptPawnHome(p) is WorldObject_WD_Outpost home) || home.Destroyed) continue;
+                if (!byOutpost.TryGetValue(home, out List<Pawn> list))
+                    byOutpost[home] = list = new List<Pawn>();
+                list.Add(p);
+                interceptRrPawns.RemoveAt(i);
+                interceptPawnHomes.Remove(p);
+            }
+            foreach (KeyValuePair<WorldObject_WD_Outpost, List<Pawn>> kv in byOutpost)
+                WdRrInterceptDropUtility.ReturnSupportPawnsToOutpost(kv.Key, kv.Value);
+        }
+
+        /// <summary>Colony trench intercept win: loot, homecoming, captives, or orphan caravan if the colony is gone.</summary>
+        private bool TryFinishColonyTrenchInterceptVictory()
+        {
+            if (!(interceptRrOrigin is Settlement colony) || colony.Faction != Faction.OfPlayer)
+                return false;
+
+            bool colonyLive = !colony.Destroyed && colony.Map != null;
+
+            if (!colonyLive)
+            {
+                int tile = map != null && map.Tile.Valid ? map.Tile.tileId : colony.Tile.tileId;
+                ReturnOutpostHomedPawns();
+                var caravanBody = new List<Pawn>();
+                CollectOrphanCaravanPawns(caravanBody);
+                if (caravanBody.Count > 0 && tile >= 0 && Find.WorldGrid.InBounds(tile))
+                {
+                    CaravanMaker.MakeCaravan(caravanBody, Faction.OfPlayer, tile, true);
+                    Find.LetterStack.ReceiveLetter(
+                        "TSA_WD_ColonyTrench_OrphanCaravanLabel".Translate(),
+                        "TSA_WD_ColonyTrench_OrphanCaravanText".Translate(caravanBody.Count.ToString()),
+                        LetterDefOf.NeutralEvent,
+                        new LookTargets(caravanBody));
+                }
+
+                interceptRrPawns?.Clear();
+                interceptPawnHomes?.Clear();
+                interceptRrOrigin = null;
+                return true;
+            }
+
+            ColonyTrenchLootUtility.TransferAmbushLootToColony(colony, map);
+
+            int captives = ColonyTrenchDefenseUtility.HarvestCaptivesFromClashMap(colony, map);
+
+            int returning = 0;
+            if (interceptRrPawns != null)
+            {
+                for (int i = 0; i < interceptRrPawns.Count; i++)
+                {
+                    Pawn p = interceptRrPawns[i];
+                    if (p != null && !p.Destroyed && !p.Dead)
+                        returning++;
+                }
+            }
+
+            ReturnInterceptRrPawnsIfTempMap();
+
+            string captiveSuffix = captives > 0
+                ? "\n\n" + "TSA_WD_ColonyTrench_FightWonCaptivesExtra".Translate(captives.ToString())
+                : "";
+            Find.LetterStack.ReceiveLetter(
+                "TSA_WD_ColonyTrench_FightWonLabel".Translate(),
+                "TSA_WD_ColonyTrench_FightWonText".Translate(returning.ToString()) + captiveSuffix,
+                LetterDefOf.PositiveEvent,
+                colony);
+
+            return true;
+        }
+
+        private void CollectOrphanCaravanPawns(List<Pawn> into)
+        {
+            if (into == null) return;
+            Faction player = Faction.OfPlayer;
+
+            if (interceptRrPawns != null)
+            {
+                for (int i = 0; i < interceptRrPawns.Count; i++)
+                {
+                    Pawn p = interceptRrPawns[i];
+                    if (p == null || p.Destroyed || p.Dead) continue;
+                    if (p.Spawned) p.DeSpawn();
+                    p.holdingOwner?.Remove(p);
+                    if (!p.IsPrisonerOfColony && p.Faction != player)
+                        p.SetFaction(player);
+                    into.Add(p);
+                }
+            }
+
+            if (map?.mapPawns?.AllPawnsSpawned == null) return;
+            IReadOnlyList<Pawn> all = map.mapPawns.AllPawnsSpawned;
+            for (int i = 0; i < all.Count; i++)
+            {
+                Pawn pawn = all[i];
+                if (!OutpostPrisonerUtility.IsManualDefenseCapturable(pawn, player))
+                    continue;
+                if (pawn.Spawned) pawn.DeSpawn();
+                pawn.holdingOwner?.Remove(pawn);
+                if (pawn.guest != null)
+                    pawn.guest.SetGuestStatus(player, GuestStatus.Prisoner);
+                if (!into.Contains(pawn))
+                    into.Add(pawn);
+            }
         }
 
         /// <summary>True when this tile already has a loaded temporary Ambush map hosting a WD caravan clash.</summary>
@@ -347,11 +514,12 @@ namespace TSA_WorldDomination
                         ref goodwillGrantedOnWin);
                     if (IsCampClash)
                         DiscardEncounterLeftovers();
-                    else
+                    else if (!TryFinishColonyTrenchInterceptVictory())
                         ReturnInterceptRrPawnsIfTempMap();
-                    Messages.Message(
-                        (IsCampClash ? "TSA_WD_CampClashVictory" : "TSA_WD_InterceptionVictory").Translate(),
-                        MessageTypeDefOf.PositiveEvent);
+                    string victoryKey = IsCampClash
+                        ? "TSA_WD_CampClashVictory"
+                        : (IsColonyTrenchClash ? "TSA_WD_ColonyTrenchClashVictory" : "TSA_WD_InterceptionVictory");
+                    Messages.Message(victoryKey.Translate(), MessageTypeDefOf.PositiveEvent);
                 }
                 return;
             }
@@ -647,9 +815,13 @@ namespace TSA_WorldDomination
             }
 
             WDVerbose.Msg($"[TSA WD] {(fled ? "Flee" : "Defeat")}/Closure: {travelerLabel} recreated on world map dest={destId} moving={moving}.");
-            string failKey = IsCampClash
-                ? (fled ? "TSA_WD_CampClashFled" : "TSA_WD_CampClashFailed")
-                : (fled ? "TSA_WD_InterceptionFled" : "TSA_WD_InterceptionFailed");
+            string failKey;
+            if (IsCampClash)
+                failKey = fled ? "TSA_WD_CampClashFled" : "TSA_WD_CampClashFailed";
+            else if (IsColonyTrenchClash)
+                failKey = fled ? "TSA_WD_ColonyTrenchClashFled" : "TSA_WD_ColonyTrenchClashFailed";
+            else
+                failKey = fled ? "TSA_WD_InterceptionFled" : "TSA_WD_InterceptionFailed";
             Messages.Message(failKey.Translate(travelerLabel), MessageTypeDefOf.NegativeEvent);
 
             if (foughtOnPlayerAtTurret)
@@ -840,6 +1012,13 @@ namespace TSA_WorldDomination
             Scribe_Collections.Look(ref interceptRrPawns, "interceptRrPawns", LookMode.Reference);
             Scribe_References.Look(ref interceptRrOrigin, "interceptRrOrigin");
             if (interceptRrPawns == null) interceptRrPawns = new List<Pawn>();
+            Scribe_Collections.Look(ref interceptPawnHomes, "interceptPawnHomes", LookMode.Reference, LookMode.Reference,
+                ref interceptPawnHomesKeys, ref interceptPawnHomesValues);
+            if (Scribe.mode == LoadSaveMode.PostLoadInit)
+            {
+                interceptPawnHomes ??= new Dictionary<Pawn, WorldObject>();
+                interceptPawnHomes.RemoveAll(kv => kv.Key == null || kv.Value == null);
+            }
             Scribe_Collections.Look(ref savedTrenchResolvedOwnerIds, "savedTrenchResolvedOwnerIds", LookMode.Value);
             if (savedTrenchResolvedOwnerIds == null) savedTrenchResolvedOwnerIds = new List<int>();
 

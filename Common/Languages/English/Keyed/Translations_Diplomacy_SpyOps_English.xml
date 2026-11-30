@@ -527,7 +527,8 @@
   <TSA_WD_GiftSettlement_TargetGone>That settlement no longer exists.</TSA_WD_GiftSettlement_TargetGone>
   <TSA_WD_GiftSettlement_BadRelation>You must be allied or neutral with the owner.</TSA_WD_GiftSettlement_BadRelation>
   <TSA_WD_GiftSettlement_CompletedLetterLabel>Gift delivered</TSA_WD_GiftSettlement_CompletedLetterLabel>
-  <TSA_WD_GiftSettlement_CompletedLetterText>Your gift reached {0} ({1}). Goods worth {2} silver were delivered.</TSA_WD_GiftSettlement_CompletedLetterText>
+  <TSA_WD_GiftSettlement_CompletedLetterText>Your gift reached {0} ({1}). Goods worth {2} silver were delivered. Goodwill with {1}: {3}.</TSA_WD_GiftSettlement_CompletedLetterText>
+  <TSA_WD_GiftSettlement_CompletedLetterAllegiance>Allegiance with {0} changed from {1} to {2}.</TSA_WD_GiftSettlement_CompletedLetterAllegiance>
   <TSA_WD_GiftSettlement_AbortLetterLabel>Gift caravan failed</TSA_WD_GiftSettlement_AbortLetterLabel>
   <TSA_WD_GiftSettlement_AbortLetterText>The gift to {0} could not be completed.</TSA_WD_GiftSettlement_AbortLetterText>
   <TSA_WD_GiftSettlement_AbortLetterTextLost>The gift caravan to {0} was destroyed. The goods were lost.</TSA_WD_GiftSettlement_AbortLetterTextLost>

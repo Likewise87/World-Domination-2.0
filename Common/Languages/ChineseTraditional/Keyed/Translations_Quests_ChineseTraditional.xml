@@ -6,8 +6,8 @@
   <TSA_WD_FirstOutpost_LetterTextHostile>[faction_name]已轉為敵對。建立首座哨站的請求失敗了。</TSA_WD_FirstOutpost_LetterTextHostile>
   <!-- EN: First outpost quest -->
   <TSA_WD_Quest_EnableFirstOutpost>首座哨站任務</TSA_WD_Quest_EnableFirstOutpost>
-  <!-- EN: After 2-5 days, a nearby ally or neutral settlement may ask you to found your first WD outpost. Completing it grants goodwill. Off stops new offers; an active quest can still finish. -->
-  <TSA_WD_Quest_EnableFirstOutpostTip>開局2-5天後，附近的同盟或中立據點可能請你建立第一座WD哨站，完成可獲得友好度。關閉後不再發出新任務；進行中的任務仍可完成。</TSA_WD_Quest_EnableFirstOutpostTip>
+  <!-- EN: After 8-12 days, a nearby ally or neutral settlement may ask you to found your first WD outpost. Completing it grants goodwill. Off stops new offers; an active quest can still finish. -->
+  <TSA_WD_Quest_EnableFirstOutpostTip>開局8-12天後，附近的同盟或中立據點可能請你建立第一座WD哨站，完成可獲得友好度。關閉後不再發出新任務；進行中的任務仍可完成。</TSA_WD_Quest_EnableFirstOutpostTip>
   <!-- EN: Spy-ops settlement quest -->
   <TSA_WD_Quest_EnableSpyOpsSettlement>據點間諜行動任務</TSA_WD_Quest_EnableSpyOpsSettlement>
   <!-- EN: Once after days 10-16... -->

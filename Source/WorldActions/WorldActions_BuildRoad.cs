@@ -214,6 +214,17 @@ namespace TSA_WorldDomination
             progress += (workSpeed / requiredTicks) * dt;
         }
 
+        /// <summary>
+        /// True when prep may keep accruing while a crew is in transit: more planned units remain after the in-flight index.
+        /// Single-unit (or last-unit) projects must not restart the prep timer until the crew returns / project clears.
+        /// </summary>
+        public static bool HasQueuedUnitsAfterCurrent(List<int> planned, int workIndex)
+        {
+            if (planned == null || planned.Count == 0) return false;
+            int idx = workIndex < 0 ? 0 : workIndex;
+            return planned.Count - idx > 1;
+        }
+
         /// <summary>Localized label for the highest road tier this outpost can start (by cumulative Construction skill).</summary>
         public static string GetHighestBuildableRoadTierLabel(float totalConstruction)
         {

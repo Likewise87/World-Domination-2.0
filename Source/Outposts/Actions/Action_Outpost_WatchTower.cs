@@ -109,8 +109,6 @@ namespace TSA_WorldDomination
             int minConstruction = WorldActions_WatchTowers.GetMinConstruction();
             float days = WorldActions_WatchTowers.GetEstimatedDays(outpost);
             float strength = WorldActions_WatchTowers.GetExpeditionStrengthCost();
-            if (ColonyWorldBuildUtility.IsPlayerColonyBuildActor(outpost))
-                strength = 0f;
             string daysStr = days > 0f ? days.ToString("F1") : "?";
             // Same as live GetLosRadius at default frac (scales with intelLosFrac once built).
             string losStr = WorldComponent_SettlementIntel.WatchTowerObserverDesiredLos.ToString("F0");
@@ -157,6 +155,15 @@ namespace TSA_WorldDomination
             int remaining = WorldActions_WatchTowers.RemainingSlots(source);
 
             Messages.Message("TSA_WD_PlayerWatchTower_TargetPrompt".Translate(), MessageTypeDefOf.NeutralEvent);
+
+            bool TryCommitPlanned(List<int> planned)
+            {
+                if (planned == null || planned.Count == 0) return false;
+                WorldActions_WatchTowers.CommitProject(comp, planned);
+                Messages.Message("TSA_WD_PlayerWatchTower_TargetSet".Translate(planned.Count), MessageTypeDefOf.PositiveEvent);
+                return true;
+            }
+
             Find.WorldTargeter.BeginTargeting(
                 (GlobalTargetInfo target) =>
                 {
@@ -165,6 +172,9 @@ namespace TSA_WorldDomination
                     if (tileId < 0) return false;
                     if (!PlanetSurfaceWorldActions.IsPlanetSurfaceTileForWorldActions(target.Tile))
                         return false;
+
+                    if (sessionTiles.Count > 0 && sessionTiles.Contains(tileId))
+                        return TryCommitPlanned(new List<int>(sessionTiles));
 
                     float dist = Find.WorldGrid.ApproxDistanceInTiles(source.Tile.tileId, tileId);
                     if (dist > range + 0.01f)
@@ -181,8 +191,6 @@ namespace TSA_WorldDomination
 
                     bool shift = Event.current != null && Event.current.shift;
                     int already = sessionTiles.Count;
-                    if (sessionTiles.Contains(tileId))
-                        return false;
 
                     if (shift)
                     {
@@ -206,10 +214,7 @@ namespace TSA_WorldDomination
                     var planned = new List<int>(sessionTiles.Count + 1);
                     planned.AddRange(sessionTiles);
                     planned.Add(tileId);
-
-                    WorldActions_WatchTowers.CommitProject(comp, planned);
-                    Messages.Message("TSA_WD_PlayerWatchTower_TargetSet".Translate(planned.Count), MessageTypeDefOf.PositiveEvent);
-                    return true;
+                    return TryCommitPlanned(planned);
                 },
                 true,
                 null,
@@ -247,14 +252,16 @@ namespace TSA_WorldDomination
                     int tileId = t.Tile;
                     if (tileId < 0) return false;
                     if (!PlanetSurfaceWorldActions.IsPlanetSurfaceTileForWorldActions(t.Tile)) return false;
+                    if (sessionTiles.Count > 0 && sessionTiles.Contains(tileId))
+                        return true;
                     float dist = Find.WorldGrid.ApproxDistanceInTiles(source.Tile.tileId, tileId);
                     if (dist > range + 0.01f) return false;
-                    if (sessionTiles.Contains(tileId)) return false;
                     if (sessionTiles.Count >= remaining) return false;
                     return WorldActions_WatchTowers.IsValidBuildTile(tileId, source.Faction, comp);
                 },
                 null,
                 true);
+            WdWorldTargeterWaypointSession.Bind(sessionTiles, null);
         }
 
         /// <summary>

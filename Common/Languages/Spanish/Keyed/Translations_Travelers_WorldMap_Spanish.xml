@@ -95,6 +95,9 @@
   <TSA_WD_Interception_Label>Enfrentamiento de caravanas</TSA_WD_Interception_Label>
   <TSA_WD_Letter_Interception_Label>Enfrentamiento de caravanas</TSA_WD_Letter_Interception_Label>
   <TSA_WD_Letter_Interception_Text>Tu caravana ha chocado con una {0} de {1}. ¡Prepárate para el combate!</TSA_WD_Letter_Interception_Text>
+  <TSA_WD_ColonyTrenchClash_Label>Combate en trincheras de la colonia</TSA_WD_ColonyTrenchClash_Label>
+  <TSA_WD_Letter_ColonyTrenchClash_Label>Combate en trincheras de la colonia</TSA_WD_Letter_ColonyTrenchClash_Label>
+  <TSA_WD_Letter_ColonyTrenchClash_Text>Una {0} de {1} ha cruzado las trincheras de tu colonia. ¡Prepárate para el combate!</TSA_WD_Letter_ColonyTrenchClash_Text>
   <TSA_WD_CampClash_Label>Ataque al campamento</TSA_WD_CampClash_Label>
   <TSA_WD_Letter_CampClash_Label>Campamento bajo ataque</TSA_WD_Letter_CampClash_Label>
   <TSA_WD_Letter_CampClash_Text>Una {0} de {1} ha entrado en tu campamento. ¡Prepárate para el combate!</TSA_WD_Letter_CampClash_Text>

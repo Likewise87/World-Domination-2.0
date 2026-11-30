@@ -76,6 +76,7 @@
   <TSA_WD_Combat_GateT4MortarTip>敌方迫击炮塔何时可瞄准玩家。</TSA_WD_Combat_GateT4MortarTip>
   <TSA_WD_Combat_GateT4AntiAir>NPC 防空炮塔对玩家</TSA_WD_Combat_GateT4AntiAir>
   <TSA_WD_Combat_GateT4AntiAirTip>敌方防空炮塔何时可瞄准玩家。</TSA_WD_Combat_GateT4AntiAirTip>
+  <TSA_WD_Combat_GateDropPodRaidTip>三级及以上定居点何时可对你的殖民地或前哨发动弹道空投舱袭击。NPC 互打的空投忽略此门槛。门槛允许时，下方的概率与最低科技仍生效。默认「从中期」。</TSA_WD_Combat_GateDropPodRaidTip>
   <TSA_WD_Combat_GateVanguard>先锋</TSA_WD_Combat_GateVanguard>
   <TSA_WD_Combat_GateVanguardTip>前锋突击先锋阶段门：将远方定居点并入少数强商队，在你的前线扎营（不贴着殖民地）。</TSA_WD_Combat_GateVanguardTip>
   <TSA_WD_Combat_GateInvasion>入侵</TSA_WD_Combat_GateInvasion>
@@ -530,7 +531,7 @@
   <TSA_WD_Caravans_AllowTravelOverWater>允许商队穿越水域</TSA_WD_Caravans_AllowTravelOverWater>
   <TSA_WD_Caravans_AllowTravelOverWaterTip>启用后，WD 行进者可使用针对被水覆盖地格的特殊寻路（见下方选项）。关闭后仅使用原版世界路径，不运行任何水路寻路。使用这些预设包时也可在「设置预设 → 性能」中管理。</TSA_WD_Caravans_AllowTravelOverWaterTip>
   <TSA_WD_Caravans_T3T4DropPodsOverWater>T3/T4 过水一律使用空降舱</TSA_WD_Caravans_T3T4DropPodsOverWater>
-  <TSA_WD_Caravans_T3T4DropPodsOverWaterTip>当 T3/T4 袭击没有陆路时，改为空降舱袭击（沿用现有空降舱损耗与防空），而不走水路寻路。关闭后这些袭击与 T1/T2 一样涉水步行。不影响有陆路的袭击或其他行进者。默认开启。</TSA_WD_Caravans_T3T4DropPodsOverWaterTip>
+  <TSA_WD_Caravans_T3T4DropPodsOverWaterTip>当 T3/T4 袭击没有陆路时，改为空降舱袭击（沿用现有空降舱损耗与防空），而不走水路寻路。针对你殖民地或前哨的袭击仍需通过战斗难度中的空投舱阶段门槛。关闭后这些袭击与 T1/T2 一样涉水步行。不影响有陆路的袭击或其他行进者。默认开启。</TSA_WD_Caravans_T3T4DropPodsOverWaterTip>
   <TSA_WD_Caravans_HeaderTrader>WD 贸易商队</TSA_WD_Caravans_HeaderTrader>
   <TSA_WD_Caravans_HeaderOutpostDelivery>前哨配送商队</TSA_WD_Caravans_HeaderOutpostDelivery>
   <TSA_WD_Caravans_HeaderStoryteller>叙事者商人</TSA_WD_Caravans_HeaderStoryteller>
@@ -799,7 +800,7 @@
   <TSA_WD_BuildReq_Unmet>未满足建造技能或研究需求。</TSA_WD_BuildReq_Unmet>
   <TSA_WD_BtnLateGame>中期游戏与后期游戏</TSA_WD_BtnLateGame>
   <TSA_WD_BtnT4Mortar>NPC 火炮炮塔</TSA_WD_BtnT4Mortar>
-  <TSA_WD_DescLateGame>配置你变强后的中期游戏与后期游戏反扑：阈值、偏向袭击、更快成长、扩张、好感流失、T4 迫击炮、前哨事件，以及可能袭击你商队与远行队的敌方定居点拦截商队（NPC 互拦在前期已可发生）。</TSA_WD_DescLateGame>
+  <TSA_WD_DescLateGame>配置你变强后的中期游戏与后期游戏反扑：阈值、偏向袭击、更快成长、扩张、好感流失、T4 迫击炮、在战斗难度空投门槛允许时（默认从中期）对你发动的三级及以上空投舱袭击、前哨事件，以及可能袭击你商队与远行队的敌方定居点拦截商队（NPC 互拦在前期已可发生）。</TSA_WD_DescLateGame>
   <TSA_WD_DescT4Mortar>配置敌方四级定居点的迫击炮与防空：是否开火、是否可攻击你，以及射程、冷却、伤害与精度。</TSA_WD_DescT4Mortar>
   <TSA_WD_DescPlayerArtillery>前哨迫击炮、防空与快速反应的战斗逻辑（伤害、射程、冷却、命中分段、拦截强度）。步行旅行者、空投舱与拦截商队的旅行速度在“商队与贸易”中设置。</TSA_WD_DescPlayerArtillery>
   <TSA_WD_Diplo_LaunchPodGiftStrengthPer100>发射舱礼物强度（每 100 市场价值）</TSA_WD_Diplo_LaunchPodGiftStrengthPer100>
@@ -923,7 +924,7 @@
   <TSA_WD_Important_Diff_Easy>简单难度</TSA_WD_Important_Diff_Easy>
   <TSA_WD_Important_Diff_Medium>中等难度</TSA_WD_Important_Diff_Medium>
   <TSA_WD_Important_Diff_Hard>困难难度</TSA_WD_Important_Diff_Hard>
-  <TSA_WD_Important_Diff_EasyDesc>更长的袭击冷却、更少袭击、更弱的叙事者钳制（50–150%）、更低袭击权重。中期游戏与后期游戏永不激活。运输舱出行零件消耗关闭。前哨供电要求关闭。</TSA_WD_Important_Diff_EasyDesc>
+  <TSA_WD_Important_Diff_EasyDesc>更长的袭击冷却、更少袭击、更弱的叙事者钳制（50–150%）、更低袭击权重。威胁阶段门槛为永不（机会目标、T4 对你、对你的空投舱袭击、先锋/入侵等）。中期游戏与后期游戏永不激活。运输舱出行零件消耗关闭。前哨供电要求关闭。</TSA_WD_Important_Diff_EasyDesc>
   <TSA_WD_Important_Diff_MediumDesc>默认袭击压力。中期游戏为 8% 占比或 4,000 前哨实力；后期游戏为 14% 或 7,500。对你的 T4 迫击炮/防空仅在后期游戏开启。前哨供电要求开启。</TSA_WD_Important_Diff_MediumDesc>
   <TSA_WD_Important_Diff_HardDesc>更短冷却、允许更多袭击、更强叙事者钳制（100–300%）、更高袭击权重。中期游戏与后期游戏时机与中等相同，但后期游戏打击更重，且对你的 T4 迫击炮/防空在中期游戏已启用。前哨供电要求开启。</TSA_WD_Important_Diff_HardDesc>
 
@@ -974,7 +975,7 @@
   <TSA_WD_Msg_RaidCancelledPollution>袭击已取消：该路线约因污染损失 {0} 力量。</TSA_WD_Msg_RaidCancelledPollution>
   <TSA_WD_Experimental_HeaderWorldActionsRaidLogic>世界行动与袭击逻辑</TSA_WD_Experimental_HeaderWorldActionsRaidLogic>
   <TSA_WD_Experimental_ColonyWorldBuild>殖民地世界建造（道路 / 路障 / 陷阱）</TSA_WD_Experimental_ColonyWorldBuild>
-  <TSA_WD_Experimental_ColonyWorldBuildTip>开启后，你的殖民地定居点获得青色“建造”指令（道路、路障、尖刺陷阱）。速度与解锁取决于殖民地地图上殖民者建造技能总和。无工程师加成，不消耗 WD 实力。关闭会取消殖民地进行中的建造项目。</TSA_WD_Experimental_ColonyWorldBuildTip>
+  <TSA_WD_Experimental_ColonyWorldBuildTip>开启后，你的殖民地定居点获得青色“建造”指令（道路、路障、尖刺陷阱）。速度与解锁取决于殖民地地图上殖民者建造技能总和。无工程师加成。施工队从殖民地实力池支付，与前哨建造相同。关闭会取消殖民地进行中的建造项目。</TSA_WD_Experimental_ColonyWorldBuildTip>
   <TSA_WD_Experimental_PlayerConquestRaze>玩家征服可夷平</TSA_WD_Experimental_PlayerConquestRaze>
   <TSA_WD_Experimental_PlayerConquestRazeTip>开启后，你亲自消灭 NPC 定居点（或会打开征服菜单的模拟征服）时，会掷与 NPC 自动突袭相同的夷平概率。若被夷平，你将无法获得招募／赠礼／前哨机会，并留下限时废墟。默认关闭。</TSA_WD_Experimental_PlayerConquestRazeTip>
   <TSA_WD_Experimental_EnableTrenches>战壕防御</TSA_WD_Experimental_EnableTrenches>

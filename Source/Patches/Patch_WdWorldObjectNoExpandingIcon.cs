@@ -242,14 +242,6 @@ namespace TSA_WorldDomination
         }
 
         /// <summary>
-        /// At Close/VeryClose the camera sits near the surface. Segment camera→icon is a short chord that
-        /// dips inside the Surface sphere, so <see cref="PlanetLayer.LineIntersects"/> reports obstruction
-        /// even for on-screen front tiles. Vanilla then draws Material; we skipped that, so clear that
-        /// false hide only for icons on the camera-facing hemisphere (in the object's
-        /// <see cref="PlanetLayer.Origin"/> frame). Far-side icons keep vanilla hide so they do not show
-        /// through the planet. Far/VeryFar zoom is unchanged (no bypass).
-        /// </summary>
-        /// <summary>
         /// Dim FoW-known-but-out-of-LOS icons. Types that override ExpandingIconColor
         /// (e.g. advanced buildings) must also call <see cref="WdFowDraw.ApplyIconColor"/>.
         /// </summary>
@@ -263,6 +255,12 @@ namespace TSA_WorldDomination
             }
         }
 
+        /// <summary>
+        /// ForceFixedIcon skips Material, so a false <see cref="WorldObjectSelectionUtility.HiddenBehindTerrainNow"/>
+        /// blanks the upright icon. The camera→icon chord often clips the Surface sphere even for on-screen
+        /// front tiles (worse near the limb at Medium/Far). Clear that hide for camera-facing ForceFixedIcon
+        /// at every zoom; the layer-origin Dot keeps far-side icons from showing through the planet.
+        /// </summary>
         [HarmonyPatch(typeof(WorldObjectSelectionUtility), nameof(WorldObjectSelectionUtility.HiddenBehindTerrainNow))]
         public static class HiddenBehindTerrainNow_Patch
         {
@@ -273,8 +271,7 @@ namespace TSA_WorldDomination
                 if (!__result) return;
                 if (!ForceFixedIcon(o)) return;
                 WorldCameraDriver cam = Find.WorldCameraDriver;
-                if (cam == null || (int)cam.CurrentZoom > (int)WorldCameraZoomRange.Close)
-                    return;
+                if (cam == null) return;
 
                 // Layer-origin frame: DrawPos / CameraPosition are Layer.Origin + sphere vector.
                 // World-origin Dot fails when Origin is offset (or camera uses layer offset).

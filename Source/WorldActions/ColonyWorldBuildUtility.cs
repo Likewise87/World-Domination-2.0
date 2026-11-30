@@ -6,7 +6,7 @@ namespace TSA_WorldDomination
 {
     /// <summary>
     /// Experimental: player colony Settlement as a world-construction actor (roads / blocks / traps).
-    /// Progression from map Construction skill sum; no Engineer bonus; no WD strength cost.
+    /// Progression from map Construction skill sum; no Engineer bonus. Strength costs come from <see cref="ColonyStrengthPool"/>.
     /// </summary>
     public static class ColonyWorldBuildUtility
     {
@@ -19,9 +19,6 @@ namespace TSA_WorldDomination
             if (!(actor is Settlement settlement) || settlement.Faction?.IsPlayer != true) return false;
             return settlement.HasMap && settlement.Map != null;
         }
-
-        public static bool WaivesExpeditionStrength(CompViralSpread comp) =>
-            comp != null && comp.IsPlayerMapSettlement && IsFeatureEnabled;
 
         public static float GetConstructionSkillRaw(Settlement settlement)
         {
@@ -66,6 +63,11 @@ namespace TSA_WorldDomination
                 WorldActions_SpikeTraps.ClearSpikeTrapProject(comp);
             if (WorldActions_PlayerScout.HasActiveScoutProject(comp))
                 WorldActions_PlayerScout.ClearScoutProject(comp);
+            if (WorldActions_Trenches.HasActiveTrenchProject(comp))
+            {
+                WorldActions_Trenches.DestroyActiveTrenchBuildersFrom(comp.parent);
+                WorldActions_Trenches.ClearTrenchProject(comp);
+            }
         }
     }
 }

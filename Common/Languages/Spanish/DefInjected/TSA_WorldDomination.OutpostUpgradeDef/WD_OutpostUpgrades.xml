@@ -125,4 +125,7 @@
 
   <TSA_WD_Upgrade_ConversionChair.label>Silla de conversión</TSA_WD_Upgrade_ConversionChair.label>
   <TSA_WD_Upgrade_ConversionChair.description>Hace reclutables a los prisioneros inquebrantables y acelera la reducción de resistencia. Se acumula con la línea de propaganda.</TSA_WD_Upgrade_ConversionChair.description>
+
+  <TSA_WD_Upgrade_ImprovedTrenchBuilding.label>Construcción de trincheras mejorada</TSA_WD_Upgrade_ImprovedTrenchBuilding.label>
+  <TSA_WD_Upgrade_ImprovedTrenchBuilding.description>Amplía el alcance de construcción de trincheras y refuerza la defensa automática de trincheras de este sitio.</TSA_WD_Upgrade_ImprovedTrenchBuilding.description>
 </LanguageData>

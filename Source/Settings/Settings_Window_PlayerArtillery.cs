@@ -115,6 +115,8 @@ var s = WorldDominationMod.settings;
                     "TSA_WD_Outpost_RapidResponseRecoveryBonusTooltip".Translate(), 0.01f, SliderFormat.PercentDecimal, WorldDominationSettings.DefRapidResponseOffensiveRecoveryBonus);
                 s.rapidResponseAutoInterceptRange = SettingsUI.LabeledSlider(l, "TSA_WD_Outpost_RapidResponseAutoRange".Translate(), s.rapidResponseAutoInterceptRange, 1f, 100f,
                     "TSA_WD_Outpost_RapidResponseAutoRangeTooltip".Translate(), 1f, SliderFormat.Fixed0, WorldDominationSettings.DefRapidResponseAutoInterceptRange);
+                s.rapidResponseLateAssistRadiusTiles = SettingsUI.LabeledSlider(l, "TSA_WD_Outpost_RapidResponseLateAssistRadius".Translate(), s.rapidResponseLateAssistRadiusTiles, 0f, 10f,
+                    "TSA_WD_Outpost_RapidResponseLateAssistRadiusTooltip".Translate(), 1f, SliderFormat.Fixed0, WorldDominationSettings.DefRapidResponseLateAssistRadiusTiles);
                 l.Gap(4f);
                 l.Label("TSA_WD_Artillery_TravelSpeedsInCaravansTip".Translate());
             }

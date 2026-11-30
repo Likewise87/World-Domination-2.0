@@ -305,7 +305,7 @@ namespace TSA_WorldDomination
             }
 
             float cost = GetExpeditionStrengthCost();
-            if (comp.strength < cost) return false;
+            if (WorldActions_Utils.GetCurrentPoolStrength(comp) < cost) return false;
 
             return SpawnDecontaminationTraveler(actor, workTile, cost, cost);
         }
@@ -376,8 +376,15 @@ namespace TSA_WorldDomination
 
             if (deductAmount > 0f)
             {
-                comp.strength = Mathf.Max(0f, comp.strength - deductAmount);
-                comp.CheckTierUpdate(false);
+                if (ColonyStrengthPool.IsColony(comp))
+                {
+                    if (!ColonyStrengthPool.TryConsume(comp, deductAmount)) return false;
+                }
+                else
+                {
+                    comp.strength = Mathf.Max(0f, comp.strength - deductAmount);
+                    comp.CheckTierUpdate(false);
+                }
             }
 
             WorldObjectDef def = DefDatabase<WorldObjectDef>.GetNamed("TSA_WD_Traveler_Outpost_Decontamination", false)

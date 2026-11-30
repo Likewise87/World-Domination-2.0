@@ -19,6 +19,13 @@ namespace TSA_WorldDomination
         {
             new WD_UpdateEntry
             {
+                Version = "2.3.81",
+                TitleKey = "TSA_WD_Update_2_3_81_Title",
+                BodyKey = "TSA_WD_Update_2_3_81_Body",
+                ReleaseDate = "November 30th 2026"
+            },
+            new WD_UpdateEntry
+            {
                 Version = "2.3.80",
                 TitleKey = "TSA_WD_Update_2_3_80_Title",
                 BodyKey = "TSA_WD_Update_2_3_80_Body",

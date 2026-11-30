@@ -116,6 +116,8 @@ If the mortar is reloading, the mission is queued and fires when ready. While a 
   <TSA_WD_Outpost_RapidResponseRecoveryBonusTooltip>Extra offensive recovery speed for Rapid Response Outposts. Future upgrades add flat percentage points on top of this value.</TSA_WD_Outpost_RapidResponseRecoveryBonusTooltip>
   <TSA_WD_Outpost_RapidResponseAutoRange>Rapid Response auto-intercept range</TSA_WD_Outpost_RapidResponseAutoRange>
   <TSA_WD_Outpost_RapidResponseAutoRangeTooltip>Maximum world-tile distance for automatic Rapid Response virtual counter-caravans. Drawn as a purple ring while the outpost is selected.</TSA_WD_Outpost_RapidResponseAutoRangeTooltip>
+  <TSA_WD_Outpost_RapidResponseLateAssistRadius>Rapid Response late-assist radius</TSA_WD_Outpost_RapidResponseLateAssistRadius>
+  <TSA_WD_Outpost_RapidResponseLateAssistRadiusTooltip>If an Interception Caravan (player Rapid Response or NPC settlement ambush) is within this many world tiles of the defended site when the raid resolves, its traveler strength joins the virtual defense instead of abort-refunding. Manual deploy can also list that Rapid Response outpost as a support tab (home remaining budget only).</TSA_WD_Outpost_RapidResponseLateAssistRadiusTooltip>
   <TSA_WD_Outpost_RapidResponseDropPodRange>Rapid Response drop-pod range</TSA_WD_Outpost_RapidResponseDropPodRange>
   <TSA_WD_Outpost_RapidResponseDropPodRangeTooltip>Maximum world-tile distance for manual Rapid Response pawn drop-pod dispatch from the Pawns tab.</TSA_WD_Outpost_RapidResponseDropPodRangeTooltip>
   <TSA_WD_Outpost_RapidResponseSpeedMult>Interception Caravan travel time multiplier</TSA_WD_Outpost_RapidResponseSpeedMult>

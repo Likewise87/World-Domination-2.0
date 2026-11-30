@@ -480,7 +480,8 @@
   <TSA_WD_GiftSettlement_TargetGone>Ese asentamiento ya no existe.</TSA_WD_GiftSettlement_TargetGone>
   <TSA_WD_GiftSettlement_BadRelation>Debes ser aliado o neutral con el propietario.</TSA_WD_GiftSettlement_BadRelation>
   <TSA_WD_GiftSettlement_CompletedLetterLabel>Regalo entregado</TSA_WD_GiftSettlement_CompletedLetterLabel>
-  <TSA_WD_GiftSettlement_CompletedLetterText>Tu regalo llegó a {0} ({1}). Se entregaron bienes por valor de {2} plata.</TSA_WD_GiftSettlement_CompletedLetterText>
+  <TSA_WD_GiftSettlement_CompletedLetterText>Tu regalo llegó a {0} ({1}). Se entregaron bienes por valor de {2} plata. Buena voluntad con {1}: {3}.</TSA_WD_GiftSettlement_CompletedLetterText>
+  <TSA_WD_GiftSettlement_CompletedLetterAllegiance>La lealtad con {0} cambió de {1} a {2}.</TSA_WD_GiftSettlement_CompletedLetterAllegiance>
   <TSA_WD_GiftSettlement_AbortLetterLabel>Caravana de regalos fallida</TSA_WD_GiftSettlement_AbortLetterLabel>
   <TSA_WD_GiftSettlement_AbortLetterText>El regalo a {0} no pudo completarse.</TSA_WD_GiftSettlement_AbortLetterText>
   <TSA_WD_GiftSettlement_AbortLetterTextLost>La caravana de regalos a {0} fue destruida. Se perdieron los bienes.</TSA_WD_GiftSettlement_AbortLetterTextLost>

@@ -184,6 +184,7 @@
   <TSA_WD_Lost>失败</TSA_WD_Lost>
   <TSA_WD_Pod_AddToOutpost>加入 {0}(运输舱)</TSA_WD_Pod_AddToOutpost>
   <TSA_WD_Pod_ReinforceDefense>增援 {0} 防御(运输舱)</TSA_WD_Pod_ReinforceDefense>
+  <TSA_WD_Pod_ReinforceDefenseAtTile>增援 {0} 防御（地块 {1}）(运输舱)</TSA_WD_Pod_ReinforceDefenseAtTile>
   <TSA_WD_Pod_ReinforcedDefense>运输舱已作为增援降落在 {0} 的临时战场。</TSA_WD_Pod_ReinforcedDefense>
   <TSA_WD_Pod_AddedPawn>{0} 通过运输舱加入了 {1}。</TSA_WD_Pod_AddedPawn>
   <TSA_WD_PodArrival_ItemNotStored>无法将 {0} 存入此前哨站(WD 前哨站仅保留殖民者为虚拟单位)。物品已丢失。</TSA_WD_PodArrival_ItemNotStored>
@@ -1189,9 +1190,10 @@
   <TSA_WD_RoadTargetSet>道路目的地已设为格子 {0}。</TSA_WD_RoadTargetSet>
   <TSA_WD_RoadPathCrossesWater>筑路队不能穿越海洋或水域。请选择仅经陆路可达的目的地。</TSA_WD_RoadPathCrossesWater>
   <TSA_WD_RoadBuilderCannotCrossWater>道路施工已中止：路线将穿越水域。</TSA_WD_RoadBuilderCannotCrossWater>
-  <TSA_WD_RoadWaypointTip>Shift+点击添加路径点 · 点击确认目的地</TSA_WD_RoadWaypointTip>
-  <TSA_WD_RoadWaypointAdded>已添加路径点 {0}。继续 Shift+点击，或点击确认目的地。</TSA_WD_RoadWaypointAdded>
-  <TSA_WD_RoadWaypointLabel>路径点：{0}（Shift+点击添加，点击完成）</TSA_WD_RoadWaypointLabel>
+  <TSA_WD_RoadWaypointTip>Shift+点击添加路径点。点击新地块或已放置的标记以确认。Shift+右键移除最后一个路径点。</TSA_WD_RoadWaypointTip>
+  <TSA_WD_RoadWaypointAdded>已添加路径点 {0}。继续 Shift+点击，点击标记确认，或 Shift+右键移除最后一个。</TSA_WD_RoadWaypointAdded>
+  <TSA_WD_RoadWaypointLabel>路径点：{0}（Shift+点击添加，点击标记完成，Shift+右键撤销）</TSA_WD_RoadWaypointLabel>
+  <TSA_WD_RoadWaypointRemoved>已移除路径点（剩余 {0}）。</TSA_WD_RoadWaypointRemoved>
   <TSA_WD_RoadWaypointOutOfRange>该格子超出当前路径点的道路施工范围。</TSA_WD_RoadWaypointOutOfRange>
   <TSA_WD_SelectOutpostType>选择前哨站类型</TSA_WD_SelectOutpostType>
   <TSA_WD_SelectOutpostType_Ruins>在 {0} 的废墟上建立前哨站</TSA_WD_SelectOutpostType_Ruins>
@@ -1673,6 +1675,8 @@
   <TSA_WD_OutpostUpgradeImpact_AssaultShells>突击炮弹</TSA_WD_OutpostUpgradeImpact_AssaultShells>
   <TSA_WD_OutpostUpgradeImpact_AntiAir>防空</TSA_WD_OutpostUpgradeImpact_AntiAir>
   <TSA_WD_OutpostUpgradeImpact_TrenchDefenseTurrets>战壕防御炮塔</TSA_WD_OutpostUpgradeImpact_TrenchDefenseTurrets>
+  <TSA_WD_OutpostUpgradeImpact_TrenchBuildRadius>战壕建造范围</TSA_WD_OutpostUpgradeImpact_TrenchBuildRadius>
+  <TSA_WD_OutpostUpgrades_BenefitTrenchBuildRadius>+{0} 战壕建造范围</TSA_WD_OutpostUpgrades_BenefitTrenchBuildRadius>
   <TSA_WD_OutpostUpgrades_BenefitTrenchDefenseTurrets>在战壕防御地图中添加炮塔</TSA_WD_OutpostUpgrades_BenefitTrenchDefenseTurrets>
   <TSA_WD_OutpostUpgradeImpact_Decontamination>消毒</TSA_WD_OutpostUpgradeImpact_Decontamination>
   <TSA_WD_OutpostUpgradeImpact_ResearchEfficiency>研究效率</TSA_WD_OutpostUpgradeImpact_ResearchEfficiency>
@@ -2253,7 +2257,7 @@
   <TSA_WD_CancelPlayerWatchTowerDesc>中止瞭望塔工程并摧毁已派出的施工队。不退还力量。</TSA_WD_CancelPlayerWatchTowerDesc>
   <TSA_WD_PlayerWatchTowerCancelled>{0} 的瞭望塔工程已取消。</TSA_WD_PlayerWatchTowerCancelled>
   <TSA_WD_PlayerWatchTowerTooltip>侦察周围 {0} 格半径。消耗 {1} 力量。每座约 {2} 天（建造技能）。</TSA_WD_PlayerWatchTowerTooltip>
-  <TSA_WD_PlayerWatchTowerTooltip_NoStrength>侦察周围 {0} 格半径。每座约 {1} 天（建造技能）。殖民地建造不消耗力量。</TSA_WD_PlayerWatchTowerTooltip_NoStrength>
+  <TSA_WD_PlayerWatchTowerTooltip_NoStrength>侦察周围 {0} 格半径。每座约 {1} 天（建造技能）。从殖民地实力池支付远征力量。</TSA_WD_PlayerWatchTowerTooltip_NoStrength>
   <TSA_WD_PlayerWatchTower_TargetPrompt>点击范围内的地块放置瞭望塔。按住 Shift 可连续排队。</TSA_WD_PlayerWatchTower_TargetPrompt>
   <TSA_WD_PlayerWatchTower_InvalidTile>无法在该地块建造瞭望塔。</TSA_WD_PlayerWatchTower_InvalidTile>
   <TSA_WD_PlayerWatchTower_TargetSet>已设定瞭望塔工程（{0} 个地块）。</TSA_WD_PlayerWatchTower_TargetSet>
@@ -2337,7 +2341,7 @@
   <TSA_WD_Build>建造</TSA_WD_Build>
   <TSA_WD_BuildAndScout>Build &amp; Scout</TSA_WD_BuildAndScout>
   <TSA_WD_BuildDesc>从此前哨建造道路、路障或尖刺陷阱。</TSA_WD_BuildDesc>
-  <TSA_WD_ColonyBuildDesc>从殖民地建造道路、路障或尖刺陷阱。进度使用殖民地建造技能。不消耗实力。</TSA_WD_ColonyBuildDesc>
+  <TSA_WD_ColonyBuildDesc>从殖民地建造道路、路障或尖刺陷阱，并在开启战争迷雾时派出虚拟侦察队。进度使用殖民地建造技能。建造与侦察从殖民地实力池支付。每个殖民地同时只能有一支侦察。</TSA_WD_ColonyBuildDesc>
   <TSA_WD_Conquest_AllyGiftBlockedAlliedToConquered>无法将此定居点交给该派系，因为他们与该定居点原属派系结盟。</TSA_WD_Conquest_AllyGiftBlockedAlliedToConquered>
   <TSA_WD_DeliverySpot_AlreadyExists>每张地图只允许一个 WD 前哨交付点。</TSA_WD_DeliverySpot_AlreadyExists>
   <TSA_WD_RemotePowerSpot_NeedColonyHome>只能建在你的殖民地主地图上。</TSA_WD_RemotePowerSpot_NeedColonyHome>
@@ -2377,8 +2381,8 @@
 
   <!-- Trench defenses -->
   <TSA_WD_BuildTrench>修建战壕</TSA_WD_BuildTrench>
-  <TSA_WD_BuildTrenchDesc>从此前哨挖战壕支线（最多 {0} 格）。每段消耗 {1} 木材。可在共享格用其他边穿越道路。点击开挖或重连自己的支线（允许成环）。Shift+点击设航点。敌对纵队踩上你的战壕时会弹出防御选择。</TSA_WD_BuildTrenchDesc>
-  <TSA_WD_Trench_OutpostOnly>战壕只能由玩家前哨建造。</TSA_WD_Trench_OutpostOnly>
+  <TSA_WD_BuildTrenchDesc>从此前哨或玩家殖民地挖战壕支线（最多 {0} 格）。每段消耗 {1} 木材。可在共享格用其他边穿越道路。点击开挖或重连自己的支线（允许成环）。Shift+点击设航点。敌对纵队踩上你的战壕时会弹出防御选择。</TSA_WD_BuildTrenchDesc>
+  <TSA_WD_Trench_OutpostOnly>战壕只能由玩家前哨或玩家殖民地建造。</TSA_WD_Trench_OutpostOnly>
   <TSA_WD_Trench_WaypointTip>点击开挖、延长、分叉或重连。Shift+点击添加航点。</TSA_WD_Trench_WaypointTip>
   <TSA_WD_Trench_WaypointAdded>已添加航点 {0}。继续 Shift+点击，或点击确认终点。</TSA_WD_Trench_WaypointAdded>
   <TSA_WD_Trench_TipSelected>已选中战壕点。再点击空地延长或分叉，或点击你的另一处战壕以重连。</TSA_WD_Trench_TipSelected>

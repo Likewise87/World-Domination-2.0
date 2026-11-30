@@ -11,6 +11,8 @@ namespace TSA_WorldDomination
     public class TransportersArrivalAction_AddToWDOutpost : TransportersArrivalAction
     {
         private WorldObject_WD_Outpost outpost;
+        /// <summary>Optional defense MapParent chosen at launch when multiple Fight maps are active.</summary>
+        private MapParent preferredDefenseSite;
 
         public override bool GeneratesMap => false;
 
@@ -19,9 +21,10 @@ namespace TSA_WorldDomination
 
         public TransportersArrivalAction_AddToWDOutpost() { }
 
-        public TransportersArrivalAction_AddToWDOutpost(WorldObject_WD_Outpost addTo)
+        public TransportersArrivalAction_AddToWDOutpost(WorldObject_WD_Outpost addTo, MapParent defenseSite = null)
         {
             outpost = addTo;
+            preferredDefenseSite = defenseSite;
         }
 
         public override void Arrived(List<ActiveTransporterInfo> transporters, PlanetTile tile)
@@ -48,7 +51,7 @@ namespace TSA_WorldDomination
             // Mid-flight / reinforce: drop onto the active defense map as extras (not into virtual garrison).
             if (outpost.ManualDefenseActive)
             {
-                if (TryDropOntoActiveDefense(outpost, list))
+                if (TryDropOntoActiveDefense(outpost, list, preferredDefenseSite))
                     return;
 
                 Messages.Message("TSA_WD_OutpostDefense_FrozenDuringManualDefense".Translate(), MessageTypeDefOf.RejectInput, false);
@@ -139,6 +142,7 @@ namespace TSA_WorldDomination
         {
             base.ExposeData();
             Scribe_References.Look(ref outpost, "wdOutpost");
+            Scribe_References.Look(ref preferredDefenseSite, "wdDefenseSite");
         }
 
         public override FloatMenuAcceptanceReport StillValid(IEnumerable<IThingHolder> pods, PlanetTile destinationTile)
@@ -147,8 +151,10 @@ namespace TSA_WorldDomination
                 return false;
             if (outpost.ManualDefenseActive)
             {
-                if (WD_MapComponent_OutpostDefense.FindActiveMapFor(outpost) == null)
+                if (!WD_MapComponent_OutpostDefense.HasActiveEncounterFor(outpost))
                     return FloatMenuAcceptanceReport.WithFailMessage("TSA_WD_OutpostDefense_FrozenDuringManualDefense".Translate());
+                if (preferredDefenseSite != null && preferredDefenseSite.HasMap)
+                    return preferredDefenseSite.Tile == destinationTile;
                 return outpost.Tile == destinationTile.tileId;
             }
             return outpost.Tile == destinationTile.tileId;
@@ -157,37 +163,65 @@ namespace TSA_WorldDomination
         /// <summary>Same pattern as Outposts Expanded <c>GetFloatMenuOptions</c>.</summary>
         public static IEnumerable<FloatMenuOption> GetFloatMenuOptions(IEnumerable<IThingHolder> pods, Action<PlanetTile, TransportersArrivalAction> launchAction, WorldObject_WD_Outpost targetOutpost)
         {
-            PlanetLayer layer = PlanetSurfaceWorldActions.LayerOf(targetOutpost);
-            PlanetTile pt = new PlanetTile(targetOutpost.Tile, layer);
-            bool reinforcing = targetOutpost != null && targetOutpost.ManualDefenseActive;
-            string label = reinforcing
-                ? "TSA_WD_Pod_ReinforceDefense".Translate(targetOutpost.LabelCap)
-                : "TSA_WD_Pod_AddToOutpost".Translate(targetOutpost.LabelCap);
-            return TransportersArrivalActionUtility.GetFloatMenuOptions<TransportersArrivalAction_AddToWDOutpost>(
-                () => CanOfferAddOrReinforce(targetOutpost),
-                () => new TransportersArrivalAction_AddToWDOutpost(targetOutpost),
-                label,
-                launchAction,
-                pt,
-                launch => launch());
-        }
-
-        private static bool CanOfferAddOrReinforce(WorldObject_WD_Outpost targetOutpost)
-        {
             if (targetOutpost == null || !targetOutpost.Spawned || targetOutpost.Faction != Faction.OfPlayer)
-                return false;
+                yield break;
+
+            PlanetLayer layer = PlanetSurfaceWorldActions.LayerOf(targetOutpost);
+            PlanetTile hubPt = new PlanetTile(targetOutpost.Tile, layer);
+
             if (!targetOutpost.ManualDefenseActive)
-                return true;
-            return WD_MapComponent_OutpostDefense.FindActiveMapFor(targetOutpost) != null;
+            {
+                foreach (var o in TransportersArrivalActionUtility.GetFloatMenuOptions<TransportersArrivalAction_AddToWDOutpost>(
+                    () => true,
+                    () => new TransportersArrivalAction_AddToWDOutpost(targetOutpost),
+                    "TSA_WD_Pod_AddToOutpost".Translate(targetOutpost.LabelCap),
+                    launchAction,
+                    hubPt,
+                    launch => launch()))
+                    yield return o;
+                yield break;
+            }
+
+            var maps = new List<Map>();
+            WD_MapComponent_OutpostDefense.CollectActiveMapsFor(targetOutpost, maps);
+            if (maps.Count == 0)
+                yield break;
+
+            for (int i = 0; i < maps.Count; i++)
+            {
+                Map m = maps[i];
+                if (m?.Parent is not MapParent site || !site.HasMap) continue;
+                PlanetTile dest = site.Tile.Valid ? site.Tile : hubPt;
+                string tileLabel = site.Tile.Valid ? site.Tile.tileId.ToString() : "?";
+                string label = maps.Count == 1
+                    ? "TSA_WD_Pod_ReinforceDefense".Translate(targetOutpost.LabelCap)
+                    : "TSA_WD_Pod_ReinforceDefenseAtTile".Translate(targetOutpost.LabelCap, tileLabel);
+                MapParent captureSite = site;
+                foreach (var o in TransportersArrivalActionUtility.GetFloatMenuOptions<TransportersArrivalAction_AddToWDOutpost>(
+                    () => captureSite != null && captureSite.HasMap && targetOutpost.ManualDefenseActive,
+                    () => new TransportersArrivalAction_AddToWDOutpost(targetOutpost, captureSite),
+                    label,
+                    launchAction,
+                    dest,
+                    launch => launch()))
+                    yield return o;
+            }
         }
 
         /// <summary>Drop pod contents onto the temporary defense map. Extras return as a caravan on win/loss.</summary>
-        private static bool TryDropOntoActiveDefense(WorldObject_WD_Outpost outpost, List<Thing> things)
+        private static bool TryDropOntoActiveDefense(WorldObject_WD_Outpost outpost, List<Thing> things, MapParent preferredSite)
         {
             if (outpost == null || things == null || things.Count == 0)
                 return false;
 
-            Map map = WD_MapComponent_OutpostDefense.FindActiveMapFor(outpost);
+            Map map = null;
+            if (preferredSite != null && preferredSite.HasMap)
+            {
+                var tracker = preferredSite.Map.GetComponent<WD_MapComponent_OutpostDefense>();
+                if (tracker != null && tracker.IsActiveEncounterFor(outpost))
+                    map = preferredSite.Map;
+            }
+            map ??= WD_MapComponent_OutpostDefense.FindActiveMapFor(outpost);
             if (map == null)
                 return false;
 

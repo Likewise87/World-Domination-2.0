@@ -380,6 +380,7 @@
   <TSA_WD_Pod_AddToOutpost>加入{0}（運輸艙）</TSA_WD_Pod_AddToOutpost>
   <!-- EN: Reinforce {0} defense (transport pods) -->
   <TSA_WD_Pod_ReinforceDefense>增援{0}的防禦（運輸艙）</TSA_WD_Pod_ReinforceDefense>
+  <TSA_WD_Pod_ReinforceDefenseAtTile>增援{0}的防禦（地塊 {1}）（運輸艙）</TSA_WD_Pod_ReinforceDefenseAtTile>
   <!-- EN: Transport pods landed as reinforcements on {0}'s temporary battlefield. -->
   <TSA_WD_Pod_ReinforcedDefense>運輸艙已降落於{0}的臨時戰場作為增援。</TSA_WD_Pod_ReinforcedDefense>
   <!-- EN: {0} joined {1} from transport pods. -->
@@ -524,7 +525,7 @@
   <!-- EN: Construct roads, road blocks, or spike traps from this outpost. -->
   <TSA_WD_BuildDesc>從此哨站修建道路、路障或尖刺陷阱。</TSA_WD_BuildDesc>
   <!-- EN: Construct roads, road blocks, or spike traps from your colony. Progress uses colony Construction skill. No strength cost. -->
-  <TSA_WD_ColonyBuildDesc>從你的殖民地修建道路、路障或尖刺陷阱。進度依殖民地的建造技能計算，不消耗戰力。</TSA_WD_ColonyBuildDesc>
+  <TSA_WD_ColonyBuildDesc>從你的殖民地修建道路、路障或尖刺陷阱，並在開啟戰爭迷霧時派出虛擬偵察隊。進度依殖民地的建造技能計算。建造與偵察從殖民地戰力池支付。每個殖民地同時只能有一支偵察。</TSA_WD_ColonyBuildDesc>
   <!-- EN: Build Road -->
   <TSA_WD_BuildRoad>修建道路</TSA_WD_BuildRoad>
   <!-- EN: Build Bridge -->
@@ -780,7 +781,7 @@
   <TSA_WD_CancelPlayerWatchTowerDesc>中止瞭望塔工程並摧毀已派出的施工隊。不退還力量。</TSA_WD_CancelPlayerWatchTowerDesc>
   <TSA_WD_PlayerWatchTowerCancelled>{0} 的瞭望塔工程已取消。</TSA_WD_PlayerWatchTowerCancelled>
   <TSA_WD_PlayerWatchTowerTooltip>偵察周圍 {0} 格半徑。消耗 {1} 力量。每座約 {2} 天（建造技能）。</TSA_WD_PlayerWatchTowerTooltip>
-  <TSA_WD_PlayerWatchTowerTooltip_NoStrength>偵察周圍 {0} 格半徑。每座約 {1} 天（建造技能）。殖民地建造不消耗力量。</TSA_WD_PlayerWatchTowerTooltip_NoStrength>
+  <TSA_WD_PlayerWatchTowerTooltip_NoStrength>偵察周圍 {0} 格半徑。每座約 {1} 天（建造技能）。從殖民地戰力池支付遠征力量。</TSA_WD_PlayerWatchTowerTooltip_NoStrength>
   <TSA_WD_PlayerWatchTower_TargetPrompt>點擊範圍內的地塊放置瞭望塔。按住 Shift 可連續排隊。</TSA_WD_PlayerWatchTower_TargetPrompt>
   <TSA_WD_PlayerWatchTower_InvalidTile>無法在該地塊建造瞭望塔。</TSA_WD_PlayerWatchTower_InvalidTile>
   <TSA_WD_PlayerWatchTower_TargetSet>已設定瞭望塔工程（{0} 個地塊）。</TSA_WD_PlayerWatchTower_TargetSet>
@@ -2508,11 +2509,12 @@
   <!-- EN: Road construction halted: the route would cross water. -->
   <TSA_WD_RoadBuilderCannotCrossWater>道路施工已停止：路線會跨越水域。</TSA_WD_RoadBuilderCannotCrossWater>
   <!-- EN: Shift+click to add a waypoint · Click to confirm destination -->
-  <TSA_WD_RoadWaypointTip>Shift+點擊新增中途點 · 點擊確認目的地</TSA_WD_RoadWaypointTip>
+  <TSA_WD_RoadWaypointTip>Shift+點擊新增中途點。點擊新地塊或已放置的標記以確認。Shift+右鍵移除最後一個中途點。</TSA_WD_RoadWaypointTip>
   <!-- EN: Waypoint {0} added. Shift+click for more, or click to confirm destination. -->
-  <TSA_WD_RoadWaypointAdded>已新增中途點{0}。Shift+點擊繼續新增，或點擊確認目的地。</TSA_WD_RoadWaypointAdded>
+  <TSA_WD_RoadWaypointAdded>已新增中途點{0}。Shift+點擊繼續新增，點擊標記確認，或 Shift+右鍵移除最後一個。</TSA_WD_RoadWaypointAdded>
   <!-- EN: Waypoints: {0} (Shift+click to add, click to finish) -->
-  <TSA_WD_RoadWaypointLabel>中途點：{0}（Shift+點擊新增，點擊完成）</TSA_WD_RoadWaypointLabel>
+  <TSA_WD_RoadWaypointLabel>中途點：{0}（Shift+點擊新增，點擊標記完成，Shift+右鍵撤銷）</TSA_WD_RoadWaypointLabel>
+  <TSA_WD_RoadWaypointRemoved>已移除中途點（剩餘 {0}）。</TSA_WD_RoadWaypointRemoved>
   <!-- EN: That tile is beyond road construction range from the current waypoint. -->
   <TSA_WD_RoadWaypointOutOfRange>該地塊超出目前中途點的道路施工範圍。</TSA_WD_RoadWaypointOutOfRange>
   <!-- EN: Select Outpost Type -->

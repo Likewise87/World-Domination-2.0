@@ -79,6 +79,7 @@
   <TSA_WD_Combat_GateT4MortarTip>When enemy Mortar Turrets may target the player.</TSA_WD_Combat_GateT4MortarTip>
   <TSA_WD_Combat_GateT4AntiAir>NPC AA Turrets vs player</TSA_WD_Combat_GateT4AntiAir>
   <TSA_WD_Combat_GateT4AntiAirTip>When enemy AA Turrets may target the player.</TSA_WD_Combat_GateT4AntiAirTip>
+  <TSA_WD_Combat_GateDropPodRaidTip>When T3+ settlements may launch ballistic drop-pod raids at your colony or outposts. NPC-vs-NPC drop pods ignore this gate. Chance and min tech below still apply when the gate allows. Default From Mid.</TSA_WD_Combat_GateDropPodRaidTip>
   <TSA_WD_Combat_GateVanguard>Vanguard</TSA_WD_Combat_GateVanguard>
   <TSA_WD_Combat_GateVanguardTip>Stage gate for Forward Assault Vanguard: packs far settlements into a few strong caravans that dig in on your front line (not on the colony).</TSA_WD_Combat_GateVanguardTip>
   <TSA_WD_Combat_GateInvasion>Invasion</TSA_WD_Combat_GateInvasion>
@@ -196,7 +197,7 @@
   <TSA_WD_DescOutpostSettings>Outpost combat/build toggles, spacing and defense, establishment rules, production/academy/experts, food logistics, and after-conquest founding. Player mortar/AA is under Player Artillery.</TSA_WD_DescOutpostSettings>
   <TSA_WD_DescUpdateNotes>View the World Domination update notes and changelog.</TSA_WD_DescUpdateNotes>
   <TSA_WD_DescRaidMult>Configure how raid points are multiplied, whether your outposts may be attacked and whether you want storyteller raids.</TSA_WD_DescRaidMult>
-  <TSA_WD_DescLateGame>Configure Mid Game and Late Game pushback once you grow strong: thresholds, biased raids, faster growth, expansion creep, goodwill drain, T4 mortars, outpost incidents, and enemy settlement interception caravans that can hit your caravans and travelers (NPC-vs-NPC interception already runs in early game).</TSA_WD_DescLateGame>
+  <TSA_WD_DescLateGame>Configure Mid Game and Late Game pushback once you grow strong: thresholds, biased raids, faster growth, expansion creep, goodwill drain, T4 mortars, T3+ drop-pod raids at you when that Combat Difficulty gate allows (default From Mid), outpost incidents, and enemy settlement interception caravans that can hit your caravans and travelers (NPC-vs-NPC interception already runs in early game).</TSA_WD_DescLateGame>
   <TSA_WD_DescT4Mortar>Configure enemy tier-4 settlement mortars and anti-air: whether they fire, whether they may target you, and their own ranges, cooldowns, damage and accuracy.</TSA_WD_DescT4Mortar>
   <TSA_WD_DescPlayerArtillery>Outpost mortar, anti-air, and Rapid Response combat logic (damage, range, cooldowns, hit bands, intercept strength). Travel speeds for walking travelers, drop pods, and Interception Caravans are under Caravans and Trade.</TSA_WD_DescPlayerArtillery>
   <TSA_WD_DescResetAll>Restore all mod settings to defaults.</TSA_WD_DescResetAll>
@@ -238,7 +239,7 @@
   <TSA_WD_Important_Diff_Easy>Easy Difficulty</TSA_WD_Important_Diff_Easy>
   <TSA_WD_Important_Diff_Medium>Medium Difficulty</TSA_WD_Important_Diff_Medium>
   <TSA_WD_Important_Diff_Hard>Hard Difficulty</TSA_WD_Important_Diff_Hard>
-  <TSA_WD_Important_Diff_EasyDesc>Longer raid cooldowns, fewer raids, weaker storyteller clamp (50–150%), raid weight 100. Threat stage gates Never (ToO, T4 vs you, Vanguard/Invasion, desperation, strong war). Mid/Late escalation off. Outpost skill diminishing returns off. Drop pod transport component cost off. Outpost power requirement off.</TSA_WD_Important_Diff_EasyDesc>
+  <TSA_WD_Important_Diff_EasyDesc>Longer raid cooldowns, fewer raids, weaker storyteller clamp (50–150%), raid weight 100. Threat stage gates Never (ToO, T4 vs you, drop-pod raids vs you, Vanguard/Invasion, desperation, strong war). Mid/Late escalation off. Outpost skill diminishing returns off. Drop pod transport component cost off. Outpost power requirement off.</TSA_WD_Important_Diff_EasyDesc>
   <TSA_WD_Important_Diff_MediumDesc>Default raid pressure and raid weight 200. Threat stage gates From Mid. Mid Game at 8% share or 4,000 outpost strength; Late Game at 14% or 7,500. Outpost skill diminishing returns on with default bands. Drop pod transport component cost on. Outpost power requirement on.</TSA_WD_Important_Diff_MediumDesc>
   <TSA_WD_Important_Diff_HardDesc>Shorter cooldowns, more raids allowed, stronger storyteller clamp (100–300%), raid weight 200 (same as Medium). Threat stage gates Always. Same Mid/Late timing as Medium, but Late Game hits harder. Outpost skill diminishing returns on with default bands. Drop pod transport component cost on. Outpost power requirement on.</TSA_WD_Important_Diff_HardDesc>
   <TSA_WD_PlayerArtillery_Reset>Reset this page to Defaults</TSA_WD_PlayerArtillery_Reset>
@@ -625,7 +626,7 @@
   <TSA_WD_Caravans_AllowTravelOverWater>Allow caravans to travel over water</TSA_WD_Caravans_AllowTravelOverWater>
   <TSA_WD_Caravans_AllowTravelOverWaterTip>When enabled, WD travelers may use special pathfinding across water-covered tiles (see options below). When disabled, only standard world paths are used and no water pathfinding runs. Also managed by Setting presets → Performance when you use those packs.</TSA_WD_Caravans_AllowTravelOverWaterTip>
   <TSA_WD_Caravans_T3T4DropPodsOverWater>T3 and T4 always use drop pods to pass over water</TSA_WD_Caravans_T3T4DropPodsOverWater>
-  <TSA_WD_Caravans_T3T4DropPodsOverWaterTip>When a T3/T4 raid has no land route, launch it as a drop-pod raid (normal drop-pod attrition and AA) instead of water pathfinding. When off, those raids walk water like T1/T2. Does not change land-connected raids or non-raid travelers. Default on.</TSA_WD_Caravans_T3T4DropPodsOverWaterTip>
+  <TSA_WD_Caravans_T3T4DropPodsOverWaterTip>When a T3/T4 raid has no land route, launch it as a drop-pod raid (normal drop-pod attrition and AA) instead of water pathfinding. Raids on your colony or outposts still need the Combat Difficulty drop-pod stage gate. When off, those raids walk water like T1/T2. Does not change land-connected raids or non-raid travelers. Default on.</TSA_WD_Caravans_T3T4DropPodsOverWaterTip>
   <TSA_WD_Caravans_HeaderTrader>Trader Caravans</TSA_WD_Caravans_HeaderTrader>
   <TSA_WD_Caravans_HeaderOutpostDelivery>Outpost Delivery Caravans</TSA_WD_Caravans_HeaderOutpostDelivery>
   <TSA_WD_Caravans_HeaderStoryteller>Storyteller Traders</TSA_WD_Caravans_HeaderStoryteller>
@@ -978,7 +979,7 @@
   <TSA_WD_Msg_AlliedRaidUnknownTarget>{0} does not know of {1}. Allied raid order cancelled.</TSA_WD_Msg_AlliedRaidUnknownTarget>
   <TSA_WD_Experimental_HeaderWorldActionsRaidLogic>World Actions &amp; Raid Logic</TSA_WD_Experimental_HeaderWorldActionsRaidLogic>
   <TSA_WD_Experimental_ColonyWorldBuild>Colony world Build (roads / blocks / traps)</TSA_WD_Experimental_ColonyWorldBuild>
-  <TSA_WD_Experimental_ColonyWorldBuildTip>When on, your colony Settlement gets the cyan Build gizmo (roads, road blocks, spike traps). Speed and unlocks use the sum of Construction skill on colonists at the colony map. No Engineer bonus and no WD strength cost. Turning this off cancels active colony construction projects.</TSA_WD_Experimental_ColonyWorldBuildTip>
+  <TSA_WD_Experimental_ColonyWorldBuildTip>When on, your colony Settlement gets the cyan Build gizmo (roads, road blocks, spike traps). Speed and unlocks use the sum of Construction skill on colonists at the colony map. No Engineer bonus. Crews pay from the colony strength pool, same as outpost builds. Turning this off cancels active colony construction projects.</TSA_WD_Experimental_ColonyWorldBuildTip>
   <TSA_WD_Experimental_EnableTrenches>Trench defenses</TSA_WD_Experimental_EnableTrenches>
   <TSA_WD_Experimental_EnableTrenchesTip>When on, player outposts can dig exclusive trench arms (wood cost, tip-to-hub remove). Hostile columns that walk onto your trenches get Fight / Auto / Let them pass. Turning this off wipes all player trenches and cancels trench projects.</TSA_WD_Experimental_EnableTrenchesTip>
   <TSA_WD_Experimental_PlayerConquestRaze>Player conquest can raze</TSA_WD_Experimental_PlayerConquestRaze>

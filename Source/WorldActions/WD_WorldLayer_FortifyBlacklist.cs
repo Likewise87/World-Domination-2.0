@@ -60,6 +60,7 @@ namespace TSA_WorldDomination
             foreach (int tileId in bl.EnumerateTiles())
             {
                 if (tileId < 0 || !grid.InBounds(tileId)) continue;
+                if (!WdFowDraw.ShouldDrawTileOverlay(tileId)) continue;
                 PlanetTile tile = layer != null
                     ? new PlanetTile(tileId, layer)
                     : new PlanetTile(tileId);

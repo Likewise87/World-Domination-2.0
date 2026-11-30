@@ -373,6 +373,7 @@ namespace TSA_WorldDomination
                 PawnRosterTraitFilter.ApplyPsycastToPlayerRows(list, psycastFilter);
             if (applyIdeology && ColOn(PawnRosterColumnIds.Ideology))
                 PawnRosterTraitFilter.ApplyIdeologyToPlayerRows(list, ideoFilter);
+            PlayerPawnRosterUtility.AssignLocationStackRowColors(list);
             return list;
         }
 
@@ -830,7 +831,10 @@ namespace TSA_WorldDomination
                 return;
 
             Rect row = new Rect(x, y, width, rowH);
-            if (zebra) Widgets.DrawHighlight(row);
+            if (entry.locationStackRowColor.a > 0.01f)
+                Widgets.DrawBoxSolid(row, entry.locationStackRowColor);
+            else if (zebra)
+                Widgets.DrawHighlight(row);
             if (Mouse.IsOver(row)) Widgets.DrawLightHighlight(row);
 
             if (entry.isSlave)

@@ -670,6 +670,11 @@ namespace TSA_WorldDomination
                 "TSA_WD_Combat_HeaderArrivalStylesTip".Translate()))
                 return;
 
+            SettingsUI.EnumDropdownApply(l, "TSA_WD_Combat_GateWhen".Translate(), s.gateThreatDropPodRaidVsPlayer,
+                v => ApplyGate(s, () => s.gateThreatDropPodRaidVsPlayer = v),
+                WdEscalation.ThreatGateLabel,
+                "TSA_WD_Combat_GateDropPodRaidTip".Translate());
+
             s.dropPodRaidChanceT3 = SettingsUI.LabeledSlider(l, "TSA_WD_Raid_DropPodChanceT3".Translate(), s.dropPodRaidChanceT3, 0f, 1f,
                 "TSA_WD_Raid_DropPodChanceT3Tip".Translate(), 0.05f, SliderFormat.Percent, WorldDominationSettings.DefDropPodRaidChanceT3);
             s.dropPodRaidChance = SettingsUI.LabeledSlider(l, "TSA_WD_Raid_DropPodChance".Translate(), s.dropPodRaidChance, 0f, 1f,

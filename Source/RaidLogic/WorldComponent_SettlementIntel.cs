@@ -97,7 +97,7 @@ namespace TSA_WorldDomination
         private const int FowCacheIntervalTicks = 90;
         public const int FowCacheIntervalTicksPublic = FowCacheIntervalTicks;
 
-        /// <summary>Per-faction explored tiles + session visible bits for View World as tile FoW.</summary>
+        /// <summary>Player explored tiles + session visible bits for tile FoW.</summary>
         public readonly WdFowTileMemory TileFow = new WdFowTileMemory();
         private bool tileFowSeeded;
 
@@ -747,12 +747,14 @@ namespace TSA_WorldDomination
         public bool IsTileCurrentlyVisibleForFow(int tileId) =>
             TileFow.IsTileCurrentlyVisibleForFow(tileId);
 
-        /// <summary>Begin progressive tile FoW mesh rebuild for the current View World as faction.</summary>
+        /// <summary>Begin progressive tile FoW mesh rebuild for the player FoW view.</summary>
         public void NotifyTileFowViewChanged()
         {
             TileFow.BeginViewFactionSwitch();
-            // Trench mesh filters by explored tiles; rebuild when FoW view / gate changes.
+            // Overlays that filter by explored / known; rebuild when FoW view / gate changes.
             WD_WorldLayer_Trenches.SetDirty();
+            WorldComponent_WDVisualizerToggle.MarkFortifyBlacklistOverlayDirtyPublic();
+            WorldComponent_WDVisualizerToggle.MarkEstablishmentBlockedOverlayDirtyPublic();
         }
 
         public void CollectFowObserversPublic(Faction view, WorldComponent_SpreadManager manager, List<WorldObject> observers) =>
@@ -786,6 +788,21 @@ namespace TSA_WorldDomination
             // Draw/GUI path: cache read only (rebuild happens on world tick).
             if (!WdFowDraw.DrawFogForCurrentView || wo == null) return false;
             return fowHiddenIds.Contains(wo.ID);
+        }
+
+        /// <summary>
+        /// Fail-closed for a brand-new traveler icon: hide until the next FoW hide/dim rebuild classifies it.
+        /// Without this, absence from <see cref="fowHiddenIds"/> means visible and new caravans flash for up to a tick.
+        /// </summary>
+        public void HideTravelerIconUntilClassified(WorldObject_Traveler traveler)
+        {
+            if (traveler == null || traveler.Destroyed) return;
+            if (!WdFowDraw.DrawFogForCurrentView) return;
+            if (traveler.Faction != null && traveler.Faction == WdFowDraw.EffectiveViewFaction)
+                return;
+            if (WorldObject_Traveler.IsShellMission(traveler.mission)) return;
+            fowHiddenIds.Add(traveler.ID);
+            InvalidateFowDrawCache();
         }
 
         public bool IsFowDimmed(WorldObject wo)
@@ -2115,11 +2132,15 @@ namespace TSA_WorldDomination
             // A hop changes this traveler's in-sight icon state without any new discovery, but only when it
             // matters to the current view: the view's own mover, or a traveler the view already knows.
             // (New discoveries bump Version; the view's own sight disks invalidate icons when they change.)
+            // Rebuild immediately so draw in the same tick does not keep a stale bright/hide from the prior tile.
             if (WdFowDraw.IsActive)
             {
                 Faction view = WdFowDraw.EffectiveViewFaction;
                 if (view != null && (tf == view || knowers.Contains(view.loadID)))
+                {
                     InvalidateFowDrawCache();
+                    EnsureFowDrawCacheFresh();
+                }
             }
         }
 

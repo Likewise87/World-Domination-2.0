@@ -16,6 +16,14 @@ namespace TSA_WorldDomination
         private static readonly List<Thing> equipmentScratch = new List<Thing>(8);
         private static readonly List<Thing> inventoryScratch = new List<Thing>(32);
 
+        /// <summary>Loose armory on the map plus gear from corpses (not building inventories).</summary>
+        public static void GatherSalvageFromMap(Map map, List<Thing> into)
+        {
+            if (map == null || into == null) return;
+            CollectLooseArmoryItems(map, into);
+            CollectCorpseArmoryItems(map, into);
+        }
+
         /// <summary>
         /// Salvages loose map armory items and corpse gear into <paramref name="outpost"/>.
         /// Returns how many Things were stored (not refunded).
@@ -25,8 +33,7 @@ namespace TSA_WorldDomination
             if (outpost == null || outpost.Destroyed || map == null) return 0;
 
             salvageScratch.Clear();
-            CollectLooseArmoryItems(map, salvageScratch);
-            CollectCorpseArmoryItems(map, salvageScratch);
+            GatherSalvageFromMap(map, salvageScratch);
 
             int stored = 0;
             for (int i = 0; i < salvageScratch.Count; i++)

@@ -140,8 +140,6 @@ namespace TSA_WorldDomination
         private static string BuildBridgeTooltip(WorldObject actor)
         {
             float strength = WorldActions_Roads.GetExpeditionStrengthCost(WorldActions_BuildBridge.BridgeRoadTier);
-            if (ColonyWorldBuildUtility.IsPlayerColonyBuildActor(actor))
-                strength = 0f;
             int stonePerTile = WorldActions_BuildBridge.GetBridgeAnyStoneBlocksPerWaterTile();
             string tip = "TSA_WD_BuildBridgeDesc".Translate(WorldComponent_WdBridges.MaxWaterTiles).ToString();
             if (stonePerTile > 0)

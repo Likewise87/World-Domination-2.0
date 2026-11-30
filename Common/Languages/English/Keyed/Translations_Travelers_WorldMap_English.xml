@@ -95,6 +95,9 @@
   <TSA_WD_Interception_Label>Caravan clash</TSA_WD_Interception_Label>
   <TSA_WD_Letter_Interception_Label>Caravan clash</TSA_WD_Letter_Interception_Label>
   <TSA_WD_Letter_Interception_Text>Your caravan has clashed with a {0} from {1}. Prepare for combat!</TSA_WD_Letter_Interception_Text>
+  <TSA_WD_ColonyTrenchClash_Label>Colony trench fight</TSA_WD_ColonyTrenchClash_Label>
+  <TSA_WD_Letter_ColonyTrenchClash_Label>Colony trench fight</TSA_WD_Letter_ColonyTrenchClash_Label>
+  <TSA_WD_Letter_ColonyTrenchClash_Text>A {0} from {1} has crossed your colony trenches. Prepare for combat!</TSA_WD_Letter_ColonyTrenchClash_Text>
   <TSA_WD_CampClash_Label>Camp attack</TSA_WD_CampClash_Label>
   <TSA_WD_Letter_CampClash_Label>Camp under attack</TSA_WD_Letter_CampClash_Label>
   <TSA_WD_Letter_CampClash_Text>A {0} from {1} has walked onto your camp. Prepare for combat!</TSA_WD_Letter_CampClash_Text>

@@ -139,11 +139,24 @@ namespace TSA_WorldDomination
                 return;
             }
 
+            Settlement originSettlement = origin as Settlement;
+            if (originSettlement != null
+                && originSettlement.Faction == Faction.OfPlayer
+                && !originSettlement.Destroyed)
+            {
+                Map colonyMap = ColonyTrenchDefenseUtility.EnsureColonyMap(originSettlement);
+                if (colonyMap != null)
+                {
+                    ColonyReturnPlacementUtility.PlacePawnsOnColonyMap(colonyMap, living);
+                    return;
+                }
+            }
+
             MapParent originColony = origin as MapParent;
             if (originColony != null && !(originColony is WorldObject_WD_Outpost)
                 && !originColony.Destroyed && originColony.HasMap)
             {
-                RapidResponseUtility.DropPawnsViaDropPods(living, originColony.Map);
+                ColonyReturnPlacementUtility.PlacePawnsOnColonyMap(originColony.Map, living);
                 return;
             }
 
@@ -154,6 +167,73 @@ namespace TSA_WorldDomination
                 tile = Find.AnyPlayerHomeMap?.Tile.tileId ?? tile;
             if (tile >= 0 && Find.WorldGrid.InBounds(tile))
                 CaravanMaker.MakeCaravan(living, Faction.OfPlayer, tile, true);
+        }
+
+        /// <summary>
+        /// Return pawns grouped by per-pawn home (colony trench with lending outposts).
+        /// Pawns without a home entry go to <paramref name="defaultOrigin"/>.
+        /// </summary>
+        public static void ReturnPawnsByHome(
+            WorldObject defaultOrigin,
+            IReadOnlyList<Pawn> pawns,
+            IReadOnlyDictionary<Pawn, WorldObject> homes,
+            int fallbackTile)
+        {
+            if (pawns == null || pawns.Count == 0) return;
+            var byHome = new Dictionary<WorldObject, List<Pawn>>();
+            var noHome = new List<Pawn>();
+            for (int i = 0; i < pawns.Count; i++)
+            {
+                Pawn p = pawns[i];
+                if (p == null) continue;
+                WorldObject home = null;
+                if (homes != null && homes.TryGetValue(p, out WorldObject h) && h != null && !h.Destroyed)
+                    home = h;
+                if (home == null || home == defaultOrigin)
+                {
+                    noHome.Add(p);
+                    continue;
+                }
+                if (!byHome.TryGetValue(home, out List<Pawn> list))
+                    byHome[home] = list = new List<Pawn>();
+                list.Add(p);
+            }
+
+            foreach (KeyValuePair<WorldObject, List<Pawn>> kv in byHome)
+            {
+                if (kv.Key is WorldObject_WD_Outpost outpost)
+                    ReturnSupportPawnsToOutpost(outpost, kv.Value);
+                else
+                    ReturnPawnsToOrigin(kv.Key, kv.Value, fallbackTile);
+            }
+            if (noHome.Count > 0)
+                ReturnPawnsToOrigin(defaultOrigin, noHome, fallbackTile);
+        }
+
+        /// <summary>Lent occupants / stored transport / mechs back to their donor outpost without touching ManualDefenseActive.</summary>
+        public static void ReturnSupportPawnsToOutpost(WorldObject_WD_Outpost outpost, List<Pawn> pawns)
+        {
+            if (outpost == null || pawns == null) return;
+            var refuse = new List<Pawn>();
+            for (int i = 0; i < pawns.Count; i++)
+            {
+                Pawn p = pawns[i];
+                if (p == null || p.Destroyed || p.Dead) continue;
+                p.GetCaravan()?.RemovePawn(p);
+                if (p.Spawned) p.DeSpawn();
+                p.holdingOwner?.Remove(p);
+                bool ok;
+                if (OutpostPawnClassificationUtil.IsMechanoidWorker(p))
+                    ok = outpost.StoreMechanoid(p, null);
+                else if (p.RaceProps?.Humanlike == true && !VehicleFrameworkOutpostDissolveCompat.IsVehicleFrameworkVehiclePawn(p))
+                    ok = outpost.ReturnDefenseSupportPawns(new List<Pawn> { p }) > 0;
+                else
+                    ok = outpost.StoreAnimalOrVehicle(p, null);
+                if (!ok) refuse.Add(p);
+            }
+            pawns.Clear();
+            if (refuse.Count > 0)
+                DumpPawnsAsCaravan(refuse, outpost.Tile.tileId);
         }
 
         public static void DumpPawnsAsCaravan(IReadOnlyList<Pawn> pawns, int tile)

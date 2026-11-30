@@ -156,8 +156,6 @@ namespace TSA_WorldDomination
                 float days = WorldActions_SpikeTraps.GetEstimatedDaysPerSpikeTrapSegment(actor, kind);
                 if (days >= 0f) timeStr = days.ToString("F2");
             }
-            if (ColonyWorldBuildUtility.IsPlayerColonyBuildActor(actor))
-                strength = 0f;
             if (strength <= 0f)
             {
                 return "TSA_WD_SpikeTrapKindTooltip_NoStrength".Translate(
@@ -262,11 +260,62 @@ namespace TSA_WorldDomination
                 }
             }
 
+            void RefreshAfterSessionChange()
+            {
+                committedNodePathTiles = BuildPathAlongNodes(sessionNodes);
+                previewMouseTile = int.MinValue;
+                previewLegTiles = null;
+            }
+
+            bool TryCommitClickedNodes(List<int> clickedNodes)
+            {
+                if (clickedNodes == null || clickedNodes.Count == 0) return false;
+                List<int> planned = WorldActions_SpikeTraps.FilterPlannedTilesFromClickedNodes(
+                    clickedNodes, clearing, clearing ? SpikeTrapKind.Spike : comp.selectedSpikeTrapKind, source.Faction);
+                if (planned.Count == 0)
+                {
+                    Messages.Message(
+                        clearing ? "TSA_WD_SpikeTrapClearEmpty".Translate() : "TSA_WD_SpikeTrapBuildEmpty".Translate(),
+                        MessageTypeDefOf.RejectInput);
+                    return false;
+                }
+
+                string targetName = "Tile " + planned[0];
+                var worldObject = Find.WorldObjects.ObjectsAt(planned[planned.Count - 1])
+                    .FirstOrDefault(x => x is Settlement || x is WorldObject_WD_Outpost);
+                if (worldObject != null)
+                    targetName = worldObject.LabelCap;
+                else
+                    targetName = "Tile " + planned[planned.Count - 1];
+
+                comp.spikeTrapPlannedTiles = planned;
+                comp.spikeTrapClickedNodes = new List<int>(clickedNodes);
+                var drawPath = BuildPathAlongNodes(clickedNodes);
+                comp.spikeTrapCachedPathTiles = drawPath != null
+                    ? new List<int>(drawPath)
+                    : new List<int>(clickedNodes);
+                comp.spikeTrapWorkIndex = 0;
+                comp.spikeTrapProgress = 0f;
+                comp.spikeTrapIsClearing = clearing;
+                comp.spikeTrapTargetName = targetName;
+                comp.spikeTrapCachedWorkTile = WorldActions_SpikeTraps.GetCurrentWorkTile(comp);
+
+                Messages.Message(
+                    clearing
+                        ? "TSA_WD_SpikeTrapClearTargetSet".Translate(planned.Count)
+                        : "TSA_WD_SpikeTrapBuildTargetSet".Translate(planned.Count),
+                    MessageTypeDefOf.PositiveEvent);
+                return true;
+            }
+
             Find.WorldTargeter.BeginTargeting(
                 (target) =>
                 {
                     if (target.Tile < 0) return false;
                     if (target.Tile == source.Tile) return false;
+
+                    if (sessionNodes.Count > 0 && sessionNodes.Contains(target.Tile))
+                        return TryCommitClickedNodes(new List<int>(sessionNodes));
 
                     bool shift = Event.current != null && Event.current.shift;
                     int lastNode = LastNodeOrNone();
@@ -277,9 +326,6 @@ namespace TSA_WorldDomination
                         Messages.Message("TSA_WD_SpikeTrapWaypointOutOfRange".Translate(), MessageTypeDefOf.RejectInput);
                         return false;
                     }
-
-                    if (lastNode >= 0 && target.Tile == lastNode)
-                        return false;
 
                     if (lastNode < 0 && !TileReachableFromOutpost(target.Tile))
                     {
@@ -322,9 +368,7 @@ namespace TSA_WorldDomination
                         }
 
                         sessionNodes.Add(target.Tile);
-                        committedNodePathTiles = BuildPathAlongNodes(sessionNodes);
-                        previewMouseTile = int.MinValue;
-                        previewLegTiles = null;
+                        RefreshAfterSessionChange();
                         Messages.Message("TSA_WD_RoadWaypointAdded".Translate(sessionNodes.Count), MessageTypeDefOf.TaskCompletion);
                         return false;
                     }
@@ -332,43 +376,7 @@ namespace TSA_WorldDomination
                     var clickedNodes = new List<int>(sessionNodes.Count + 1);
                     clickedNodes.AddRange(sessionNodes);
                     clickedNodes.Add(target.Tile);
-
-                    List<int> planned = WorldActions_SpikeTraps.FilterPlannedTilesFromClickedNodes(
-                        clickedNodes, clearing, clearing ? SpikeTrapKind.Spike : comp.selectedSpikeTrapKind, source.Faction);
-                    if (planned.Count == 0)
-                    {
-                        Messages.Message(
-                            clearing ? "TSA_WD_SpikeTrapClearEmpty".Translate() : "TSA_WD_SpikeTrapBuildEmpty".Translate(),
-                            MessageTypeDefOf.RejectInput);
-                        return false;
-                    }
-
-                    string targetName = "Tile " + planned[0];
-                    var worldObject = Find.WorldObjects.ObjectsAt(planned[planned.Count - 1])
-                        .FirstOrDefault(x => x is Settlement || x is WorldObject_WD_Outpost);
-                    if (worldObject != null)
-                        targetName = worldObject.LabelCap;
-                    else
-                        targetName = "Tile " + planned[planned.Count - 1];
-
-                    comp.spikeTrapPlannedTiles = planned;
-                    comp.spikeTrapClickedNodes = new List<int>(clickedNodes);
-                    var drawPath = BuildPathAlongNodes(clickedNodes);
-                    comp.spikeTrapCachedPathTiles = drawPath != null
-                        ? new List<int>(drawPath)
-                        : new List<int>(clickedNodes);
-                    comp.spikeTrapWorkIndex = 0;
-                    comp.spikeTrapProgress = 0f;
-                    comp.spikeTrapIsClearing = clearing;
-                    comp.spikeTrapTargetName = targetName;
-                    comp.spikeTrapCachedWorkTile = WorldActions_SpikeTraps.GetCurrentWorkTile(comp);
-
-                    Messages.Message(
-                        clearing
-                            ? "TSA_WD_SpikeTrapClearTargetSet".Translate(planned.Count)
-                            : "TSA_WD_SpikeTrapBuildTargetSet".Translate(planned.Count),
-                        MessageTypeDefOf.PositiveEvent);
-                    return true;
+                    return TryCommitClickedNodes(clickedNodes);
                 },
                 true,
                 null,
@@ -427,6 +435,8 @@ namespace TSA_WorldDomination
                 {
                     if (!target.IsValid || target.Tile < 0) return false;
                     if (target.Tile == source.Tile) return false;
+                    if (sessionNodes.Count > 0 && sessionNodes.Contains(target.Tile))
+                        return true;
 
                     int anchor = LastNodeOrNone();
                     if (Find.WorldGrid.ApproxDistanceInTiles(source.Tile, target.Tile) > range) return false;
@@ -451,6 +461,7 @@ namespace TSA_WorldDomination
                 null,
                 true
             );
+            WdWorldTargeterWaypointSession.Bind(sessionNodes, RefreshAfterSessionChange);
         }
 
         private static List<int> BuildPathAlongNodes(List<int> nodes)

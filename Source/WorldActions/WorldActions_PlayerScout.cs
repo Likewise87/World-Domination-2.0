@@ -197,14 +197,8 @@ namespace TSA_WorldDomination
             else
                 prepareLine = "TSA_WD_Intel_PlayerScout_PrepareTime".Translate(days.ToString("F1"), pawns);
 
-            string strengthLine;
-            if (comp != null && comp.IsPlayerMapSettlement)
-                strengthLine = "TSA_WD_Intel_PlayerScout_StrengthCostNone".Translate();
-            else
-            {
-                GetScoutStrengthCostRange(out float min, out float max);
-                strengthLine = "TSA_WD_Intel_PlayerScout_StrengthCost".Translate(min.ToString("F0"), max.ToString("F0"));
-            }
+            GetScoutStrengthCostRange(out float min, out float max);
+            string strengthLine = "TSA_WD_Intel_PlayerScout_StrengthCost".Translate(min.ToString("F0"), max.ToString("F0"));
 
             string lifeDays = GetMaxLifetimeDays(site).ToString("F1");
             return "TSA_WD_Intel_PlayerScout_GizmoTip".Translate(prepareLine, strengthLine, lifeDays);
@@ -304,12 +298,11 @@ namespace TSA_WorldDomination
                 reason = "TSA_WD_Intel_PlayerScout_AlreadyActive".Translate();
                 return false;
             }
-            if (!comp.IsPlayerMapSettlement)
             {
                 var seth = WorldDominationMod.settings;
                 float cost = seth?.settlementIntelScoutStrengthMin
                     ?? WorldDominationSettings.DefSettlementIntelScoutStrengthMin;
-                if (comp.strength < cost)
+                if (WorldActions_Utils.GetCurrentPoolStrength(comp) < cost)
                 {
                     reason = "TSA_WD_Intel_PlayerScout_NeedStrength".Translate(cost.ToString("F0"));
                     return false;
@@ -349,10 +342,11 @@ namespace TSA_WorldDomination
                     if (!TryGetValidScoutTile(site, target, out int tileId))
                         return false;
 
+                    if (sessionNodes.Count > 0 && sessionNodes.Contains(tileId))
+                        return CommitScoutProject(site, comp, new List<int>(sessionNodes));
+
                     bool shift = Event.current != null && Event.current.shift;
                     int lastNode = LastNodeOrNone();
-                    if (lastNode >= 0 && tileId == lastNode)
-                        return false;
 
                     int from = lastNode >= 0 ? lastNode : site.Tile.tileId;
                     if (!CanPath(site, from, tileId))
@@ -374,9 +368,7 @@ namespace TSA_WorldDomination
                     waypoints.AddRange(sessionNodes);
                     waypoints.Add(tileId);
 
-                    if (!CommitScoutProject(site, comp, waypoints))
-                        return false;
-                    return true;
+                    return CommitScoutProject(site, comp, waypoints);
                 },
                 true,
                 null,
@@ -399,9 +391,18 @@ namespace TSA_WorldDomination
                         return "TSA_WD_RoadWaypointLabel".Translate(sessionNodes.Count);
                     return "TSA_WD_Intel_PlayerScout_BuildTip".Translate();
                 },
-                t => TryGetValidScoutTile(site, t, out _),
+                t =>
+                {
+                    if (sessionNodes.Count > 0
+                        && t.IsValid
+                        && t.Tile >= 0
+                        && sessionNodes.Contains(t.Tile.tileId))
+                        return true;
+                    return TryGetValidScoutTile(site, t, out _);
+                },
                 null,
                 true);
+            WdWorldTargeterWaypointSession.Bind(sessionNodes, null);
         }
 
         private static bool CommitScoutProject(WorldObject site, CompViralSpread comp, List<int> waypoints)
@@ -563,19 +564,16 @@ namespace TSA_WorldDomination
                 : WorldDominationSettings.DefSettlementIntelScoutStrengthMax;
 
             float strength = Rand.Range(costMin, strMax);
-            bool chargeStrength = !comp.IsPlayerMapSettlement;
-            if (chargeStrength)
+            float pool = WorldActions_Utils.GetCurrentPoolStrength(comp);
+            if (pool < strength)
+                strength = pool;
+            if (strength < costMin)
             {
-                if (comp.strength < strength)
-                    strength = comp.strength;
-                if (strength < costMin)
-                {
-                    Messages.Message(
-                        "TSA_WD_Intel_PlayerScout_NeedStrength".Translate(costMin.ToString("F0")),
-                        MessageTypeDefOf.RejectInput,
-                        false);
-                    return false;
-                }
+                Messages.Message(
+                    "TSA_WD_Intel_PlayerScout_NeedStrength".Translate(costMin.ToString("F0")),
+                    MessageTypeDefOf.RejectInput,
+                    false);
+                return false;
             }
 
             var def = DefDatabase<WorldObjectDef>.GetNamedSilentFail("TSA_WD_Traveler_Scout");
@@ -612,8 +610,7 @@ namespace TSA_WorldDomination
                 return false;
             }
 
-            if (chargeStrength)
-                comp.strength = Mathf.Max(0f, comp.strength - strength);
+            WorldActions_Utils.TryConsumeRawStrength(comp, strength);
             WorldComponent_SettlementIntel.Get()?.RecordScoutTileSeen(site.Faction, first);
             Messages.Message(
                 "TSA_WD_Intel_PlayerScout_Launched".Translate(reachable.Count + 1),

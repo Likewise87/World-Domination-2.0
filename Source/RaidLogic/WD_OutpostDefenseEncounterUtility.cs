@@ -27,15 +27,15 @@ namespace TSA_WorldDomination
             => StartManualDefenseEncounter(traveler, outpost, raidArrivalDelayTicks, onlyTheseOccupants, supportSelections: null);
 
         /// <summary>
-        /// Start manual defense. <paramref name="supportSelections"/> maps supporting player outposts to selected occupants
-        /// (player-only; extracted without ManualDefenseActive on donors).
+        /// Start manual defense. <paramref name="supportSelections"/> maps supporting player outposts or the colony
+        /// to selected pawns (player-only; outpost donors extracted without ManualDefenseActive).
         /// </summary>
         public static bool StartManualDefenseEncounter(
             WorldObject_Traveler traveler,
             WorldObject_WD_Outpost outpost,
             int raidArrivalDelayTicks,
             IReadOnlyList<Pawn> onlyTheseOccupants,
-            IReadOnlyList<KeyValuePair<WorldObject_WD_Outpost, List<Pawn>>> supportSelections)
+            IReadOnlyList<KeyValuePair<WorldObject, List<Pawn>>> supportSelections)
             => StartManualDefenseEncounter(traveler, outpost, raidArrivalDelayTicks, onlyTheseOccupants, supportSelections, useTrenchCorridorMap: false);
 
         public static bool StartManualDefenseEncounter(
@@ -43,10 +43,10 @@ namespace TSA_WorldDomination
             WorldObject_WD_Outpost outpost,
             int raidArrivalDelayTicks,
             IReadOnlyList<Pawn> onlyTheseOccupants,
-            IReadOnlyList<KeyValuePair<WorldObject_WD_Outpost, List<Pawn>>> supportSelections,
+            IReadOnlyList<KeyValuePair<WorldObject, List<Pawn>>> supportSelections,
             bool useTrenchCorridorMap)
         {
-            if (traveler == null || outpost == null || outpost.Destroyed || !outpost.HasLivingManualDefensePawns())
+            if (traveler == null || outpost == null || outpost.Destroyed || !outpost.HasOnSiteLivingManualDefensePawns())
                 return false;
 
             // null onlyThese = legacy "take everyone"; non-null = dialog selection (incl. empty = none).
@@ -54,7 +54,7 @@ namespace TSA_WorldDomination
 
             List<Pawn> primaryDefenders = outpost.ExtractManualDefensePawns(onlyTheseOccupants);
             var allDefenders = new List<Pawn>();
-            var defenderHomes = new List<WorldObject_WD_Outpost>();
+            var defenderHomes = new List<WorldObject>();
             if (primaryDefenders != null)
             {
                 for (int i = 0; i < primaryDefenders.Count; i++)
@@ -84,10 +84,20 @@ namespace TSA_WorldDomination
             {
                 for (int s = 0; s < supportSelections.Count; s++)
                 {
-                    WorldObject_WD_Outpost donor = supportSelections[s].Key;
+                    WorldObject donorWo = supportSelections[s].Key;
                     List<Pawn> wanted = supportSelections[s].Value;
-                    if (donor == null || donor.Destroyed || donor == outpost || donor.ManualDefenseActive) continue;
+                    if (donorWo == null || donorWo.Destroyed || donorWo == outpost) continue;
                     if (wanted == null || wanted.Count == 0) continue;
+
+                    if (IsPlayerColonyHome(donorWo))
+                    {
+                        if (!TryExtractColonySupportPawns(donorWo as Settlement, wanted, allDefenders, defenderHomes))
+                            continue;
+                        continue;
+                    }
+
+                    if (donorWo is not WorldObject_WD_Outpost donor) continue;
+                    if (donor.ManualDefenseActive) continue;
 
                     List<Pawn> extractedOcc = donor.ExtractDefenseSupportPawns(wanted);
                     bool anyFromDonor = false;
@@ -154,7 +164,7 @@ namespace TSA_WorldDomination
                     ReturnExtractedDefendersByHome(allDefenders, allDefenders, defenderHomes, outpost);
                     ReturnStoredByHome(storedTransport, storedTransport, transportHomes, outpost, mechanoids: false);
                     ReturnStoredByHome(mechanoids, mechanoids, mechanoidHomes, outpost, mechanoids: true);
-                    outpost.ClearManualDefenseActive();
+                    WD_MapComponent_OutpostDefense.TryClearManualDefenseActiveIfNoEncounters(outpost);
                     Messages.Message("TSA_WD_OutpostDefense_MapFailed".Translate(outpost.LabelCap), MessageTypeDefOf.NegativeEvent);
                     return;
                 }
@@ -173,7 +183,7 @@ namespace TSA_WorldDomination
                 ReturnExtractedDefendersByHome(failedDefenders, allDefenders, defenderHomes, outpost);
 
                 // Keep homes aligned with successfully spawned defenders / stores.
-                var spawnedHomes = new List<WorldObject_WD_Outpost>(spawnedDefenders.Count);
+                var spawnedHomes = new List<WorldObject>(spawnedDefenders.Count);
                 for (int i = 0; i < spawnedDefenders.Count; i++)
                     spawnedHomes.Add(FindHomeForPawn(spawnedDefenders[i], allDefenders, defenderHomes, outpost));
 
@@ -182,17 +192,17 @@ namespace TSA_WorldDomination
 
                 var spawnedTransportHomes = new List<WorldObject_WD_Outpost>(spawnedStoredTransport.Count);
                 for (int i = 0; i < spawnedStoredTransport.Count; i++)
-                    spawnedTransportHomes.Add(FindHomeForPawn(spawnedStoredTransport[i], storedTransport, transportHomes, outpost));
+                    spawnedTransportHomes.Add(FindOutpostHomeForPawn(spawnedStoredTransport[i], storedTransport, transportHomes, outpost));
 
                 var spawnedMechHomes = new List<WorldObject_WD_Outpost>(spawnedMechanoids.Count);
                 for (int i = 0; i < spawnedMechanoids.Count; i++)
-                    spawnedMechHomes.Add(FindHomeForPawn(spawnedMechanoids[i], mechanoids, mechanoidHomes, outpost));
+                    spawnedMechHomes.Add(FindOutpostHomeForPawn(spawnedMechanoids[i], mechanoids, mechanoidHomes, outpost));
 
                 if (spawnedDefenders.Count == 0 && spawnedStoredTransport.Count == 0 && spawnedMechanoids.Count == 0)
                 {
                     ReturnStoredByHome(spawnedStoredTransport, storedTransport, transportHomes, outpost, mechanoids: false);
                     ReturnStoredByHome(spawnedMechanoids, mechanoids, mechanoidHomes, outpost, mechanoids: true);
-                    outpost.ClearManualDefenseActive();
+                    WD_MapComponent_OutpostDefense.TryClearManualDefenseActiveIfNoEncounters(outpost);
                     MapParent parent = map.Parent;
                     if (Current.Game.Maps.Contains(map))
                         Current.Game.DeinitAndRemoveMap(map, false);
@@ -245,21 +255,34 @@ namespace TSA_WorldDomination
                     string factionName = traveler.Faction?.Name ?? "Unknown";
                     GlobalTargetInfo lookTarget = new GlobalTargetInfo(map.Center, map);
                     int letterDelay = arrivalDelay;
+                    bool trenchLetters = useTrenchCorridorMap;
                     LongEventHandler.ExecuteWhenFinished(delegate
                     {
                         if (letterDelay <= 0)
                         {
+                            string immLabel = trenchLetters
+                                ? "TSA_WD_OutpostTrench_LetterImmediate_Label"
+                                : "TSA_WD_OutpostDefense_LetterImmediate_Label";
+                            string immText = trenchLetters
+                                ? "TSA_WD_OutpostTrench_LetterImmediate_Text"
+                                : "TSA_WD_OutpostDefense_LetterImmediate_Text";
                             Find.LetterStack.ReceiveLetter(
-                                "TSA_WD_OutpostDefense_LetterImmediate_Label".Translate(),
-                                "TSA_WD_OutpostDefense_LetterImmediate_Text".Translate(outpostLabel, factionName),
+                                immLabel.Translate(),
+                                immText.Translate(outpostLabel, factionName),
                                 LetterDefOf.ThreatBig,
                                 lookTarget);
                         }
                         else
                         {
+                            string label = trenchLetters
+                                ? "TSA_WD_OutpostTrench_Letter_Label"
+                                : "TSA_WD_OutpostDefense_Letter_Label";
+                            string text = trenchLetters
+                                ? "TSA_WD_OutpostTrench_Letter_Text"
+                                : "TSA_WD_OutpostDefense_Letter_Text";
                             Find.LetterStack.ReceiveLetter(
-                                "TSA_WD_OutpostDefense_Letter_Label".Translate(),
-                                "TSA_WD_OutpostDefense_Letter_Text".Translate(outpostLabel, factionName),
+                                label.Translate(),
+                                text.Translate(outpostLabel, factionName),
                                 LetterDefOf.ThreatBig,
                                 lookTarget);
                         }
@@ -344,10 +367,11 @@ namespace TSA_WorldDomination
 
         /// <summary>
         /// Nearby player WD outposts eligible to lend occupants (same ally radius as auto-resolve; player outposts only).
-        /// Snapshot immediately — <see cref="Raid_ReinforcementLogic.GetReinforcements"/> reuses a scratch list.
+        /// Also unions origins of nearby Rapid Response intercepts chasing this raider (late assist), without
+        /// double-listing. Snapshot immediately — <see cref="Raid_ReinforcementLogic.GetReinforcements"/> reuses a scratch list.
         /// </summary>
         public static List<WorldObject_WD_Outpost> CollectPlayerSupportOutposts(
-            WorldObject_WD_Outpost target,
+            WorldObject target,
             WorldObject attacker,
             WorldComponent_SpreadManager manager)
         {
@@ -368,7 +392,45 @@ namespace TSA_WorldDomination
                 if (donor.ManualDefenseActive) continue;
                 result.Add(donor);
             }
+
+            WorldObject_Traveler raider = attacker as WorldObject_Traveler;
+            List<WorldObject_Traveler> assisting = RapidResponseLateAssistUtility.CollectAssistingInterceptsScratch(
+                target, raider);
+            for (int i = 0; i < assisting.Count; i++)
+            {
+                WorldObject_Traveler rr = assisting[i];
+                if (rr?.originObject is not WorldObject_WD_Outpost donor) continue;
+                if (donor.Destroyed || donor == target) continue;
+                if (donor.Faction != Faction.OfPlayer) continue;
+                if (donor.ManualDefenseActive) continue;
+                if (result.Contains(donor)) continue;
+                result.Add(donor);
+            }
             return result;
+        }
+
+        /// <summary>
+        /// Player colony in the defended outpost's ally-pull disk (base radius only; no Tunnel annulus).
+        /// Used as a manual-defense support tab with leave-one-behind.
+        /// </summary>
+        public static Settlement TryGetPlayerColonySupport(
+            WorldObject target,
+            WorldComponent_SpreadManager manager)
+        {
+            if (target is not WorldObject_WD_Outpost || target.Destroyed)
+                return null;
+            Settlement colony = InfluenceUtils.GetPlayerColony();
+            if (colony == null || colony.Destroyed || colony is WorldObject_WD_Outpost)
+                return null;
+            if (colony.Faction != Faction.OfPlayer || colony.Map == null)
+                return null;
+
+            var seth = WorldDominationMod.settings;
+            float radius = AllyRadiusUtil.GetEffective(target, seth, manager);
+            float dist = WorldActions_Utils.GetDistance(target.Tile, colony.Tile, manager);
+            if (!AllyRadiusUtil.MayPullAtDistance(target, colony, dist, radius, seth, manager))
+                return null;
+            return colony;
         }
 
         private static void AppendWithHome(
@@ -385,11 +447,53 @@ namespace TSA_WorldDomination
             }
         }
 
-        private static WorldObject_WD_Outpost FindHomeForPawn(
+        internal static bool IsPlayerColonyHome(WorldObject home)
+            => home is Settlement settlement
+               && settlement.Faction == Faction.OfPlayer
+               && home is not WorldObject_WD_Outpost;
+
+        private static bool TryExtractColonySupportPawns(
+            Settlement colony,
+            List<Pawn> wanted,
+            List<Pawn> intoDefenders,
+            List<WorldObject> intoHomes)
+        {
+            if (colony == null || colony.Destroyed || wanted == null || wanted.Count == 0)
+                return false;
+            if (!PlayerPawnTransferUtility.ValidateColonyLeavingPawns(colony, wanted, out string reject))
+            {
+                if (!reject.NullOrEmpty())
+                    Messages.Message(reject, MessageTypeDefOf.RejectInput, false);
+                return false;
+            }
+
+            bool any = false;
+            for (int i = 0; i < wanted.Count; i++)
+            {
+                Pawn p = wanted[i];
+                if (p == null || p.Destroyed || p.Dead) continue;
+                if (!PlayerPawnTransferUtility.IsCapableOfImmediateTransfer(p, out string reason))
+                {
+                    if (!reason.NullOrEmpty())
+                        Messages.Message(reason, MessageTypeDefOf.RejectInput, false);
+                    continue;
+                }
+
+                p.GetCaravan()?.RemovePawn(p);
+                if (p.Spawned) p.DeSpawn();
+                p.holdingOwner?.Remove(p);
+                intoDefenders.Add(p);
+                intoHomes.Add(colony);
+                any = true;
+            }
+            return any;
+        }
+
+        private static WorldObject FindHomeForPawn(
             Pawn pawn,
             List<Pawn> allDefenders,
-            List<WorldObject_WD_Outpost> defenderHomes,
-            WorldObject_WD_Outpost fallback)
+            List<WorldObject> defenderHomes,
+            WorldObject fallback)
         {
             if (pawn == null || allDefenders == null || defenderHomes == null) return fallback;
             for (int i = 0; i < allDefenders.Count; i++)
@@ -402,10 +506,27 @@ namespace TSA_WorldDomination
             return fallback;
         }
 
+        private static WorldObject_WD_Outpost FindOutpostHomeForPawn(
+            Pawn pawn,
+            List<Pawn> allStored,
+            List<WorldObject_WD_Outpost> homes,
+            WorldObject_WD_Outpost fallback)
+        {
+            if (pawn == null || allStored == null || homes == null) return fallback;
+            for (int i = 0; i < allStored.Count; i++)
+            {
+                if (allStored[i] != pawn) continue;
+                if (i < homes.Count && homes[i] != null && !homes[i].Destroyed)
+                    return homes[i];
+                return fallback;
+            }
+            return fallback;
+        }
+
         private static void ReturnExtractedDefendersByHome(
             List<Pawn> pawns,
             List<Pawn> allDefenders,
-            List<WorldObject_WD_Outpost> defenderHomes,
+            List<WorldObject> defenderHomes,
             WorldObject_WD_Outpost fallbackHome)
         {
             if (pawns == null || pawns.Count == 0) return;
@@ -413,19 +534,51 @@ namespace TSA_WorldDomination
             {
                 Pawn pawn = pawns[i];
                 if (pawn == null || pawn.Destroyed || pawn.Dead) continue;
-                WorldObject_WD_Outpost home = FindHomeForPawn(pawn, allDefenders, defenderHomes, fallbackHome);
+                WorldObject home = FindHomeForPawn(pawn, allDefenders, defenderHomes, fallbackHome);
                 if (home == null || home.Destroyed)
                     home = fallbackHome;
-                if (home == null || home.Destroyed) continue;
-
-                pawn.GetCaravan()?.RemovePawn(pawn);
-                if (pawn.Spawned) pawn.DeSpawn();
-                Outpost_OccupantProgression.TryRefreshOccupantHealthState(pawn);
-                if (home == fallbackHome)
-                    home.AddPawn(pawn, null!);
-                else
-                    home.ReturnDefenseSupportPawns(new List<Pawn> { pawn });
+                ReturnOneDefenderToHome(pawn, home, fallbackHome);
             }
+        }
+
+        internal static void ReturnOneDefenderToHome(
+            Pawn pawn,
+            WorldObject home,
+            WorldObject_WD_Outpost fallbackHome)
+        {
+            if (pawn == null || pawn.Destroyed || pawn.Dead) return;
+
+            pawn.GetCaravan()?.RemovePawn(pawn);
+            if (pawn.Spawned) pawn.DeSpawn();
+            Outpost_OccupantProgression.TryRefreshOccupantHealthState(pawn);
+
+            if (IsPlayerColonyHome(home))
+            {
+                Settlement colony = (Settlement)home;
+                Map map = ColonyTrenchDefenseUtility.EnsureColonyMap(colony);
+                if (map != null)
+                {
+                    ColonyReturnPlacementUtility.PlacePawnsOnColonyMap(map, new List<Pawn> { pawn });
+                    return;
+                }
+
+                int tile = colony != null && !colony.Destroyed
+                    ? colony.Tile.tileId
+                    : (fallbackHome != null && !fallbackHome.Destroyed ? fallbackHome.Tile.tileId : -1);
+                if (tile >= 0 && Find.WorldGrid.InBounds(tile))
+                    CaravanMaker.MakeCaravan(new List<Pawn> { pawn }, Faction.OfPlayer, tile, true);
+                return;
+            }
+
+            WorldObject_WD_Outpost outpostHome = home as WorldObject_WD_Outpost ?? fallbackHome;
+            if (outpostHome == null || outpostHome.Destroyed)
+                outpostHome = fallbackHome;
+            if (outpostHome == null || outpostHome.Destroyed) return;
+
+            if (outpostHome == fallbackHome)
+                outpostHome.AddPawn(pawn, null!);
+            else
+                outpostHome.ReturnDefenseSupportPawns(new List<Pawn> { pawn });
         }
 
         private static void ReturnStoredByHome(
@@ -440,7 +593,7 @@ namespace TSA_WorldDomination
             {
                 Pawn pawn = pawns[i];
                 if (pawn == null || pawn.Destroyed || pawn.Dead) continue;
-                WorldObject_WD_Outpost home = FindHomeForPawn(pawn, allStored, homes, fallbackHome);
+                WorldObject_WD_Outpost home = FindOutpostHomeForPawn(pawn, allStored, homes, fallbackHome);
                 if (home == null || home.Destroyed)
                     home = fallbackHome;
                 if (home == null || home.Destroyed) continue;
@@ -827,7 +980,9 @@ namespace TSA_WorldDomination
                 raidStrategy = RaidStrategyDefOf.ImmediateAttack,
                 forced = true,
                 silent = true,
-                customLetterLabel = "TSA_WD_OutpostDefense_RaidLabel".Translate()
+                customLetterLabel = (map?.GetComponent<MapComponent_WdTrenchClashLayout>() != null
+                    ? "TSA_WD_OutpostTrench_RaidLabel"
+                    : "TSA_WD_OutpostDefense_RaidLabel").Translate()
             };
             WdRaidParmsUtility.ApplyFightToLastRaidParms(parms);
 

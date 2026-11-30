@@ -29,7 +29,8 @@ namespace TSA_WorldDomination
         Ranch = 13,
         Fishing = 14,
         Warehouse = 15,
-        Recruitment = 16
+        Recruitment = 16,
+        Trenches = 17
     }
 
     /// <summary>Cost line for upgrade XML (&lt;thingDef&gt; + &lt;count&gt;). Plain fields so nested defs do not hit ThingDefCountClass shorthand parsing.</summary>
@@ -116,6 +117,12 @@ namespace TSA_WorldDomination
 
         /// <summary>When true and built, spawns auto / CE MG turrets on trench defense clash maps.</summary>
         public bool enablesTrenchDefenseTurrets;
+
+        /// <summary>
+        /// Extra world tiles of trench build radius per built level (base <see cref="WorldComponent_WdTrenches.MaxBuildRadiusTiles"/>).
+        /// Values via 1.7 Defs/Patches only — never bake into Common Defs for dual-version.
+        /// </summary>
+        public float trenchBuildRadiusBonus;
 
         /// <summary>When true and built, unlocks Decontamination Crew missions on the Build menu (Biotech pollution scrub).</summary>
         public bool enablesDecontaminationCrew;

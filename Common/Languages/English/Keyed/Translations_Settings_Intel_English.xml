@@ -76,7 +76,7 @@
   <TSA_WD_Intel_ScoutClearWeightMult>Scout clear-area weight mult</TSA_WD_Intel_ScoutClearWeightMult>
   <TSA_WD_Intel_ScoutClearWeightMultTip>When the settlement's attack range has no known hostiles, scout weight is multiplied by this.</TSA_WD_Intel_ScoutClearWeightMultTip>
   <TSA_WD_Intel_ScoutStrengthMin>Scout strength min</TSA_WD_Intel_ScoutStrengthMin>
-  <TSA_WD_Intel_ScoutStrengthMinTip>Minimum departure strength for a scout. Kept at or above the T2 class boundary so scouts stay long-range AT eligible.</TSA_WD_Intel_ScoutStrengthMinTip>
+  <TSA_WD_Intel_ScoutStrengthMinTip>Minimum departure strength for a scout. Player scouts also pay this from their outpost or colony pool.</TSA_WD_Intel_ScoutStrengthMinTip>
   <TSA_WD_Intel_ScoutStrengthMax>Scout strength max</TSA_WD_Intel_ScoutStrengthMax>
   <TSA_WD_Intel_ScoutStrengthMaxTip>Maximum departure strength for a scout.</TSA_WD_Intel_ScoutStrengthMaxTip>
   <TSA_WD_Intel_ScoutCooldownDays>Scout cooldown (days)</TSA_WD_Intel_ScoutCooldownDays>
@@ -127,9 +127,9 @@
   <TSA_WD_Intel_PlayerScout_PrepareTimeNeedPawns>Prepare time: need at least one pawn.</TSA_WD_Intel_PlayerScout_PrepareTimeNeedPawns>
   <TSA_WD_Intel_PlayerScout_PrepareTimeInstant>Prepare time: instant.</TSA_WD_Intel_PlayerScout_PrepareTimeInstant>
   <TSA_WD_Intel_PlayerScout_StrengthCost>Strength cost: {0} to {1}.</TSA_WD_Intel_PlayerScout_StrengthCost>
-  <TSA_WD_Intel_PlayerScout_StrengthCostNone>Strength cost: none (colony).</TSA_WD_Intel_PlayerScout_StrengthCostNone>
-  <TSA_WD_Intel_PlayerScout_BuildTip>Click a tile for the first scout destination. Shift+click more waypoints; click to confirm muster.</TSA_WD_Intel_PlayerScout_BuildTip>
-  <TSA_WD_Intel_PlayerScout_SelectTiles>Click a tile for one destination, or Shift+click waypoints then click to confirm muster.</TSA_WD_Intel_PlayerScout_SelectTiles>
+  <TSA_WD_Intel_PlayerScout_StrengthCostNone>Strength cost: colony pool (same range as above).</TSA_WD_Intel_PlayerScout_StrengthCostNone>
+  <TSA_WD_Intel_PlayerScout_BuildTip>Click a tile for the first scout destination. Shift+click more waypoints; click a marker or new tile to confirm muster. Shift+right-click removes the last.</TSA_WD_Intel_PlayerScout_BuildTip>
+  <TSA_WD_Intel_PlayerScout_SelectTiles>Click a tile for one destination, or Shift+click waypoints then click a marker to confirm muster. Shift+right-click removes the last.</TSA_WD_Intel_PlayerScout_SelectTiles>
   <TSA_WD_Intel_PlayerScout_TileAdded>Scout waypoint {0} added.</TSA_WD_Intel_PlayerScout_TileAdded>
   <TSA_WD_Intel_PlayerScout_OnCooldown>Scout on cooldown.</TSA_WD_Intel_PlayerScout_OnCooldown>
   <TSA_WD_Intel_PlayerScout_AlreadyActive>Only one scout may be active at a time from this colony or outpost.</TSA_WD_Intel_PlayerScout_AlreadyActive>

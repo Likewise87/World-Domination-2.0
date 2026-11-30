@@ -1,6 +1,24 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <LanguageData>
   <!-- Notas de versión de Dominación Mundial -->
+  <TSA_WD_Update_2_3_81_Title>Trincheras de colonia y arreglos</TSA_WD_Update_2_3_81_Title>
+  <TSA_WD_Update_2_3_81_Body><![CDATA[
+<size=16><b>2.3.81 - Trincheras de colonia y arreglos</b></size>\n
+<color=#00FFFFFF>Fecha de lanzamiento: 30 de noviembre de 2026</color>\n
+------------------------------\n
+!!!Los cambios aplican solo a la versión 1.7!!!\n
+• Nueva función: la colonia puede construir trincheras. Las caravanas de asalto hostiles que pisen una trinchera se pueden combatir en un mapa de trinchera (combate manual o resolución automática). Los colonos se teletransportan a la pelea. Al ganar, colonos, enemigos caídos y el botín vuelven a la colonia. Los cautivos van a la prisión; los heridos a una cama de hospital, su dormitorio o una sala de recreo. La resolución automática funciona como en las defensas de puesto.\n
+• Muy recomendable: protege los puestos tempranos de asaltantes por tierra con trincheras de colonia.\n
+• La colonia puede comprar mejoras de trinchera (como los puestos), incluida una que amplía el radio máximo de construcción.\n
+• La colonia ahora tiene un presupuesto real de fuerza para construir (carreteras, trampas, trincheras, etc.) y para cuántos combatientes puede enviar a las defensas de trinchera.\n
+• Puedes librar varias defensas de trinchera (mapas reales) a la vez, tanto en puestos como en la colonia.\n
+• La colonia ahora puede ser llamada a las defensas de puesto.\n
+• Al planear un proyecto de construcción (carretera, torreta AT, bloqueo, trampa, etc.), Mayús+clic derecho quita el último marcador/punto de ruta.\n
+• Si una caravana de respuesta rápida está cerca cuando la columna atacante llega a su destino, esa respuesta rápida se une a la pelea.\n
+• Los asaltos en cápsulas contra el jugador están limitados por defecto y solo empiezan a partir de mitad de partida.\n
+• Corrección: con la niebla de guerra activa, los asentamientos no descubiertos en el mapa mundial ya no se pueden seleccionar (por ejemplo al hacer doble clic en uno visible).\n
+• QOL: ventanas como Todos los peones del jugador usan bloques de color más claros para indicar a qué colonia o puesto pertenece cada peón.\n
+]]></TSA_WD_Update_2_3_81_Body>
   <TSA_WD_Update_2_3_80_Title>Arreglos de trincheras, vista previa de radio de puesto</TSA_WD_Update_2_3_80_Title>
   <TSA_WD_Update_2_3_80_Body><![CDATA[
 <size=16><b>2.3.80 - Arreglos de trincheras, vista previa de radio de puesto</b></size>\n

@@ -218,6 +218,19 @@ namespace TSA_WorldDomination
             return PassesGate(seth.gateThreatT4AntiAirVsPlayer, stage);
         }
 
+        /// <summary>
+        /// Ballistic drop-pod raids may target the player colony / outposts for the active escalation stage.
+        /// NPC-vs-NPC drop pods ignore this gate.
+        /// </summary>
+        public static bool CanUseDropPodRaidVsPlayer(WorldDominationSettings seth, WdEscalationStage stage)
+        {
+            if (seth == null) return false;
+            return PassesGate(seth.gateThreatDropPodRaidVsPlayer, stage);
+        }
+
+        public static bool CanUseDropPodRaidVsPlayer(WorldDominationSettings seth, WorldComponent_SpreadManager manager) =>
+            CanUseDropPodRaidVsPlayer(seth, GetCachedStage(manager));
+
         /// <summary>Letter / alert body: intro + live Mid/Late effect lines from settings.</summary>
         public static string BuildStageLetterText(WorldDominationSettings seth, WdEscalationStage stage)
         {
@@ -268,6 +281,7 @@ namespace TSA_WorldDomination
             int expandTiles = GetExpandTowardPlayerMaxTiles(seth, stage);
             bool t4Mortar = CanTargetPlayerWithT4Mortar(seth, stage);
             bool t4Aa = CanTargetPlayerWithT4AntiAir(seth, stage);
+            bool dropPodVsPlayer = CanUseDropPodRaidVsPlayer(seth, stage);
             bool playerAmbushOn = PassesGate(seth.gateThreatAmbush, stage);
             bool vanguardOn = seth.enableForwardAssault && PassesGate(seth.gateThreatVanguard, stage);
             bool invasionOn = seth.enableForwardAssault && PassesGate(seth.gateThreatInvasion, stage);
@@ -294,6 +308,9 @@ namespace TSA_WorldDomination
             sb.AppendLine((t4Aa
                 ? "TSA_WD_Dash_EscalationTip_T4AaOn"
                 : "TSA_WD_Dash_EscalationTip_T4AaOff").Translate().ToString());
+            sb.AppendLine((dropPodVsPlayer
+                ? "TSA_WD_Dash_EscalationTip_DropPodRaidOn"
+                : "TSA_WD_Dash_EscalationTip_DropPodRaidOff").Translate().ToString());
             sb.AppendLine((playerAmbushOn
                 ? "TSA_WD_Dash_EscalationTip_InterceptOn"
                 : "TSA_WD_Dash_EscalationTip_InterceptOff").Translate().ToString());

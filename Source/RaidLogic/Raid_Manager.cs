@@ -426,7 +426,8 @@ namespace TSA_WorldDomination
             }
 
             bool useGravship = ShouldLaunchGravshipRaid(attComp, attacker, seth, eval.forceGravship);
-            bool useDropPod = !useGravship && ShouldLaunchDropPodRaid(attComp, attacker, seth, eval.forceDropPod);
+            bool useDropPod = !useGravship
+                && ShouldLaunchDropPodRaid(attComp, attacker, seth, targetingPlayer, eval.forceDropPod);
             bool waterSubstituteDropPod = false;
             if (!useGravship && !useDropPod
                 && TravelUtils.ShouldRaidUseDropPodsOverWater(attacker, attComp, target, seth))
@@ -737,12 +738,20 @@ namespace TSA_WorldDomination
             return Rand.Chance(Mathf.Clamp01(seth.experimentalGravshipRaidChanceT4));
         }
 
-        private static bool ShouldLaunchDropPodRaid(CompViralSpread attComp, Settlement attacker, WorldDominationSettings seth, bool forceDropPod = false)
+        private static bool ShouldLaunchDropPodRaid(
+            CompViralSpread attComp,
+            Settlement attacker,
+            WorldDominationSettings seth,
+            bool targetingPlayer,
+            bool forceDropPod = false)
         {
             if (forceDropPod) return true;
             if (attComp == null || attacker?.Faction?.def == null || seth == null) return false;
             if (attComp.tier != SettlementTier.T3 && attComp.tier != SettlementTier.T4) return false;
             if (attacker.Faction.def.techLevel < WdMedievalMode.EffectiveDropPodRaidMinTech(seth)) return false;
+            if (targetingPlayer
+                && !WdEscalation.CanUseDropPodRaidVsPlayer(seth, Find.World?.GetComponent<WorldComponent_SpreadManager>()))
+                return false;
             float chance = attComp.tier == SettlementTier.T3
                 ? seth.dropPodRaidChanceT3
                 : seth.dropPodRaidChance;

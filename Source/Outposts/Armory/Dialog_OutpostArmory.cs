@@ -147,7 +147,7 @@ namespace TSA_WorldDomination
         private const int QualityFilterAll = -1;
         private const int QualityFilterNone = -2;
 
-        private readonly WorldObject_WD_Outpost outpost;
+        private readonly IArmoryHost host;
         private Vector2 pawnScroll;
         private Vector2 storeScroll;
 
@@ -257,8 +257,18 @@ namespace TSA_WorldDomination
         }
 
         public Dialog_OutpostArmory(WorldObject_WD_Outpost outpost)
+            : this((IArmoryHost)new OutpostArmoryHost(outpost))
         {
-            this.outpost = outpost;
+        }
+
+        public Dialog_OutpostArmory(Settlement colony)
+            : this((IArmoryHost)new ColonyArmoryHost(colony))
+        {
+        }
+
+        public Dialog_OutpostArmory(IArmoryHost host)
+        {
+            this.host = host;
             forcePause = false;
             absorbInputAroundWindow = true;
             closeOnClickedOutside = false;
@@ -293,12 +303,7 @@ namespace TSA_WorldDomination
 
         public void CollectRosterPawns(List<Pawn> into)
         {
-            List<Pawn> occ = outpost?.Occupants;
-            if (occ == null) return;
-            for (int i = 0; i < occ.Count; i++)
-            {
-                if (occ[i] != null) into.Add(occ[i]);
-            }
+            host?.CollectListedPawns(into);
         }
 
         private int ComparePawnsForChain(Pawn a, Pawn b, string id)
@@ -311,11 +316,9 @@ namespace TSA_WorldDomination
 
         public override Vector2 InitialSize => new Vector2(1480f, 760f);
 
-        private CompOutpostArmory Armory => CompOutpostArmory.Get(outpost);
-
         public override void DoWindowContents(Rect inRect)
         {
-            if (outpost == null || outpost.Destroyed)
+            if (host == null || host.Destroyed)
             {
                 Close();
                 return;
@@ -336,7 +339,7 @@ namespace TSA_WorldDomination
 
             Text.Font = GameFont.Medium;
             Widgets.Label(new Rect(0f, 0f, inRect.width * 0.45f, 32f),
-                OutpostTranslationUtil.TabHeadline(outpost, "TSA_WD_Armory_OpenButton"));
+                host.TabHeadline);
             Text.Font = GameFont.Small;
 
             DrawToolbar(inRect.width);
@@ -359,7 +362,7 @@ namespace TSA_WorldDomination
 
             if (!string.IsNullOrEmpty(pendingMessage))
             {
-                Messages.Message(pendingMessage, outpost, MessageTypeDefOf.RejectInput, false);
+                Messages.Message(pendingMessage, host.MessageLookTarget, MessageTypeDefOf.RejectInput, false);
                 pendingMessage = null;
             }
         }
@@ -369,7 +372,7 @@ namespace TSA_WorldDomination
             Rect inventoryBtn = new Rect(width - InventoryBtnLeftInset, ActionStackTop, InventoryBtnWidth, ToolbarBtnHeight);
             float nextX = inventoryBtn.x;
 
-            if (OutpostCeAmmoCompat.IsCeActive)
+            if (host.SupportsCeAmmo && OutpostCeAmmoCompat.IsCeActive)
             {
                 Rect ammoBtn = new Rect(nextX - ToolbarBtnGap - AmmoMenuBtnWidth, ActionStackTop, AmmoMenuBtnWidth, ToolbarBtnHeight);
                 nextX = ammoBtn.x;
@@ -383,16 +386,19 @@ namespace TSA_WorldDomination
                 TooltipHandler.TipRegion(ammoBtn, "TSA_WD_Armory_MenuAmmoTip".Translate());
             }
 
-            Rect foodBtn = new Rect(nextX - ToolbarBtnGap - FoodMenuBtnWidth, ActionStackTop, FoodMenuBtnWidth, ToolbarBtnHeight);
-            nextX = foodBtn.x;
-            if (WorldDomination_UIUtils.ButtonTextWithIcon(
-                    foodBtn,
-                    Dialog_OutpostArmoryAssets.VirtualFoodIcon,
-                    "TSA_WD_Armory_MenuFood".Translate()))
+            if (host.SupportsVirtualFood)
             {
-                OpenFoodMenu();
+                Rect foodBtn = new Rect(nextX - ToolbarBtnGap - FoodMenuBtnWidth, ActionStackTop, FoodMenuBtnWidth, ToolbarBtnHeight);
+                nextX = foodBtn.x;
+                if (WorldDomination_UIUtils.ButtonTextWithIcon(
+                        foodBtn,
+                        Dialog_OutpostArmoryAssets.VirtualFoodIcon,
+                        "TSA_WD_Armory_MenuFood".Translate()))
+                {
+                    OpenFoodMenu();
+                }
+                TooltipHandler.TipRegion(foodBtn, "TSA_WD_Armory_MenuFoodTip".Translate());
             }
-            TooltipHandler.TipRegion(foodBtn, "TSA_WD_Armory_MenuFoodTip".Translate());
 
             Rect equipmentBtn = new Rect(nextX - ToolbarBtnGap - EquipmentBtnWidth, ActionStackTop, EquipmentBtnWidth, ToolbarBtnHeight);
             if (WorldDomination_UIUtils.ButtonTextWithIcon(
@@ -414,15 +420,18 @@ namespace TSA_WorldDomination
                 () => Find.WindowStack.Add(new Dialog_PawnRosterColumns(ColWindow, OnColumnsChanged)),
                 this);
 
-            if (WorldDomination_UIUtils.ButtonTextWithIcon(
-                    inventoryBtn,
-                    Dialog_OutpostArmoryAssets.SendIcon,
-                    "TSA_WD_Armory_OpenInventory".Translate()))
+            if (host.SupportsSendLaunch)
             {
-                Close();
-                WdNavWindows.OpenExclusive(() => new Window_AllPlayerGear());
+                if (WorldDomination_UIUtils.ButtonTextWithIcon(
+                        inventoryBtn,
+                        Dialog_OutpostArmoryAssets.SendIcon,
+                        "TSA_WD_Armory_OpenInventory".Translate()))
+                {
+                    Close();
+                    WdNavWindows.OpenExclusive(() => new Window_AllPlayerGear());
+                }
+                TooltipHandler.TipRegion(inventoryBtn, "TSA_WD_Armory_OpenInventoryTip".Translate());
             }
-            TooltipHandler.TipRegion(inventoryBtn, "TSA_WD_Armory_OpenInventoryTip".Translate());
         }
 
         private static bool ColOn(string id) => PlayerPawnRosterUtility.ColVisible(ColWindow, id);
@@ -530,12 +539,12 @@ namespace TSA_WorldDomination
 
         private void OpenFoodMenu()
         {
-            bool canMutate = OutpostArmoryUtility.CanMutate(outpost);
+            bool canMutate = host.CanMutate;
             bool anyPawn = CountCheckedVisiblePawns() > 0;
             bool anyEquip = CountCheckedEquipTargets() > 0;
             bool pawnOk = canMutate && anyPawn;
             bool equipOk = canMutate && anyEquip;
-            bool canConvert = GetStoredFoodNutrition() > 0.01f && canMutate;
+            bool canConvert = host.SupportsConvertFood && GetStoredFoodNutrition() > 0.01f && canMutate;
             var opts = new List<FloatMenuOption>
             {
                 new FloatMenuOption(
@@ -549,22 +558,25 @@ namespace TSA_WorldDomination
                     equipOk ? AssignFoodToPawns : null)
                 {
                     tooltip = "TSA_WD_Armory_Menu_AssignFoodTip".Translate()
-                },
-                new FloatMenuOption(
+                }
+            };
+            if (host.SupportsConvertFood)
+            {
+                opts.Add(new FloatMenuOption(
                     "TSA_WD_Armory_Menu_ConvertFood".Translate(),
                     canConvert ? ConvertStoredFood : null)
                 {
                     tooltip = canConvert
                         ? "TSA_WD_Armory_ConvertFoodTip".Translate()
                         : "TSA_WD_Armory_ConvertFoodNone".Translate()
-                }
-            };
+                });
+            }
             Find.WindowStack.Add(new FloatMenu(opts));
         }
 
         private void OpenAmmoMenu()
         {
-            bool canMutate = OutpostArmoryUtility.CanMutate(outpost);
+            bool canMutate = host.CanMutate;
             bool pawnOk = canMutate && CountCheckedVisiblePawns() > 0;
             bool equipOk = canMutate && CountCheckedEquipTargets() > 0;
             var opts = new List<FloatMenuOption>
@@ -587,14 +599,14 @@ namespace TSA_WorldDomination
 
         private void OpenEquipmentMenu()
         {
-            bool canMutate = OutpostArmoryUtility.CanMutate(outpost);
+            bool canMutate = host.CanMutate;
             bool anyPawn = CountCheckedVisiblePawns() > 0;
             bool anyEquip = CountCheckedEquipTargets() > 0;
             bool anyGear = CountCheckedQuickEquipStore() > 0;
             bool equipOk = canMutate && anyEquip && anyGear;
             bool stripEquipOk = canMutate && anyEquip;
             bool pawnOk = canMutate && anyPawn;
-            bool drugsOk = canMutate && CountCheckedDrugRecipients() > 0 && HasArmoryDrugStock();
+            bool drugsOk = host.SupportsDrugs && canMutate && CountCheckedDrugRecipients() > 0 && host.HasDrugStock;
 
             var opts = new List<FloatMenuOption>
             {
@@ -870,7 +882,7 @@ namespace TSA_WorldDomination
 
             if (visiblePawns.Count == 0)
             {
-                string empty = outpost.Occupants == null || outpost.Occupants.Count == 0
+                string empty = host.ListedPawnGeneration == 0
                     ? "TSA_WD_Armory_NoOccupants".Translate()
                     : "TSA_WD_Armory_NoPawnMatch".Translate();
                 Widgets.NoneLabelCenteredVertically(listRect, empty);
@@ -972,8 +984,9 @@ namespace TSA_WorldDomination
         private List<PlayerPawnSortCategory> TypePopulationForFilter()
         {
             var list = new List<PlayerPawnSortCategory>();
-            List<Pawn> occ = outpost.Occupants;
-            if (occ == null) return list;
+            var occ = new List<Pawn>();
+            host.CollectListedPawns(occ);
+            if (occ.Count == 0) return list;
             for (int i = 0; i < occ.Count; i++)
             {
                 if (occ[i] != null)
@@ -985,8 +998,9 @@ namespace TSA_WorldDomination
         private List<bool> StarPopulationForFilter()
         {
             var list = new List<bool>();
-            List<Pawn> occ = outpost.Occupants;
-            if (occ == null) return list;
+            var occ = new List<Pawn>();
+            host.CollectListedPawns(occ);
+            if (occ.Count == 0) return list;
             var fav = WorldComponent_PlayerPawnFavorites.Get();
             for (int i = 0; i < occ.Count; i++)
             {
@@ -1000,8 +1014,9 @@ namespace TSA_WorldDomination
         private List<int> JoinDaysPopulationForFilter()
         {
             var list = new List<int>();
-            List<Pawn> occ = outpost.Occupants;
-            if (occ == null) return list;
+            var occ = new List<Pawn>();
+            host.CollectListedPawns(occ);
+            if (occ.Count == 0) return list;
             for (int i = 0; i < occ.Count; i++)
             {
                 if (occ[i] != null)
@@ -1013,8 +1028,9 @@ namespace TSA_WorldDomination
         private List<string> XenotypePopulationForFilter()
         {
             var list = new List<string>();
-            List<Pawn> occ = outpost.Occupants;
-            if (occ == null) return list;
+            var occ = new List<Pawn>();
+            host.CollectListedPawns(occ);
+            if (occ.Count == 0) return list;
             for (int i = 0; i < occ.Count; i++)
                 list.Add(PawnRosterHeaderFilter.XenotypeKey(occ[i]));
             return list;
@@ -1023,8 +1039,9 @@ namespace TSA_WorldDomination
         private List<List<string>> PsycastPopulationForFilter()
         {
             var list = new List<List<string>>();
-            List<Pawn> occ = outpost.Occupants;
-            if (occ == null) return list;
+            var occ = new List<Pawn>();
+            host.CollectListedPawns(occ);
+            if (occ.Count == 0) return list;
             for (int i = 0; i < occ.Count; i++)
                 list.Add(PawnRosterHeaderFilter.PsycastKeysOnPawn(occ[i]));
             return list;
@@ -1033,8 +1050,9 @@ namespace TSA_WorldDomination
         private List<string> IdeoPopulationForFilter()
         {
             var list = new List<string>();
-            List<Pawn> occ = outpost.Occupants;
-            if (occ == null) return list;
+            var occ = new List<Pawn>();
+            host.CollectListedPawns(occ);
+            if (occ.Count == 0) return list;
             for (int i = 0; i < occ.Count; i++)
                 list.Add(PawnRosterHeaderFilter.IdeoKey(occ[i]));
             return list;
@@ -1236,9 +1254,9 @@ namespace TSA_WorldDomination
 
         private void RebuildVisiblePawnsIfNeeded()
         {
-            int occupantCount = outpost.Occupants?.Count ?? 0;
-            int storedTransportCount = outpost.StoredAnimalsAndVehicles?.Count ?? 0;
-            int storedMechCount = outpost.StoredMechanoids?.Count ?? 0;
+            int occupantCount = host.ListedPawnGeneration;
+            int storedTransportCount = 0;
+            int storedMechCount = 0;
             int frame = Time.frameCount;
             if (pawnListViewRevision == View.Revision
                 && pawnListTraitRevision == PawnRosterTraitFilter.Revision
@@ -1261,7 +1279,7 @@ namespace TSA_WorldDomination
 
             visiblePawns.Clear();
             var listed = new List<Pawn>();
-            OutpostArmoryUtility.AppendArmoryListedPawns(outpost, listed);
+            host.CollectListedPawns(listed);
             string pawnFilter = string.IsNullOrEmpty(pawnSearchTerm) ? null : pawnSearchTerm.ToLowerInvariant();
             bool traitFilter = PawnRosterTraitFilter.FilterApplies(ColWindow);
             bool hediffFilter = PawnRosterHediffFilter.FilterApplies(ColWindow);
@@ -1879,7 +1897,7 @@ namespace TSA_WorldDomination
 
             Event.current.Use();
             int count = thing.stackCount > 0 ? thing.stackCount : 1;
-            if (!OutpostStorageUtility.CanStoreRow(outpost, thing.def))
+            if (!host.CanStoreDef(thing.def))
                 ConfirmDestroyFromPawn(pawn, thing, count);
             else
                 StoreFromPawn(pawn, thing, count);
@@ -2063,8 +2081,8 @@ namespace TSA_WorldDomination
             void Finish(int count)
             {
                 if (count <= 0) return;
-                if (!OutpostArmoryUtility.TryMoveThingToPawn(
-                        outpost, src, dst, thing, count, toInventory, out string fail))
+                if (!host.TryMoveThingToPawn(
+                        src, dst, thing, count, toInventory, out string fail))
                 {
                     if (!string.IsNullOrEmpty(fail)) pendingMessage = fail;
                     return;
@@ -2086,7 +2104,7 @@ namespace TSA_WorldDomination
         {
             if (pawn == null || thing == null || thing.Destroyed) return;
             int available = thing.stackCount > 0 ? thing.stackCount : 1;
-            bool canStore = OutpostStorageUtility.CanStoreRow(outpost, thing.def);
+            bool canStore = host.CanStoreDef(thing.def);
 
             if (!canStore)
             {
@@ -2116,7 +2134,7 @@ namespace TSA_WorldDomination
 
         private void DestroyFromPawn(Pawn pawn, Thing thing, int count)
         {
-            if (!OutpostArmoryUtility.TryDestroyFromPawn(outpost, pawn, thing, count, out string fail))
+            if (!host.TryDestroyFromPawn(pawn, thing, count, out string fail))
             {
                 if (!string.IsNullOrEmpty(fail)) pendingMessage = fail;
                 return;
@@ -2126,7 +2144,7 @@ namespace TSA_WorldDomination
 
         private bool StoreFromPawn(Pawn pawn, Thing thing, int count)
         {
-            if (!OutpostArmoryUtility.TryStoreFromPawn(outpost, pawn, thing, count, out string fail))
+            if (!host.TryStoreFromPawn(pawn, thing, count, out string fail))
             {
                 if (!string.IsNullOrEmpty(fail)) pendingMessage = fail;
                 return false;
@@ -2150,8 +2168,47 @@ namespace TSA_WorldDomination
 
             if (payload is Thing unique)
             {
-                ThingOwner<Thing> uniques = Armory?.Uniques;
-                if (uniques == null || !uniques.Contains(unique)) return;
+                ThingOwner<Thing> uniques = host.Uniques;
+                bool fromMap = unique.Spawned;
+                if (!fromMap && (uniques == null || !uniques.Contains(unique))) return;
+                if (fromMap)
+                {
+                    int mapAvail = unique.stackCount > 0 ? unique.stackCount : 1;
+                    int mapFit = OutpostArmoryUtility.ClampAssignCount(pawn, unique.def, mapAvail, forceInventory);
+                    if (mapFit <= 0)
+                    {
+                        pendingMessage = OutpostArmoryUtility.NoCapacityReason(pawn, unique.def);
+                        return;
+                    }
+                    int mapGive = mapFit;
+                    if (mapAvail > 1 && (mapFit > 1 || OutpostArmoryUtility.NeedsAssignCountPrompt(unique.def)))
+                    {
+                        Thing capturedMap = unique;
+                        int pickerMax = Math.Max(1, mapFit);
+                        if (pickerMax <= 1 && OutpostArmoryUtility.NeedsAssignCountPrompt(unique.def) && mapAvail > 1)
+                            pickerMax = mapAvail;
+                        PromptCount(unique.def.LabelCap, pickerMax, chosen =>
+                        {
+                            if (chosen <= 0 || capturedMap.Destroyed || !capturedMap.Spawned) return;
+                            int give = OutpostArmoryUtility.ClampAssignCount(pawn, capturedMap.def, chosen, forceInventory);
+                            if (give <= 0)
+                            {
+                                Messages.Message(OutpostArmoryUtility.NoCapacityReason(pawn, capturedMap.def), host.MessageLookTarget, MessageTypeDefOf.RejectInput, false);
+                                return;
+                            }
+                            if (host.TryGiveMapThing(pawn, capturedMap, give, out string failM, forceInventory))
+                                NotifyChanged();
+                            else if (!string.IsNullOrEmpty(failM))
+                                Messages.Message(failM, host.MessageLookTarget, MessageTypeDefOf.RejectInput, false);
+                        });
+                        return;
+                    }
+                    if (host.TryGiveMapThing(pawn, unique, mapGive, out string failMap, forceInventory))
+                        NotifyChanged();
+                    else if (!string.IsNullOrEmpty(failMap))
+                        pendingMessage = failMap;
+                    return;
+                }
 
                 int available = unique.stackCount > 0 ? unique.stackCount : 1;
                 int fit = OutpostArmoryUtility.ClampAssignCount(pawn, unique.def, available, forceInventory);
@@ -2175,20 +2232,20 @@ namespace TSA_WorldDomination
                             int give = OutpostArmoryUtility.ClampAssignCount(pawn, captured.def, chosen, forceInventory);
                             if (give <= 0)
                             {
-                                Messages.Message(OutpostArmoryUtility.NoCapacityReason(pawn, captured.def), outpost, MessageTypeDefOf.RejectInput, false);
+                                Messages.Message(OutpostArmoryUtility.NoCapacityReason(pawn, captured.def), host.MessageLookTarget, MessageTypeDefOf.RejectInput, false);
                                 return;
                             }
                             Thing taken = uniques.Take(captured, give);
-                            if (OutpostArmoryUtility.TryGiveUniqueToPawn(outpost, pawn, taken, out string fail, forceInventory))
+                            if (host.TryGiveUniqueToPawn(pawn, taken, out string fail, forceInventory))
                                 NotifyChanged();
                             else if (!string.IsNullOrEmpty(fail))
-                                Messages.Message(fail, outpost, MessageTypeDefOf.RejectInput, false);
+                                Messages.Message(fail, host.MessageLookTarget, MessageTypeDefOf.RejectInput, false);
                         });
                     return;
                 }
 
                 Thing takenFit = uniques.Take(unique, fit);
-                if (OutpostArmoryUtility.TryGiveUniqueToPawn(outpost, pawn, takenFit, out string failU, forceInventory))
+                if (host.TryGiveUniqueToPawn(pawn, takenFit, out string failU, forceInventory))
                     NotifyChanged();
                 else if (!string.IsNullOrEmpty(failU))
                     pendingMessage = failU;
@@ -2208,7 +2265,7 @@ namespace TSA_WorldDomination
         /// </summary>
         private bool TryBeginStockGive(Pawn pawn, ThingDefCountClass row, bool forceInventory)
         {
-            int stored = Armory?.GetStockCountMatching(row) ?? 0;
+            int stored = host.GetStockCountMatching(row);
             if (stored <= 0) return false;
 
             int fit = OutpostArmoryUtility.ClampAssignCount(pawn, row.thingDef, stored, forceInventory);
@@ -2235,11 +2292,11 @@ namespace TSA_WorldDomination
                 PromptCount(row.thingDef.LabelCap, pickerMax, chosen =>
                 {
                     if (chosen <= 0) return;
-                    if (OutpostArmoryUtility.TryGiveStockToPawn(
-                            outpost, capturedPawn, capturedRow, chosen, out string f, forceInventory))
+                    if (host.TryGiveStockToPawn(
+                            capturedPawn, capturedRow, chosen, out string f, forceInventory))
                         NotifyChanged();
                     else if (!string.IsNullOrEmpty(f))
-                        Messages.Message(f, outpost, MessageTypeDefOf.RejectInput, false);
+                        Messages.Message(f, host.MessageLookTarget, MessageTypeDefOf.RejectInput, false);
                 });
                 return true;
             }
@@ -2250,7 +2307,7 @@ namespace TSA_WorldDomination
                 return false;
             }
 
-            if (OutpostArmoryUtility.TryGiveStockToPawn(outpost, pawn, row, fit, out string fail, forceInventory))
+            if (host.TryGiveStockToPawn(pawn, row, fit, out string fail, forceInventory))
                 NotifyChanged();
             else if (!string.IsNullOrEmpty(fail))
                 pendingMessage = fail;
@@ -2284,12 +2341,12 @@ namespace TSA_WorldDomination
                 Open();
         }
 
-        private float GetStoredFoodNutrition() => OutpostFoodConversion.StoredNutrition(outpost);
+        private float GetStoredFoodNutrition() => host.StoredFoodNutrition;
 
         private void StripAllFood()
         {
-            int moved = OutpostArmoryUtility.StripInventoryMatching(
-                outpost, OutpostArmoryUtility.IsNutritionFoodDef, out string fail, CollectCheckedPawns());
+            int moved = host.StripInventoryMatching(
+                OutpostArmoryUtility.IsNutritionFoodDef, CollectCheckedPawns(), out string fail);
             if (!string.IsNullOrEmpty(fail))
             {
                 pendingMessage = fail;
@@ -2299,7 +2356,7 @@ namespace TSA_WorldDomination
                 moved > 0
                     ? "TSA_WD_Armory_RemovedFood".Translate(moved.ToString())
                     : "TSA_WD_Armory_RemovedFoodNone".Translate(),
-                outpost,
+                host.MessageLookTarget,
                 moved > 0 ? MessageTypeDefOf.PositiveEvent : MessageTypeDefOf.RejectInput,
                 false);
             if (moved > 0) NotifyChanged();
@@ -2307,8 +2364,8 @@ namespace TSA_WorldDomination
 
         private void AssignFoodToPawns()
         {
-            int moved = OutpostArmoryUtility.TryAutoAssignFoodFromStore(
-                outpost, out string fail, CollectCheckedEquipTargets());
+            int moved = host.TryAutoAssignFood(
+                CollectCheckedEquipTargets(), out string fail);
             if (!string.IsNullOrEmpty(fail))
             {
                 pendingMessage = fail;
@@ -2318,7 +2375,7 @@ namespace TSA_WorldDomination
                 moved > 0
                     ? "TSA_WD_Armory_AssignedFood".Translate(moved.ToString())
                     : "TSA_WD_Armory_AssignedFoodNone".Translate(),
-                outpost,
+                host.MessageLookTarget,
                 moved > 0 ? MessageTypeDefOf.PositiveEvent : MessageTypeDefOf.RejectInput,
                 false);
             if (moved > 0) NotifyChanged();
@@ -2326,8 +2383,8 @@ namespace TSA_WorldDomination
 
         private void StripAllAmmo()
         {
-            int moved = OutpostArmoryUtility.StripInventoryMatching(
-                outpost, OutpostArmoryUtility.IsAmmoDef, out string fail, CollectCheckedPawns());
+            int moved = host.StripInventoryMatching(
+                OutpostArmoryUtility.IsAmmoDef, CollectCheckedPawns(), out string fail);
             if (!string.IsNullOrEmpty(fail))
             {
                 pendingMessage = fail;
@@ -2337,7 +2394,7 @@ namespace TSA_WorldDomination
                 moved > 0
                     ? "TSA_WD_Armory_RemovedAmmo".Translate(moved.ToString())
                     : "TSA_WD_Armory_RemovedAmmoNone".Translate(),
-                outpost,
+                host.MessageLookTarget,
                 moved > 0 ? MessageTypeDefOf.PositiveEvent : MessageTypeDefOf.RejectInput,
                 false);
             if (moved > 0) NotifyChanged();
@@ -2345,8 +2402,8 @@ namespace TSA_WorldDomination
 
         private void AutoAssignAmmo()
         {
-            int units = OutpostArmoryUtility.TryAutoAssignAmmoFromStore(
-                outpost, out string fail, CollectCheckedEquipTargets());
+            int units = host.TryAutoAssignAmmo(
+                CollectCheckedEquipTargets(), out string fail);
             if (!string.IsNullOrEmpty(fail))
             {
                 pendingMessage = fail;
@@ -2356,7 +2413,7 @@ namespace TSA_WorldDomination
                 units > 0
                     ? "TSA_WD_Armory_AssignedAmmo".Translate(units.ToString())
                     : "TSA_WD_Armory_AssignedAmmoNone".Translate(),
-                outpost,
+                host.MessageLookTarget,
                 units > 0 ? MessageTypeDefOf.PositiveEvent : MessageTypeDefOf.RejectInput,
                 false);
             if (units > 0) NotifyChanged();
@@ -2364,14 +2421,13 @@ namespace TSA_WorldDomination
 
         private void ConvertStoredFood()
         {
-            float applied = OutpostFoodConversion.ConvertRows(
-                outpost, OutpostFoodConversion.AllFoodRows(outpost), out _);
+            float applied = host.ConvertAllStoredFood();
 
             Messages.Message(
                 applied > 0.01f
-                    ? "TSA_WD_Armory_ConvertedFood".Translate(applied.ToString("F1"), outpost.LabelCap)
+                    ? "TSA_WD_Armory_ConvertedFood".Translate(applied.ToString("F1"), host.LabelCap)
                     : "TSA_WD_Armory_ConvertFoodNone".Translate(),
-                outpost,
+                host.MessageLookTarget,
                 applied > 0.01f ? MessageTypeDefOf.PositiveEvent : MessageTypeDefOf.RejectInput,
                 false);
 
@@ -2384,9 +2440,7 @@ namespace TSA_WorldDomination
         private void NotifyChanged()
         {
             rowsDirty = true;
-            outpost.NotifyVirtualPawnsChanged();
-            Window_OutpostOverview.InvalidateCache();
-            Window_AllPlayerGear.InvalidateCache();
+            host.NotifyChanged();
         }
 
         private static string StoreRowId(StoreRow row)
@@ -2551,20 +2605,6 @@ namespace TSA_WorldDomination
             return n;
         }
 
-        private bool HasArmoryDrugStock()
-        {
-            var armory = CompOutpostArmory.Get(outpost);
-            if (armory == null) return false;
-            List<ThingDefCountClass> rows = armory.ArmoryRows();
-            for (int i = 0; i < rows.Count; i++)
-            {
-                ThingDefCountClass e = rows[i];
-                if (e?.thingDef == null || e.count <= 0) continue;
-                if (OutpostArmoryUtility.IsDrugDef(e.thingDef)) return true;
-            }
-            return false;
-        }
-
         private List<Pawn> CollectCheckedPawns()
         {
             var list = new List<Pawn>();
@@ -2577,7 +2617,7 @@ namespace TSA_WorldDomination
             }
             // Also include checked Armory-listed pawns not in the filtered visible list.
             var listed = new List<Pawn>();
-            OutpostArmoryUtility.AppendArmoryListedPawns(outpost, listed);
+            host.CollectListedPawns(listed);
             for (int i = 0; i < listed.Count; i++)
             {
                 Pawn p = listed[i];
@@ -2631,7 +2671,7 @@ namespace TSA_WorldDomination
 
         private void BulkStripWeapons()
         {
-            int moved = OutpostArmoryUtility.TryQuickStripWeapons(outpost, CollectCheckedEquipTargets(), out string fail);
+            int moved = host.TryQuickStripWeapons( CollectCheckedEquipTargets(), out string fail);
             ReportBulkStrip(moved, fail,
                 "TSA_WD_Armory_Equipment_StripWeaponsDone",
                 "TSA_WD_Armory_Equipment_StripWeaponsNone",
@@ -2640,7 +2680,7 @@ namespace TSA_WorldDomination
 
         private void BulkStripArmor()
         {
-            int moved = OutpostArmoryUtility.TryQuickStripArmor(outpost, CollectCheckedEquipTargets(), out string fail);
+            int moved = host.TryQuickStripArmor( CollectCheckedEquipTargets(), out string fail);
             ReportBulkStrip(moved, fail,
                 "TSA_WD_Armory_Equipment_StripArmorDone",
                 "TSA_WD_Armory_Equipment_StripArmorNone",
@@ -2649,7 +2689,7 @@ namespace TSA_WorldDomination
 
         private void BulkStripApparel()
         {
-            int moved = OutpostArmoryUtility.TryQuickStripApparel(outpost, CollectCheckedEquipTargets(), out string fail);
+            int moved = host.TryQuickStripApparel(CollectCheckedEquipTargets(), out string fail);
             ReportBulkStrip(moved, fail,
                 "TSA_WD_Armory_Equipment_StripApparelDone",
                 "TSA_WD_Armory_Equipment_StripApparelNone",
@@ -2658,8 +2698,8 @@ namespace TSA_WorldDomination
 
         private void BulkStripOtherInventory()
         {
-            int moved = OutpostArmoryUtility.StripInventoryMatching(
-                outpost, OutpostArmoryUtility.IsOtherInventoryDef, out string fail, CollectCheckedPawns());
+            int moved = host.StripInventoryMatching(
+                OutpostArmoryUtility.IsOtherInventoryDef, CollectCheckedPawns(), out string fail);
             ReportBulkStrip(moved, fail,
                 "TSA_WD_Armory_Equipment_StripOtherInventoryDone",
                 "TSA_WD_Armory_Equipment_StripOtherInventoryNone",
@@ -2668,8 +2708,8 @@ namespace TSA_WorldDomination
 
         private void BulkStripDrugs()
         {
-            int moved = OutpostArmoryUtility.StripInventoryMatching(
-                outpost, OutpostArmoryUtility.IsDrugDef, out string fail, CollectCheckedPawns());
+            int moved = host.StripInventoryMatching(
+                OutpostArmoryUtility.IsDrugDef, CollectCheckedPawns(), out string fail);
             ReportBulkStrip(moved, fail,
                 "TSA_WD_Armory_Equipment_StripDrugsDone",
                 "TSA_WD_Armory_Equipment_StripDrugsNone",
@@ -2681,22 +2721,22 @@ namespace TSA_WorldDomination
             var stock = new List<ThingDefCountClass>();
             var uniques = new List<Thing>();
             CollectCheckedQuickEquipGear(stock, uniques);
-            int total = OutpostArmoryUtility.TryQuickEquip(
-                outpost, CollectCheckedEquipTargets(), stock, uniques,
+            int total = host.TryQuickEquip(
+                CollectCheckedEquipTargets(), stock, uniques,
                 out int weapons, out int apparel, out string fail);
             if (!string.IsNullOrEmpty(fail))
             {
-                Messages.Message(fail, outpost, MessageTypeDefOf.RejectInput, false);
+                Messages.Message(fail, host.MessageLookTarget, MessageTypeDefOf.RejectInput, false);
             }
             else if (total <= 0)
             {
-                Messages.Message("TSA_WD_Armory_Equipment_EquipNone".Translate(), outpost, MessageTypeDefOf.RejectInput, false);
+                Messages.Message("TSA_WD_Armory_Equipment_EquipNone".Translate(), host.MessageLookTarget, MessageTypeDefOf.RejectInput, false);
             }
             else
             {
                 Messages.Message(
                     "TSA_WD_Armory_Equipment_EquipDone".Translate(weapons, apparel),
-                    outpost,
+                    host.MessageLookTarget,
                     MessageTypeDefOf.PositiveEvent,
                     false);
                 SoundDefOf.Click.PlayOneShotOnCamera();
@@ -2706,21 +2746,21 @@ namespace TSA_WorldDomination
 
         private void BulkAutoAssignDrugs()
         {
-            int moved = OutpostArmoryUtility.TryAutoAssignDrugsFromStore(
-                outpost, out string fail, CollectCheckedEquipTargets());
+            int moved = host.TryAutoAssignDrugs(
+                CollectCheckedEquipTargets(), out string fail);
             if (!string.IsNullOrEmpty(fail))
             {
-                Messages.Message(fail, outpost, MessageTypeDefOf.RejectInput, false);
+                Messages.Message(fail, host.MessageLookTarget, MessageTypeDefOf.RejectInput, false);
             }
             else if (moved <= 0)
             {
-                Messages.Message("TSA_WD_Armory_Equipment_AutoAssignDrugsNone".Translate(), outpost, MessageTypeDefOf.RejectInput, false);
+                Messages.Message("TSA_WD_Armory_Equipment_AutoAssignDrugsNone".Translate(), host.MessageLookTarget, MessageTypeDefOf.RejectInput, false);
             }
             else
             {
                 Messages.Message(
                     "TSA_WD_Armory_Equipment_AutoAssignDrugsDone".Translate(moved),
-                    outpost,
+                    host.MessageLookTarget,
                     MessageTypeDefOf.PositiveEvent,
                     false);
                 SoundDefOf.Click.PlayOneShotOnCamera();
@@ -2732,15 +2772,15 @@ namespace TSA_WorldDomination
         {
             if (!string.IsNullOrEmpty(fail))
             {
-                Messages.Message(fail, outpost, MessageTypeDefOf.RejectInput, false);
+                Messages.Message(fail, host.MessageLookTarget, MessageTypeDefOf.RejectInput, false);
             }
             else if (moved <= 0)
             {
-                Messages.Message(noneKey.Translate(), outpost, MessageTypeDefOf.RejectInput, false);
+                Messages.Message(noneKey.Translate(), host.MessageLookTarget, MessageTypeDefOf.RejectInput, false);
             }
             else
             {
-                Messages.Message(doneKey.Translate(moved), outpost, MessageTypeDefOf.PositiveEvent, false);
+                Messages.Message(doneKey.Translate(moved), host.MessageLookTarget, MessageTypeDefOf.PositiveEvent, false);
                 SoundDefOf.Click.PlayOneShotOnCamera();
             }
             NotifyChanged();
@@ -2760,11 +2800,9 @@ namespace TSA_WorldDomination
             pawnInventory.Clear();
             pawnCarryLoad.Clear();
 
-            var armory = Armory;
-            if (armory != null)
+            IList<ThingDefCountClass> stock = host.Stock;
+            if (stock != null)
             {
-                // Full Stock (gear + materials); type filter still sorts via IsArmoryItem buckets / Other.
-                List<ThingDefCountClass> stock = armory.Stock;
                 for (int i = 0; i < stock.Count; i++)
                 {
                     ThingDefCountClass e = stock[i];
@@ -2782,34 +2820,56 @@ namespace TSA_WorldDomination
                         QualityLabel = hasQuality ? e.quality.GetLabel().CapitalizeFirst() : ""
                     });
                 }
+            }
 
-                ThingOwner<Thing> uniques = armory.Uniques;
-                if (uniques != null)
+            ThingOwner<Thing> uniques = host.Uniques;
+            if (uniques != null)
+            {
+                for (int i = 0; i < uniques.Count; i++)
                 {
-                    for (int i = 0; i < uniques.Count; i++)
+                    Thing t = uniques[i];
+                    if (t == null) continue;
+                    ArmoryTypeFilter kind = OutpostArmoryUtility.TypeFilterFor(t.def);
+                    bool hasQuality = t.TryGetQuality(out QualityCategory q);
+                    storeRows.Add(new StoreRow
                     {
-                        Thing t = uniques[i];
-                        if (t == null) continue;
-                        ArmoryTypeFilter kind = OutpostArmoryUtility.TypeFilterFor(t.def);
-                        bool hasQuality = t.TryGetQuality(out QualityCategory q);
-                        storeRows.Add(new StoreRow
-                        {
-                            Unique = t,
-                            Label = WithTag(FormatStoreItemName(t.def, t.Stuff), OutpostArmoryUtility.StoredThingTag(t)),
-                            TypeKind = kind,
-                            TypeLabel = TypeLabelFor(t.def, kind),
-                            HasQuality = hasQuality,
-                            Quality = q,
-                            QualityLabel = hasQuality ? q.GetLabel().CapitalizeFirst() : ""
-                        });
-                    }
+                        Unique = t,
+                        Label = WithTag(FormatStoreItemName(t.def, t.Stuff), OutpostArmoryUtility.StoredThingTag(t)),
+                        TypeKind = kind,
+                        TypeLabel = TypeLabelFor(t.def, kind),
+                        HasQuality = hasQuality,
+                        Quality = q,
+                        QualityLabel = hasQuality ? q.GetLabel().CapitalizeFirst() : ""
+                    });
+                }
+            }
+
+            IList<Thing> mapThings = host.MapThings;
+            if (mapThings != null)
+            {
+                for (int i = 0; i < mapThings.Count; i++)
+                {
+                    Thing t = mapThings[i];
+                    if (t == null || t.Destroyed) continue;
+                    ArmoryTypeFilter kind = OutpostArmoryUtility.TypeFilterFor(t.def);
+                    bool hasQuality = t.TryGetQuality(out QualityCategory q);
+                    storeRows.Add(new StoreRow
+                    {
+                        Unique = t,
+                        Label = WithTag(FormatStoreItemName(t.def, t.Stuff), OutpostArmoryUtility.StoredThingTag(t)),
+                        TypeKind = kind,
+                        TypeLabel = TypeLabelFor(t.def, kind),
+                        HasQuality = hasQuality,
+                        Quality = q,
+                        QualityLabel = hasQuality ? q.GetLabel().CapitalizeFirst() : ""
+                    });
                 }
             }
 
             PruneBulkSelections();
 
             var listed = new List<Pawn>();
-            OutpostArmoryUtility.AppendArmoryListedPawns(outpost, listed);
+            host.CollectListedPawns(listed);
             for (int i = 0; i < listed.Count; i++)
             {
                 Pawn p = listed[i];
@@ -2838,7 +2898,7 @@ namespace TSA_WorldDomination
             if (checkedPawnIds.Count == 0) return;
             var keepPawns = new HashSet<int>();
             var listed = new List<Pawn>();
-            OutpostArmoryUtility.AppendArmoryListedPawns(outpost, listed);
+            host.CollectListedPawns(listed);
             for (int i = 0; i < listed.Count; i++)
             {
                 Pawn p = listed[i];

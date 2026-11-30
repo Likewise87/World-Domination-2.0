@@ -201,6 +201,7 @@
   <TSA_WD_Lost>lost</TSA_WD_Lost>
   <TSA_WD_Pod_AddToOutpost>Add to {0} (transport pods)</TSA_WD_Pod_AddToOutpost>
   <TSA_WD_Pod_ReinforceDefense>Reinforce {0} defense (transport pods)</TSA_WD_Pod_ReinforceDefense>
+  <TSA_WD_Pod_ReinforceDefenseAtTile>Reinforce {0} defense at tile {1} (transport pods)</TSA_WD_Pod_ReinforceDefenseAtTile>
   <TSA_WD_Pod_ReinforcedDefense>Transport pods landed as reinforcements on {0}'s temporary battlefield.</TSA_WD_Pod_ReinforcedDefense>
   <TSA_WD_Pod_AddedPawn>{0} joined {1} from transport pods.</TSA_WD_Pod_AddedPawn>
   <TSA_WD_PodArrival_ItemNotStored>Cannot store {0} in this outpost (WD outposts only hold colonists as virtual pawns). Item lost.</TSA_WD_PodArrival_ItemNotStored>
@@ -273,7 +274,7 @@
   <TSA_WD_Build>Build</TSA_WD_Build>
   <TSA_WD_BuildAndScout>Build &amp; Scout</TSA_WD_BuildAndScout>
   <TSA_WD_BuildDesc>Construct roads, road blocks, or spike traps from this outpost. When Fog of War is on, also launch virtual scout caravans (one active scout per site).</TSA_WD_BuildDesc>
-  <TSA_WD_ColonyBuildDesc>Construct roads, road blocks, or spike traps from your colony, and launch virtual scout caravans when Fog of War is on. Progress uses colony Construction skill. World builds have no strength cost; scouts use intel scout strength. One scout may be active at a time per colony.</TSA_WD_ColonyBuildDesc>
+  <TSA_WD_ColonyBuildDesc>Construct roads, road blocks, or spike traps from your colony, and launch virtual scout caravans when Fog of War is on. Progress uses colony Construction skill. World builds and scouts pay from the colony strength pool. One scout may be active at a time per colony.</TSA_WD_ColonyBuildDesc>
   <TSA_WD_BuildRoad>Build Road</TSA_WD_BuildRoad>
   <TSA_WD_BuildBridge>Build Bridge</TSA_WD_BuildBridge>
   <TSA_WD_BuildBridgeDesc>Build a stone road bridge over water (bank to bank, up to {0} water tiles). Pick both banks, then the outpost prepares like a road job. Each crew paves one water tile. Road blocks and traps can be placed on the bridge; AT Turrets cannot.</TSA_WD_BuildBridgeDesc>
@@ -357,7 +358,7 @@
   <TSA_WD_RoadRemovalCancelled>Road removal at {0} has been halted.</TSA_WD_RoadRemovalCancelled>
   <TSA_WD_RoadRemovalSegmentComplete>{0} has finished removing a road segment.</TSA_WD_RoadRemovalSegmentComplete>
   <TSA_WD_Inspect_RoadClear>Removing roads</TSA_WD_Inspect_RoadClear>
-  <TSA_WD_FortificationClearTip>Click a passable tile (Shift adds waypoints). Confirm to clear road blocks and traps on that path.</TSA_WD_FortificationClearTip>
+  <TSA_WD_FortificationClearTip>Click a passable tile (Shift adds waypoints). Click a marker or new tile to confirm. Shift+right-click removes the last. Clears road blocks and traps on that path.</TSA_WD_FortificationClearTip>
   <TSA_WD_FortificationClearEmpty>No road blocks or traps on that path.</TSA_WD_FortificationClearEmpty>
   <TSA_WD_FortificationClearTargetSet>Fortification clear project set ({0} tiles).</TSA_WD_FortificationClearTargetSet>
   <TSA_WD_FortificationClearStatus>Clearing fortifications toward {0}: {1}%</TSA_WD_FortificationClearStatus>
@@ -391,8 +392,8 @@
   <TSA_WD_RoadBlockClearEmpty>No road blocks on that path to clear.</TSA_WD_RoadBlockClearEmpty>
   <TSA_WD_RoadBlockBuildTargetSet>Road-block project set ({0} tiles).</TSA_WD_RoadBlockBuildTargetSet>
   <TSA_WD_RoadBlockClearTargetSet>Road-block clear project set ({0} tiles).</TSA_WD_RoadBlockClearTargetSet>
-  <TSA_WD_RoadBlockBuildTip>Click a tile to place the first block there (no line from the outpost). Shift+click more nodes; click to confirm.</TSA_WD_RoadBlockBuildTip>
-  <TSA_WD_RoadBlockClearTip>Click a blocked tile to start clearing there. Shift+click more nodes; click to confirm.</TSA_WD_RoadBlockClearTip>
+  <TSA_WD_RoadBlockBuildTip>Click a tile to place the first block there (no line from the outpost). Shift+click more nodes; click a marker or new tile to confirm. Shift+right-click removes the last.</TSA_WD_RoadBlockBuildTip>
+  <TSA_WD_RoadBlockClearTip>Click a blocked tile to start clearing there. Shift+click more nodes; click a marker or new tile to confirm. Shift+right-click removes the last.</TSA_WD_RoadBlockClearTip>
   <TSA_WD_RoadBlockMutexSpikeTrap>Cannot start road blocks while a spike-trap project is active.</TSA_WD_RoadBlockMutexSpikeTrap>
   <TSA_WD_RoadMutexSpikeTrap>Cannot start a road project while spike traps are being built or cleared.</TSA_WD_RoadMutexSpikeTrap>
   <TSA_WD_BuildSpikeTraps>Build Traps</TSA_WD_BuildSpikeTraps>
@@ -404,8 +405,8 @@
   <TSA_WD_CancelPlayerWatchTowerDesc>Abort the Watch Tower project and destroy any crew already en route. No strength refund.</TSA_WD_CancelPlayerWatchTowerDesc>
   <TSA_WD_PlayerWatchTowerCancelled>Watch Tower project at {0} cancelled.</TSA_WD_PlayerWatchTowerCancelled>
   <TSA_WD_PlayerWatchTowerTooltip>Scouts the surrounding area in a {0} tiles radius. Cost {1} strength. About {2} days per tower (Construction skill).</TSA_WD_PlayerWatchTowerTooltip>
-  <TSA_WD_PlayerWatchTowerTooltip_NoStrength>Scouts the surrounding area in a {0} tiles radius. About {1} days per tower (Construction skill). Colony builds cost no strength.</TSA_WD_PlayerWatchTowerTooltip_NoStrength>
-  <TSA_WD_PlayerWatchTower_TargetPrompt>Click a tile within range to place a Watch Tower. Shift-click to queue several.</TSA_WD_PlayerWatchTower_TargetPrompt>
+  <TSA_WD_PlayerWatchTowerTooltip_NoStrength>Scouts the surrounding area in a {0} tiles radius. About {1} days per tower (Construction skill). Pays expedition strength from the colony pool.</TSA_WD_PlayerWatchTowerTooltip_NoStrength>
+  <TSA_WD_PlayerWatchTower_TargetPrompt>Click a tile within range to place a Watch Tower. Shift-click to queue several; click a marker to confirm. Shift+right-click removes the last.</TSA_WD_PlayerWatchTower_TargetPrompt>
   <TSA_WD_PlayerWatchTower_InvalidTile>Cannot build a Watch Tower on that tile.</TSA_WD_PlayerWatchTower_InvalidTile>
   <TSA_WD_PlayerWatchTower_TargetSet>Watch Tower project set ({0} tiles).</TSA_WD_PlayerWatchTower_TargetSet>
   <TSA_WD_Inspect_PlayerWatchTowerStatus>Watch Tower: {0}% → {1}</TSA_WD_Inspect_PlayerWatchTowerStatus>
@@ -434,7 +435,7 @@
   <TSA_WD_AT_TurretTier_Disabled>{0} (Construction {1}/{2})</TSA_WD_AT_TurretTier_Disabled>
   <TSA_WD_AT_TurretTierTooltip>Strength cost: {1}\nEst. days: {2}</TSA_WD_AT_TurretTierTooltip>
   <TSA_WD_AT_TurretTierTooltip_NoStrength>Est. days: {1}</TSA_WD_AT_TurretTierTooltip_NoStrength>
-  <TSA_WD_AT_Turret_TargetPrompt>Click a free passable tile to place an AT Turret. Shift-click to select multiple.</TSA_WD_AT_Turret_TargetPrompt>
+  <TSA_WD_AT_Turret_TargetPrompt>Click a free passable tile to place an AT Turret. Shift-click to select multiple; click a marker to confirm. Shift+right-click removes the last.</TSA_WD_AT_Turret_TargetPrompt>
   <TSA_WD_AT_Turret_TargetSet>AT Turret project set ({0} tiles).</TSA_WD_AT_Turret_TargetSet>
   <TSA_WD_AT_Turret_InvalidTile>Need a passable tile without a settlement, outpost, road block, spike trap, or existing AT Turret.</TSA_WD_AT_Turret_InvalidTile>
   <TSA_WD_BuildDecontamination>Decontamination Crew</TSA_WD_BuildDecontamination>
@@ -449,7 +450,7 @@
   <TSA_WD_DecontaminationNoPath>No land path to that tile.</TSA_WD_DecontaminationNoPath>
   <TSA_WD_DecontaminationBuildEmpty>No polluted tiles on that path to scrub.</TSA_WD_DecontaminationBuildEmpty>
   <TSA_WD_DecontaminationBuildTargetSet>Decontamination project set ({0} polluted tiles).</TSA_WD_DecontaminationBuildTargetSet>
-  <TSA_WD_DecontaminationBuildTip>Click any passable tile to start. Shift+click waypoints. Only polluted tiles on the path are scrubbed.</TSA_WD_DecontaminationBuildTip>
+  <TSA_WD_DecontaminationBuildTip>Click any passable tile to start. Shift+click waypoints; click a marker to confirm. Shift+right-click removes the last. Only polluted tiles on the path are scrubbed.</TSA_WD_DecontaminationBuildTip>
   <TSA_WD_DecontaminationKind_Disabled>{0} (Construction {1}/{2})</TSA_WD_DecontaminationKind_Disabled>
   <TSA_WD_DecontaminationTooltip>Work: {0}\nPollution scrub: -{1}pp\nEst. days/tile: {2}\nStrength cost: {3}\nMin Construction: {4}</TSA_WD_DecontaminationTooltip>
   <TSA_WD_DecontaminationTooltip_NoStrength>Work: {0}\nPollution scrub: -{1}pp\nEst. days/tile: {2}\nMin Construction: {3}</TSA_WD_DecontaminationTooltip_NoStrength>
@@ -469,8 +470,8 @@
   <TSA_WD_SpikeTrapClearEmpty>No spike traps on that path to clear.</TSA_WD_SpikeTrapClearEmpty>
   <TSA_WD_SpikeTrapBuildTargetSet>Spike-trap project set ({0} tiles).</TSA_WD_SpikeTrapBuildTargetSet>
   <TSA_WD_SpikeTrapClearTargetSet>Spike-trap clear project set ({0} tiles).</TSA_WD_SpikeTrapClearTargetSet>
-  <TSA_WD_SpikeTrapBuildTip>Click a tile to place the first spike trap there (no line from the outpost). Shift+click more nodes; click to confirm.</TSA_WD_SpikeTrapBuildTip>
-  <TSA_WD_SpikeTrapClearTip>Click a trapped tile to start clearing there. Shift+click more nodes; click to confirm.</TSA_WD_SpikeTrapClearTip>
+  <TSA_WD_SpikeTrapBuildTip>Click a tile to place the first spike trap there (no line from the outpost). Shift+click more nodes; click a marker or new tile to confirm. Shift+right-click removes the last.</TSA_WD_SpikeTrapBuildTip>
+  <TSA_WD_SpikeTrapClearTip>Click a trapped tile to start clearing there. Shift+click more nodes; click a marker or new tile to confirm. Shift+right-click removes the last.</TSA_WD_SpikeTrapClearTip>
   <TSA_WD_CapT1>Tier 1 Cap</TSA_WD_CapT1>
   <TSA_WD_CapT2>Tier 2 Cap</TSA_WD_CapT2>
   <TSA_WD_CapT3>Tier 3 Cap</TSA_WD_CapT3>
@@ -1300,9 +1301,10 @@
   <TSA_WD_RoadTargetSet>Road destination set to tile {0}.</TSA_WD_RoadTargetSet>
   <TSA_WD_RoadPathCrossesWater>Road crews cannot cross ocean or water. Pick a destination reachable by land only.</TSA_WD_RoadPathCrossesWater>
   <TSA_WD_RoadBuilderCannotCrossWater>Road construction halted: the route would cross water.</TSA_WD_RoadBuilderCannotCrossWater>
-  <TSA_WD_RoadWaypointTip>Shift+click to add a waypoint · Click to confirm destination</TSA_WD_RoadWaypointTip>
-  <TSA_WD_RoadWaypointAdded>Waypoint {0} added. Shift+click for more, or click to confirm destination.</TSA_WD_RoadWaypointAdded>
-  <TSA_WD_RoadWaypointLabel>Waypoints: {0} (Shift+click to add, click to finish)</TSA_WD_RoadWaypointLabel>
+  <TSA_WD_RoadWaypointTip>Shift+click to add a waypoint. Click a new tile or a placed marker to confirm. Shift+right-click removes the last waypoint.</TSA_WD_RoadWaypointTip>
+  <TSA_WD_RoadWaypointAdded>Waypoint {0} added. Shift+click for more, click a marker to confirm, or Shift+right-click to remove the last.</TSA_WD_RoadWaypointAdded>
+  <TSA_WD_RoadWaypointLabel>Waypoints: {0} (Shift+click add, click marker to finish, Shift+right-click undo)</TSA_WD_RoadWaypointLabel>
+  <TSA_WD_RoadWaypointRemoved>Waypoint removed ({0} remaining).</TSA_WD_RoadWaypointRemoved>
   <TSA_WD_RoadWaypointOutOfRange>That tile is beyond road construction range from the current waypoint.</TSA_WD_RoadWaypointOutOfRange>
   <TSA_WD_SelectOutpostType>Select Outpost Type</TSA_WD_SelectOutpostType>
   <TSA_WD_SelectOutpostType_Ruins>Establish Outpost on Ruins of {0}</TSA_WD_SelectOutpostType_Ruins>
@@ -1834,8 +1836,10 @@
   <TSA_WD_OutpostUpgradeImpact_AssaultShells>Assault Shells</TSA_WD_OutpostUpgradeImpact_AssaultShells>
   <TSA_WD_OutpostUpgradeImpact_AntiAir>Anti-Air</TSA_WD_OutpostUpgradeImpact_AntiAir>
   <TSA_WD_OutpostUpgradeImpact_TrenchDefenseTurrets>Trench Defense Turrets</TSA_WD_OutpostUpgradeImpact_TrenchDefenseTurrets>
+  <TSA_WD_OutpostUpgradeImpact_TrenchBuildRadius>Trench build range</TSA_WD_OutpostUpgradeImpact_TrenchBuildRadius>
   <TSA_WD_OutpostUpgradeImpact_Decontamination>Decontamination</TSA_WD_OutpostUpgradeImpact_Decontamination>
   <TSA_WD_OutpostUpgrades_BenefitTrenchDefenseTurrets>Adds turrets to trench defense maps</TSA_WD_OutpostUpgrades_BenefitTrenchDefenseTurrets>
+  <TSA_WD_OutpostUpgrades_BenefitTrenchBuildRadius>+{0} trench build range</TSA_WD_OutpostUpgrades_BenefitTrenchBuildRadius>
   <TSA_WD_OutpostUpgradeImpact_ResearchEfficiency>Research Efficiency</TSA_WD_OutpostUpgradeImpact_ResearchEfficiency>
   <TSA_WD_OutpostUpgradeImpact_ProductionEfficiency>Production Output</TSA_WD_OutpostUpgradeImpact_ProductionEfficiency>
   <TSA_WD_OutpostUpgradeImpact_WarehouseAura>Warehouse Aura</TSA_WD_OutpostUpgradeImpact_WarehouseAura>
@@ -2491,13 +2495,13 @@
 
   <!-- Trench defenses — action labels: Title Case + singular (match Build Road / Cancel Road Construction) -->
   <TSA_WD_BuildTrench>Build Trench</TSA_WD_BuildTrench>
-  <TSA_WD_BuildTrenchDesc>Dig trench arms from this outpost (max {0} tiles). Costs {1} wood per segment. Cross roads on a shared tile using any other edge. Click to dig or reconnect your own arms (loops OK). Shift+click waypoints. Hostile columns on your trenches open a defense choice.</TSA_WD_BuildTrenchDesc>
-  <TSA_WD_Trench_OutpostOnly>Trenches can only be built from player outposts.</TSA_WD_Trench_OutpostOnly>
-  <TSA_WD_Trench_WaypointTip>Click to dig, extend, branch, or reconnect. Shift+click adds waypoints.</TSA_WD_Trench_WaypointTip>
-  <TSA_WD_Trench_WaypointAdded>Waypoint {0} added. Shift+click for more, or click to confirm destination.</TSA_WD_Trench_WaypointAdded>
+  <TSA_WD_BuildTrenchDesc>Dig trench arms from this outpost or the player colony (max {0} tiles). Costs {1} wood per segment. Cross roads on a shared tile using any other edge. Click to dig or reconnect your own arms (loops OK). Shift+click waypoints. Hostile columns on your trenches open a defense choice.</TSA_WD_BuildTrenchDesc>
+  <TSA_WD_Trench_OutpostOnly>Trenches can only be built from player outposts or the player colony.</TSA_WD_Trench_OutpostOnly>
+  <TSA_WD_Trench_WaypointTip>Click to dig, extend, branch, or reconnect. Shift+click adds waypoints; click a marker to confirm. Shift+right-click removes the last.</TSA_WD_Trench_WaypointTip>
+  <TSA_WD_Trench_WaypointAdded>Waypoint {0} added. Shift+click for more, click a marker to confirm, or Shift+right-click to remove the last.</TSA_WD_Trench_WaypointAdded>
   <TSA_WD_Trench_TipSelected>Trench point selected. Click an empty tile to extend or branch, or another of your trench tiles to reconnect.</TSA_WD_Trench_TipSelected>
   <TSA_WD_Trench_NeedNewDig>Pick an empty tile to dig, or another of your trench tiles to reconnect.</TSA_WD_Trench_NeedNewDig>
-  <TSA_WD_Trench_WaypointLabel>Waypoints: {0} (Shift+click to add, click to finish)</TSA_WD_Trench_WaypointLabel>
+  <TSA_WD_Trench_WaypointLabel>Waypoints: {0} (Shift+click add, click marker to finish, Shift+right-click undo)</TSA_WD_Trench_WaypointLabel>
   <TSA_WD_Trench_NoLoop>Cannot reuse that tile as a waypoint on this path.</TSA_WD_Trench_NoLoop>
   <TSA_WD_Trench_NoOverlap>Cannot dig into another site's trench.</TSA_WD_Trench_NoOverlap>
   <TSA_WD_RemoveTrench>Remove Trench</TSA_WD_RemoveTrench>

@@ -495,6 +495,7 @@ namespace TSA_WorldDomination
         public const WdThreatStageGate DefGateThreatAmbush = WdThreatStageGate.FromMid;
         public const WdThreatStageGate DefGateThreatT4MortarVsPlayer = WdThreatStageGate.FromMid;
         public const WdThreatStageGate DefGateThreatT4AntiAirVsPlayer = WdThreatStageGate.FromMid;
+        public const WdThreatStageGate DefGateThreatDropPodRaidVsPlayer = WdThreatStageGate.FromMid;
         public const WdThreatStageGate DefGateThreatVanguard = WdThreatStageGate.FromMid;
         public const WdThreatStageGate DefGateThreatInvasion = WdThreatStageGate.FromLate;
         public const WdThreatStageGate DefGateThreatDesperation = WdThreatStageGate.Always;
@@ -547,8 +548,8 @@ namespace TSA_WorldDomination
         public const float DefSettlementIntelBurnedHiddenStrengthPct = 0.75f;
         public const float DefSettlementIntelGotBurnedDays = 10f;
         public const float DefSettlementIntelBurnTriggerRatio = 1.25f;
-        public const float DefSettlementIntelScoutStrengthMin = 500f;
-        public const float DefSettlementIntelScoutStrengthMax = 700f;
+        public const float DefSettlementIntelScoutStrengthMin = 80f;
+        public const float DefSettlementIntelScoutStrengthMax = 80f;
         public const float DefSettlementIntelScoutCooldownDays = 3f;
         public const float DefSettlementIntelScoutCrackFallChance = 0.70f;
         public const float DefWeightScout = 50f;
@@ -1493,6 +1494,8 @@ namespace TSA_WorldDomination
         public const float DefRapidResponseTicksPerMoveMultiplier = 0.75f;
         /// <summary>Max world-tile range for automatic Rapid Response virtual counter-caravans.</summary>
         public const float DefRapidResponseAutoInterceptRange = 25f;
+        /// <summary>Tiles from the defended site where a late RR intercept still contributes instead of abort-refund.</summary>
+        public const float DefRapidResponseLateAssistRadiusTiles = 3f;
         /// <summary>Max world-tile range for manual Rapid Response drop-pod pawn dispatch.</summary>
         public const float DefRapidResponseDropPodRange = 35f;
         /// <summary>World ticks per tile for ballistic drop-pod travelers (raids/deliveries; lower = faster). Matches <see cref="WorldActions_Traveler.DropPodTicksPerMove"/>.</summary>
@@ -1697,6 +1700,7 @@ namespace TSA_WorldDomination
         public WdThreatStageGate gateThreatAmbush = DefGateThreatAmbush;
         public WdThreatStageGate gateThreatT4MortarVsPlayer = DefGateThreatT4MortarVsPlayer;
         public WdThreatStageGate gateThreatT4AntiAirVsPlayer = DefGateThreatT4AntiAirVsPlayer;
+        public WdThreatStageGate gateThreatDropPodRaidVsPlayer = DefGateThreatDropPodRaidVsPlayer;
         public WdThreatStageGate gateThreatVanguard = DefGateThreatVanguard;
         public WdThreatStageGate gateThreatInvasion = DefGateThreatInvasion;
         public WdThreatStageGate gateThreatDesperation = DefGateThreatDesperation;
@@ -2559,6 +2563,7 @@ namespace TSA_WorldDomination
         public float rapidResponseOffensiveRecoveryBonus = DefRapidResponseOffensiveRecoveryBonus;
         public float rapidResponseTicksPerMoveMultiplier = DefRapidResponseTicksPerMoveMultiplier;
         public float rapidResponseAutoInterceptRange = DefRapidResponseAutoInterceptRange;
+        public float rapidResponseLateAssistRadiusTiles = DefRapidResponseLateAssistRadiusTiles;
         /// <summary>
         /// Legacy ModSettings field. Still scribed for save compatibility; unused (drop-pod range is unlimited).
         /// </summary>
@@ -3118,6 +3123,7 @@ namespace TSA_WorldDomination
             Scribe_Values.Look(ref gateThreatAmbush, "gateThreatAmbush", DefGateThreatAmbush);
             Scribe_Values.Look(ref gateThreatT4MortarVsPlayer, "gateThreatT4MortarVsPlayer", DefGateThreatT4MortarVsPlayer);
             Scribe_Values.Look(ref gateThreatT4AntiAirVsPlayer, "gateThreatT4AntiAirVsPlayer", DefGateThreatT4AntiAirVsPlayer);
+            Scribe_Values.Look(ref gateThreatDropPodRaidVsPlayer, "gateThreatDropPodRaidVsPlayer", DefGateThreatDropPodRaidVsPlayer);
             Scribe_Values.Look(ref gateThreatVanguard, "gateThreatVanguard", DefGateThreatVanguard);
             Scribe_Values.Look(ref gateThreatInvasion, "gateThreatInvasion", DefGateThreatInvasion);
             Scribe_Values.Look(ref gateThreatDesperation, "gateThreatDesperation", DefGateThreatDesperation);
@@ -3901,6 +3907,7 @@ namespace TSA_WorldDomination
             Scribe_Values.Look(ref rapidResponseOffensiveRecoveryBonus, "rapidResponseOffensiveRecoveryBonus", DefRapidResponseOffensiveRecoveryBonus);
             Scribe_Values.Look(ref rapidResponseTicksPerMoveMultiplier, "rapidResponseTicksPerMoveMultiplier", DefRapidResponseTicksPerMoveMultiplier);
             Scribe_Values.Look(ref rapidResponseAutoInterceptRange, "rapidResponseAutoInterceptRange", DefRapidResponseAutoInterceptRange);
+            Scribe_Values.Look(ref rapidResponseLateAssistRadiusTiles, "rapidResponseLateAssistRadiusTiles", DefRapidResponseLateAssistRadiusTiles);
             Scribe_Values.Look(ref rapidResponseDropPodRange, "rapidResponseDropPodRange", DefRapidResponseDropPodRange);
             Scribe_Values.Look(ref dropPodTicksPerMove, "dropPodTicksPerMove", DefDropPodTicksPerMove);
             Scribe_Values.Look(ref walkingTravelerTicksPerMove, "walkingTravelerTicksPerMove", DefWalkingTravelerTicksPerMove);
@@ -4424,6 +4431,7 @@ namespace TSA_WorldDomination
                 && Approx(lateGameGarrisonBoostPct, garrison)
                 && gateThreatT4MortarVsPlayer == DifficultyPresetThreatGate(preset)
                 && gateThreatT4AntiAirVsPlayer == DifficultyPresetThreatGate(preset)
+                && gateThreatDropPodRaidVsPlayer == DifficultyPresetThreatGate(preset)
                 && gateThreatToO == DifficultyPresetThreatGate(preset)
                 && gateThreatMaraud == DifficultyPresetThreatGate(preset)
                 && gateThreatAmbush == DifficultyPresetThreatGate(preset)
@@ -4699,6 +4707,7 @@ namespace TSA_WorldDomination
             rapidResponseOffensiveStrengthBonus = DefRapidResponseOffensiveStrengthBonus;
             rapidResponseOffensiveRecoveryBonus = DefRapidResponseOffensiveRecoveryBonus;
             rapidResponseAutoInterceptRange = DefRapidResponseAutoInterceptRange;
+            rapidResponseLateAssistRadiusTiles = DefRapidResponseLateAssistRadiusTiles;
             rapidResponseDropPodRange = DefRapidResponseDropPodRange;
         }
 
@@ -5370,15 +5379,18 @@ namespace TSA_WorldDomination
             intelTravelerMaxLosT3 = Mathf.Max(intelTravelerMaxLosT2, intelTravelerMaxLosT3);
             intelTravelerMaxLosT4 = Mathf.Max(intelTravelerMaxLosT3, intelTravelerMaxLosT4);
 
-            // Soft bump: legacy Def ladder 100/400 (and scout 100–200) → 500/750 (scout 500–700).
+            // Soft bump: legacy Def ladder 100/400 → 500/750.
             if (Mathf.Approximately(intelTravelerStrengthT2, 100f))
             {
                 intelTravelerStrengthT2 = DefIntelTravelerStrengthT2;
                 if (Mathf.Approximately(intelTravelerStrengthT3, 400f))
                     intelTravelerStrengthT3 = DefIntelTravelerStrengthT3;
             }
-            if (Mathf.Approximately(settlementIntelScoutStrengthMin, 100f)
-                && Mathf.Approximately(settlementIntelScoutStrengthMax, 200f))
+            // Scouts 80: legacy defaults 100–200 and 500–700 move to the current default; custom values stay.
+            if ((Mathf.Approximately(settlementIntelScoutStrengthMin, 100f)
+                    && Mathf.Approximately(settlementIntelScoutStrengthMax, 200f))
+                || (Mathf.Approximately(settlementIntelScoutStrengthMin, 500f)
+                    && Mathf.Approximately(settlementIntelScoutStrengthMax, 700f)))
             {
                 settlementIntelScoutStrengthMin = DefSettlementIntelScoutStrengthMin;
                 settlementIntelScoutStrengthMax = DefSettlementIntelScoutStrengthMax;
@@ -5388,10 +5400,7 @@ namespace TSA_WorldDomination
             intelTravelerStrengthT3 = Mathf.Max(intelTravelerStrengthT2 + 1f, intelTravelerStrengthT3);
             intelTravelerStrengthT4 = Mathf.Max(intelTravelerStrengthT3 + 1f, intelTravelerStrengthT4);
 
-            if (settlementIntelScoutStrengthMax < settlementIntelScoutStrengthMin)
-                settlementIntelScoutStrengthMax = settlementIntelScoutStrengthMin;
-            if (settlementIntelScoutStrengthMin < intelTravelerStrengthT2)
-                settlementIntelScoutStrengthMin = intelTravelerStrengthT2;
+            settlementIntelScoutStrengthMin = Mathf.Max(1f, settlementIntelScoutStrengthMin);
             if (settlementIntelScoutStrengthMax < settlementIntelScoutStrengthMin)
                 settlementIntelScoutStrengthMax = settlementIntelScoutStrengthMin;
 
@@ -5455,6 +5464,7 @@ namespace TSA_WorldDomination
             gateThreatAmbush = DefGateThreatAmbush;
             gateThreatT4MortarVsPlayer = DefGateThreatT4MortarVsPlayer;
             gateThreatT4AntiAirVsPlayer = DefGateThreatT4AntiAirVsPlayer;
+            gateThreatDropPodRaidVsPlayer = DefGateThreatDropPodRaidVsPlayer;
             gateThreatVanguard = DefGateThreatVanguard;
             gateThreatInvasion = DefGateThreatInvasion;
             gateThreatDesperation = DefGateThreatDesperation;
@@ -5844,6 +5854,7 @@ namespace TSA_WorldDomination
             gateThreatOpportunity = g;
             gateThreatT4MortarVsPlayer = g;
             gateThreatT4AntiAirVsPlayer = g;
+            gateThreatDropPodRaidVsPlayer = g;
             gateThreatVanguard = g;
             gateThreatInvasion = g;
             // Strategy on Settlement Loss gate is player-controlled; difficulty presets do not touch it.

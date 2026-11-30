@@ -10,7 +10,7 @@ using Verse;
 namespace TSA_WorldDomination
 {
     /// <summary>
-    /// Instant full-planet black cover while a View World as FoW mesh is rebuilding.
+    /// Instant full-planet black cover while the FoW mesh is rebuilding.
     /// </summary>
     [StaticConstructorOnStartup]
     public class WD_WorldLayer_FowBlackout : WorldDrawLayer

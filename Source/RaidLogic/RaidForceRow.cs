@@ -102,8 +102,9 @@ namespace TSA_WorldDomination
                 WorldObject wo = fullDefList[i];
                 if (wo == null) continue;
                 float b = before != null && before.TryGetValue(wo, out float beforeVal) ? beforeVal : 0f;
-                var woComp = wo.GetComponent<CompViralSpread>();
-                float a = (won && wo == target) ? 0f : (woComp?.GetTotalLocalDefensePower() ?? 0f);
+                float a = (won && wo == target)
+                    ? 0f
+                    : RapidResponseLateAssistUtility.StrengthForLog(wo);
                 string tip = "TSA_WD_OfCurrentStrength".Translate(b.ToString("F0")) + " → " + "TSA_WD_StrengthAfter".Translate(a.ToString("F0"));
                 list.Add(new RaidForceLogRow
                 {

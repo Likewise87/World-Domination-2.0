@@ -103,6 +103,7 @@ namespace TSA_WorldDomination
         public static float GetGarrisonRetainFloor(CompViralSpread comp, WorldDominationSettings seth)
         {
             if (comp == null || seth == null) return 0f;
+            if (ColonyStrengthPool.IsColony(comp)) return ColonyStrengthPool.GetRetainFloor(comp, seth);
             float max = comp.GetMaxOffensiveStrength();
             if (max <= 0f || float.IsInfinity(max)) return 0f;
             return max * Mathf.Clamp01(seth.garrisonRetainPct);
@@ -115,6 +116,7 @@ namespace TSA_WorldDomination
         public static float GetAvailableRaidStrength(CompViralSpread comp, WorldDominationSettings seth)
         {
             if (comp == null) return 0f;
+            if (ColonyStrengthPool.IsColony(comp)) return ColonyStrengthPool.GetAvailableLeavingGarrison(comp, seth);
             float retainFloor = GetGarrisonRetainFloor(comp, seth);
             return Mathf.Max(0f, comp.strength - retainFloor);
         }
@@ -126,18 +128,18 @@ namespace TSA_WorldDomination
         public static bool CanAffordExpeditionLeavingGarrison(CompViralSpread comp, float cost, WorldDominationSettings seth = null)
         {
             if (comp == null || cost <= 0f) return false;
-            if (ColonyWorldBuildUtility.WaivesExpeditionStrength(comp)) return true;
             seth ??= WorldDominationMod.settings;
-            if (seth == null) return comp.strength + 0.01f >= cost;
+            if (seth == null) return GetCurrentPoolStrength(comp) + 0.01f >= cost;
             return GetAvailableRaidStrength(comp, seth) + 0.01f >= cost;
         }
 
-        /// <summary>Pay expedition strength, or no-op when colony world-build waives the cost.</summary>
+        /// <summary>Pay expedition strength from the actor pool (outpost / NPC offense, or the player colony pool).</summary>
         public static bool TryConsumeExpeditionStrength(CompViralSpread comp, float cost, WorldDominationSettings seth = null)
         {
             if (comp == null || cost <= 0f) return false;
-            if (ColonyWorldBuildUtility.WaivesExpeditionStrength(comp)) return true;
             if (!CanAffordExpeditionLeavingGarrison(comp, cost, seth)) return false;
+            if (ColonyStrengthPool.IsColony(comp))
+                return ColonyStrengthPool.TryConsume(comp, cost);
             comp.strength = Mathf.Max(0f, comp.strength - cost);
             comp.CheckTierUpdate(false);
             return true;
@@ -146,8 +148,26 @@ namespace TSA_WorldDomination
         public static void RefundExpeditionStrength(CompViralSpread comp, float cost)
         {
             if (comp == null || cost <= 0f) return;
-            if (ColonyWorldBuildUtility.WaivesExpeditionStrength(comp)) return;
             comp.AddStrength(cost);
+        }
+
+        /// <summary>Current spendable pool before retain floor: colony pool for the player colony, else offensive strength.</summary>
+        public static float GetCurrentPoolStrength(CompViralSpread comp)
+        {
+            if (comp == null) return 0f;
+            return ColonyStrengthPool.IsColony(comp) ? ColonyStrengthPool.GetCurrent(comp) : Mathf.Max(0f, comp.strength);
+        }
+
+        /// <summary>Raw consume without retain floor (decontamination, scouts). Colony uses its pool.</summary>
+        public static bool TryConsumeRawStrength(CompViralSpread comp, float cost)
+        {
+            if (comp == null) return false;
+            if (cost <= 0f) return true;
+            if (ColonyStrengthPool.IsColony(comp))
+                return ColonyStrengthPool.TryConsume(comp, cost);
+            if (comp.strength + 0.01f < cost) return false;
+            comp.strength = Mathf.Max(0f, comp.strength - cost);
+            return true;
         }
 
         /// <summary>How many fixed-cost expeditions fit in available (above-garrison) strength.</summary>
@@ -155,7 +175,7 @@ namespace TSA_WorldDomination
         {
             if (comp == null || costNeeded <= 0.01f) return 0;
             seth ??= WorldDominationMod.settings;
-            float available = seth != null ? GetAvailableRaidStrength(comp, seth) : Mathf.Max(0f, comp.strength);
+            float available = seth != null ? GetAvailableRaidStrength(comp, seth) : GetCurrentPoolStrength(comp);
             return Mathf.Max(0, Mathf.FloorToInt((available + 0.01f) / costNeeded));
         }
 

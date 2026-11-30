@@ -5,7 +5,10 @@ using Verse;
 
 namespace TSA_WorldDomination
 {
-    /// <summary>Hover ShowAllyRadius + AttackRadius on NPC settlements; sight-only on player colonies (outposts wire their own).</summary>
+    /// <summary>
+    /// Ally-pull radius on NPC settlements and the player colony; AttackRadius on NPCs only.
+    /// Player colony also gets sight hover. Outposts wire AllyRadius via their own gizmos.
+    /// </summary>
     public static class Patch_SettlementAllyRadiusGizmo
     {
         public static IEnumerable<Gizmo> GetGizmos(Settlement settlement)
@@ -17,6 +20,9 @@ namespace TSA_WorldDomination
 
             if (settlement.Faction.IsPlayer)
             {
+                // Same ally-pull disk used when collecting support outposts for colony trench defense.
+                foreach (var g in AllyRadiusGizmo.Get(settlement))
+                    yield return g;
                 foreach (var g in RadiusHoverGizmos.GetSightForPlayerColony(settlement))
                     yield return g;
                 yield break;

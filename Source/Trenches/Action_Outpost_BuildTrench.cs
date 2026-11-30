@@ -28,8 +28,7 @@ namespace TSA_WorldDomination
 
         public static IEnumerable<Gizmo> GetGizmos(WorldObject actor)
         {
-            // Player trenches are outpost-only (NPC Settlements may own later).
-            if (actor is not WorldObject_WD_Outpost || actor.Faction != Faction.OfPlayer) yield break;
+            if (!WorldComponent_WdTrenches.IsEligiblePlayerTrenchOwner(actor)) yield break;
             var comp = actor.GetComponent<CompViralSpread>();
             if (comp == null || comp.trenchTargetTile == -1) yield break;
 
@@ -52,7 +51,7 @@ namespace TSA_WorldDomination
         public static FloatMenuOption MakeBuildMenuOption(WorldObject actor, CompViralSpread comp)
         {
             Texture2D icon = BuildIcon;
-            if (actor is not WorldObject_WD_Outpost)
+            if (!WorldComponent_WdTrenches.IsEligiblePlayerTrenchOwner(actor))
             {
                 return new FloatMenuOption("TSA_WD_BuildTrench".Translate(), null, icon, Color.cyan)
                 {
@@ -90,7 +89,7 @@ namespace TSA_WorldDomination
                 Color.cyan)
             {
                 tooltip = "TSA_WD_BuildTrenchDesc".Translate(
-                    WorldComponent_WdTrenches.MaxBuildRadiusTiles.ToString(),
+                    WorldComponent_WdTrenches.GetMaxBuildRadiusTiles(actor).ToString(),
                     WorldComponent_WdTrenches.WoodPerSegment.ToString())
             };
             // Top-level row shows wood-per-segment cost icons (same gate pattern as road/block kinds).
@@ -106,7 +105,7 @@ namespace TSA_WorldDomination
         public static FloatMenuOption MakeRemoveMenuOption(WorldObject actor, CompViralSpread comp)
         {
             Texture2D icon = RemoveIcon;
-            if (actor is not WorldObject_WD_Outpost)
+            if (!WorldComponent_WdTrenches.IsEligiblePlayerTrenchOwner(actor))
             {
                 return new FloatMenuOption("TSA_WD_RemoveTrench".Translate(), null, icon, Color.white)
                 {
@@ -150,7 +149,7 @@ namespace TSA_WorldDomination
         public static FloatMenuOption MakeClearAllMenuOption(WorldObject actor, CompViralSpread comp)
         {
             Texture2D icon = RemoveIcon;
-            if (actor is not WorldObject_WD_Outpost)
+            if (!WorldComponent_WdTrenches.IsEligiblePlayerTrenchOwner(actor))
             {
                 return new FloatMenuOption("TSA_WD_ClearAllTrenches".Translate(), null, icon, Color.white)
                 {
@@ -212,10 +211,10 @@ namespace TSA_WorldDomination
 
         private static void StartClearTargeting(WorldObject actor, CompViralSpread comp)
         {
-            if (actor is not WorldObject_WD_Outpost) return;
+            if (!WorldComponent_WdTrenches.IsEligiblePlayerTrenchOwner(actor)) return;
             CameraJumper.TryJump(actor.Tile);
 
-            float range = WorldComponent_WdTrenches.MaxBuildRadiusTiles;
+            float range = WorldComponent_WdTrenches.GetMaxBuildRadiusTiles(actor);
             PlanetLayer layer = PlanetSurfaceWorldActions.LayerOf(actor);
             int hubTile = actor.Tile.tileId;
             var trenches = WorldComponent_WdTrenches.Get();
@@ -317,10 +316,10 @@ namespace TSA_WorldDomination
 
         private static void StartTargeting(WorldObject actor, CompViralSpread comp, bool clearing)
         {
-            if (actor is not WorldObject_WD_Outpost) return;
+            if (!WorldComponent_WdTrenches.IsEligiblePlayerTrenchOwner(actor)) return;
             CameraJumper.TryJump(actor.Tile);
 
-            float range = WorldComponent_WdTrenches.MaxBuildRadiusTiles;
+            float range = WorldComponent_WdTrenches.GetMaxBuildRadiusTiles(actor);
             PlanetLayer layer = PlanetSurfaceWorldActions.LayerOf(actor);
             int hubTile = actor.Tile.tileId;
 
@@ -336,13 +335,72 @@ namespace TSA_WorldDomination
             bool InRange(int tile) =>
                 Find.WorldGrid.ApproxDistanceInTiles(actor.Tile, new PlanetTile(tile)) <= range + 0.01f;
 
+            void RefreshAfterSessionChange()
+            {
+                previewMouseTile = int.MinValue;
+                previewLeg = null;
+                if (waypoints.Count == 0)
+                {
+                    committedPath = null;
+                    return;
+                }
+                var probe = new List<int>();
+                committedPath = WorldActions_Trenches.TryBuildTrenchPath(
+                    actor, waypoints[waypoints.Count - 1], waypoints.GetRange(0, waypoints.Count - 1), probe)
+                    ? probe
+                    : null;
+            }
+
+            bool TryCommitToDest(int destTile, List<int> pathWaypoints)
+            {
+                var path = new List<int>();
+                if (!WorldActions_Trenches.TryBuildTrenchPath(actor, destTile, pathWaypoints, path, out string failReason)
+                    || path.Count < 2)
+                {
+                    Messages.Message(
+                        failReason.NullOrEmpty() ? "TSA_WD_Trench_InvalidPath".Translate() : failReason,
+                        MessageTypeDefOf.RejectInput,
+                        false);
+                    return false;
+                }
+
+                if (!WorldActions_Trenches.PathHasNewDig(path))
+                {
+                    Messages.Message("TSA_WD_Trench_NeedNewDig".Translate(), MessageTypeDefOf.RejectInput, false);
+                    return false;
+                }
+
+                comp.trenchIsClearing = false;
+                comp.trenchTargetTile = destTile;
+                comp.trenchProgress = 0f;
+                comp.trenchTargetName = destTile.ToString();
+                comp.cachedTrenchPathTiles ??= new List<int>();
+                comp.cachedTrenchPathTiles.Clear();
+                comp.cachedTrenchPathTiles.AddRange(path);
+                comp.trenchWaypointTiles ??= new List<int>();
+                comp.trenchWaypointTiles.Clear();
+                comp.trenchWaypointTiles.AddRange(pathWaypoints);
+                Messages.Message(
+                    "TSA_WD_Trench_BuildStarted".Translate(actor.LabelCap),
+                    actor,
+                    MessageTypeDefOf.NeutralEvent);
+                return true;
+            }
+
             Find.WorldTargeter.BeginTargeting(
                 target =>
                 {
                     if (target.Tile < 0) return false;
                     int tile = target.Tile.tileId;
                     if (tile == hubTile) return false;
-                    if (tile == LastAnchor()) return false;
+
+                    // Session markers first: LMB confirms current polyline ending at last waypoint.
+                    if (waypoints.Count > 0 && waypoints.Contains(tile))
+                    {
+                        int dest = waypoints[waypoints.Count - 1];
+                        var prior = waypoints.GetRange(0, waypoints.Count - 1);
+                        return TryCommitToDest(dest, prior);
+                    }
 
                     bool shift = Event.current != null && Event.current.shift;
                     if (!InRange(tile))
@@ -405,21 +463,7 @@ namespace TSA_WorldDomination
                         return false;
                     }
 
-                    comp.trenchIsClearing = false;
-                    comp.trenchTargetTile = tile;
-                    comp.trenchProgress = 0f;
-                    comp.trenchTargetName = tile.ToString();
-                    comp.cachedTrenchPathTiles ??= new List<int>();
-                    comp.cachedTrenchPathTiles.Clear();
-                    comp.cachedTrenchPathTiles.AddRange(path);
-                    comp.trenchWaypointTiles ??= new List<int>();
-                    comp.trenchWaypointTiles.Clear();
-                    comp.trenchWaypointTiles.AddRange(waypoints);
-                    Messages.Message(
-                        "TSA_WD_Trench_BuildStarted".Translate(actor.LabelCap),
-                        actor,
-                        MessageTypeDefOf.NeutralEvent);
-                    return true;
+                    return TryCommitToDest(tile, new List<int>(waypoints));
                 },
                 true,
                 BuildIcon,
@@ -469,12 +513,16 @@ namespace TSA_WorldDomination
                 {
                     if (!target.IsValid || target.Tile < 0) return false;
                     int tile = target.Tile.tileId;
-                    if (tile == hubTile || tile == LastAnchor()) return false;
+                    if (tile == hubTile) return false;
+                    if (waypoints.Count > 0 && waypoints.Contains(tile))
+                        return true;
+                    if (tile == LastAnchor()) return false;
                     if (!InRange(tile)) return false;
                     PlanetTile pTile = new PlanetTile(tile, layer);
                     if (Find.World.Impassable(pTile)) return false;
                     return true;
                 });
+            WdWorldTargeterWaypointSession.Bind(waypoints, RefreshAfterSessionChange);
         }
 
         /// <summary>Owned trench tile that can extend / branch (under MaxArmDegree).</summary>
@@ -495,7 +543,7 @@ namespace TSA_WorldDomination
             var comp = worldObject.GetComponent<CompViralSpread>();
             if (comp == null || !WorldActions_Trenches.HasActiveTrenchProject(comp)) return;
 
-            if (worldObject.Faction != Faction.OfPlayer || worldObject is not WorldObject_WD_Outpost) return;
+            if (!WorldComponent_WdTrenches.IsEligiblePlayerTrenchOwner(worldObject)) return;
 
             if (comp.cachedTrenchPathTiles != null && comp.cachedTrenchPathTiles.Count > 0)
             {

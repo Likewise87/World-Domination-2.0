@@ -480,7 +480,8 @@
   <TSA_WD_GiftSettlement_TargetGone>该定居点已不存在。</TSA_WD_GiftSettlement_TargetGone>
   <TSA_WD_GiftSettlement_BadRelation>你必须与所有者为盟友或中立关系。</TSA_WD_GiftSettlement_BadRelation>
   <TSA_WD_GiftSettlement_CompletedLetterLabel>礼物已送达</TSA_WD_GiftSettlement_CompletedLetterLabel>
-  <TSA_WD_GiftSettlement_CompletedLetterText>你的礼物已送达 {0}（{1}）。交付了价值 {2} 银的货物。</TSA_WD_GiftSettlement_CompletedLetterText>
+  <TSA_WD_GiftSettlement_CompletedLetterText>你的礼物已送达 {0}（{1}）。交付了价值 {2} 银的货物。与 {1} 的好感：{3}。</TSA_WD_GiftSettlement_CompletedLetterText>
+  <TSA_WD_GiftSettlement_CompletedLetterAllegiance>与 {0} 的同盟关系从 {1} 变为 {2}。</TSA_WD_GiftSettlement_CompletedLetterAllegiance>
   <TSA_WD_GiftSettlement_AbortLetterLabel>送礼商队失败</TSA_WD_GiftSettlement_AbortLetterLabel>
   <TSA_WD_GiftSettlement_AbortLetterText>向 {0} 的送礼未能完成。</TSA_WD_GiftSettlement_AbortLetterText>
   <TSA_WD_GiftSettlement_AbortLetterTextLost>前往 {0} 的送礼商队被摧毁。货物已丢失。</TSA_WD_GiftSettlement_AbortLetterTextLost>

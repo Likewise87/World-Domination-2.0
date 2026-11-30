@@ -13,8 +13,8 @@ namespace TSA_WorldDomination
         public const int SuccessGoodwill = 10;
 
         /// <summary>Inclusive range of in-game days after colony start before the quest may be offered.</summary>
-        public const int OfferAfterMinDays = 2;
-        public const int OfferAfterMaxDays = 5;
+        public const int OfferAfterMinDays = 8;
+        public const int OfferAfterMaxDays = 12;
 
         public static bool IsSettingEnabled()
         {

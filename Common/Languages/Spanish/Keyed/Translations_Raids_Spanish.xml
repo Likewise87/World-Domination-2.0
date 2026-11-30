@@ -31,6 +31,9 @@
   <TSA_WD_InterceptionFailed>Enfrentamiento de caravanas perdido. {0} ha roto el combate y sigue con su misión.</TSA_WD_InterceptionFailed>
   <TSA_WD_InterceptionFled>Enfrentamiento de caravanas perdido: tu caravana huyó. {0} sigue con su misión.</TSA_WD_InterceptionFled>
   <TSA_WD_InterceptionVictory>¡Enfrentamiento de caravanas ganado! Las fuerzas hostiles han sido eliminadas y su misión ha terminado.</TSA_WD_InterceptionVictory>
+  <TSA_WD_ColonyTrenchClashFailed>Combate en trincheras de la colonia perdido. {0} ha roto el combate y sigue con su misión.</TSA_WD_ColonyTrenchClashFailed>
+  <TSA_WD_ColonyTrenchClashFled>Combate en trincheras de la colonia perdido. Tu fuerza huyó. {0} sigue con su misión.</TSA_WD_ColonyTrenchClashFled>
+  <TSA_WD_ColonyTrenchClashVictory>¡Combate en trincheras de la colonia ganado! Las fuerzas hostiles han sido eliminadas y su misión ha terminado.</TSA_WD_ColonyTrenchClashVictory>
   <TSA_WD_CampClashFailed>Defensa del campamento perdida. {0} ha roto el combate y sigue con su misión.</TSA_WD_CampClashFailed>
   <TSA_WD_CampClashFled>Defensa del campamento perdida. Tu fuerza huyó. {0} sigue con su misión.</TSA_WD_CampClashFled>
   <TSA_WD_CampClashVictory>¡Defensa del campamento ganada! Las fuerzas hostiles han sido eliminadas y su misión ha terminado.</TSA_WD_CampClashVictory>
@@ -48,7 +51,10 @@
   <TSA_WD_OutpostDefense_DefenderRatioTip>Fuerza relativa de tus fuerzas defensoras frente a las atacantes.</TSA_WD_OutpostDefense_DefenderRatioTip>
   <TSA_WD_OutpostDefense_FrozenDuringManualDefense>Esta avanzadilla está bloqueada mientras hay una defensa manual en curso.</TSA_WD_OutpostDefense_FrozenDuringManualDefense>
   <TSA_WD_OutpostDefense_JoinBattle>Unirse a la defensa</TSA_WD_OutpostDefense_JoinBattle>
+  <TSA_WD_OutpostDefense_JoinBattleAtTile>Unirse a la defensa (casilla {0})</TSA_WD_OutpostDefense_JoinBattleAtTile>
   <TSA_WD_OutpostDefense_JoinBattleDesc>Entra en el campo de batalla temporal que defiende {0}. Los combatientes extra vuelven como caravana al terminar la batalla.</TSA_WD_OutpostDefense_JoinBattleDesc>
+  <TSA_WD_OutpostDefense_FightDisabledSameArm>Ya hay un combate en curso en este brazo de trinchera. Resuelve automáticamente o déjalos pasar.</TSA_WD_OutpostDefense_FightDisabledSameArm>
+  <TSA_WD_OutpostDefense_TrenchLossResumed>{0} perdió una pelea de trinchera, pero otras defensas siguen activas. {1} continúa hacia el puesto.</TSA_WD_OutpostDefense_TrenchLossResumed>
   <TSA_WD_OutpostDefense_DefenderWinChance>Probabilidad de defensa exitosa: {0}</TSA_WD_OutpostDefense_DefenderWinChance>
   <TSA_WD_OutpostDefense_GoToOutpost>Ir a la avanzadilla</TSA_WD_OutpostDefense_GoToOutpost>
   <TSA_WD_OutpostDefense_ViewDefenders>Ver defensores</TSA_WD_OutpostDefense_ViewDefenders>
@@ -61,23 +67,76 @@
   <TSA_WD_OutpostDefense_NoEquipmentIcons>Sin objetos equipados</TSA_WD_OutpostDefense_NoEquipmentIcons>
   <TSA_WD_OutpostDefense_AutoResolve>Resolver automáticamente</TSA_WD_OutpostDefense_AutoResolve>
   <TSA_WD_OutpostDefense_FightManually>Combatir manualmente</TSA_WD_OutpostDefense_FightManually>
+  <TSA_WD_OutpostDefense_DeployNeedFightersTip>Selecciona al menos un combatiente del sitio defendido o de un puesto de apoyo.</TSA_WD_OutpostDefense_DeployNeedFightersTip>
   <TSA_WD_OutpostDefense_TrenchTitle>Enemigo en tus trincheras</TSA_WD_OutpostDefense_TrenchTitle>
   <TSA_WD_OutpostDefense_TrenchText>Una caravana hostil de {1} ha cruzado la línea de trincheras de {0}. Puedes pelear en las trincheras o dejarlos pasar. Si los dejas pasar, no tendrás otra oportunidad de combatir cuando pisen otra casilla de trinchera del mismo puesto.</TSA_WD_OutpostDefense_TrenchText>
+  <TSA_WD_ColonyTrench_Title>Enemigo en trincheras de la colonia</TSA_WD_ColonyTrench_Title>
+  <TSA_WD_ColonyTrench_Text>Una fuerza hostil de {1} ha cruzado la línea de trincheras de {0}. Pelea con colonos (deja al menos uno atrás), resuelve automáticamente según su fuerza de combate, o déjalos pasar. Si los dejas pasar, no habrá segunda oportunidad en otras casillas de trinchera de esta colonia.</TSA_WD_ColonyTrench_Text>
+  <TSA_WD_ColonyTrench_GoToColony>Ir a la colonia</TSA_WD_ColonyTrench_GoToColony>
+  <TSA_WD_ColonyTrench_DeployTitle>Desplegar luchadores de la colonia</TSA_WD_ColonyTrench_DeployTitle>
+  <TSA_WD_ColonyTrench_DeployBanner>Elige quién sale de {0} a la pelea en trincheras. Al menos un colono escolta debe quedarse.</TSA_WD_ColonyTrench_DeployBanner>
+  <TSA_WD_ColonyTrench_DeployBack>Volver</TSA_WD_ColonyTrench_DeployBack>
+  <TSA_WD_ColonyTrench_DeployConfirm>Combatir</TSA_WD_ColonyTrench_DeployConfirm>
+  <TSA_WD_ColonyTrench_DeployLeaveBehindTip>Al menos un colono escolta preparado debe quedarse en la colonia.</TSA_WD_ColonyTrench_DeployLeaveBehindTip>
+  <TSA_WD_ColonyTrench_DeployArmory>Armería</TSA_WD_ColonyTrench_DeployArmory>
+  <TSA_WD_ColonyTrench_DeployArmoryTip>Equipa a los combatientes seleccionados con el equipo del mapa de la colonia.</TSA_WD_ColonyTrench_DeployArmoryTip>
+  <TSA_WD_ColonyTrench_DeploySmartSelect>Selección inteligente</TSA_WD_ColonyTrench_DeploySmartSelect>
+  <TSA_WD_ColonyTrench_DeploySmartSelectTip>Selecciona los colonos más fuertes que puedan salir dejando al menos un escolta.</TSA_WD_ColonyTrench_DeploySmartSelectTip>
+  <TSA_WD_ColonyTrench_DeployDeselectAll>Deseleccionar todo</TSA_WD_ColonyTrench_DeployDeselectAll>
+  <TSA_WD_ColonyTrench_DeployDeselectAllTip>Limpia la selección de despliegue.</TSA_WD_ColonyTrench_DeployDeselectAllTip>
+  <TSA_WD_ColonyTrench_GearTitle>Equipo de trincheras</TSA_WD_ColonyTrench_GearTitle>
+  <TSA_WD_ColonyTrench_GearBanner>La asignación automática usa armas y ropa transportables del mapa para los combatientes seleccionados (resaltados abajo).</TSA_WD_ColonyTrench_GearBanner>
+  <TSA_WD_ColonyTrench_GearAutoAssign>Asignar equipo</TSA_WD_ColonyTrench_GearAutoAssign>
+  <TSA_WD_ColonyTrench_GearAutoAssignTip>Rellena armas y ropa desde las mejores pilas del mapa. No quita el equipo actual.</TSA_WD_ColonyTrench_GearAutoAssignTip>
+  <TSA_WD_ColonyTrench_GearAutoAssignDone>Equipados {0} objeto(s) del mapa de la colonia.</TSA_WD_ColonyTrench_GearAutoAssignDone>
+  <TSA_WD_ColonyTrench_GearAutoAssignNone>No se pudo equipar equipo adecuado a los combatientes seleccionados.</TSA_WD_ColonyTrench_GearAutoAssignNone>
+  <TSA_WD_ColonyTrench_AutoWin>{0} defendió las trincheras contra {1}.</TSA_WD_ColonyTrench_AutoWin>
+  <TSA_WD_ColonyTrench_AutoWinLetter_Label>Combate en trincheras de colonia ganado</TSA_WD_ColonyTrench_AutoWinLetter_Label>
+  <TSA_WD_ColonyTrench_AutoWinLetter_Text>{0} sostuvo las trincheras y resolvió automáticamente la pelea contra {1}.</TSA_WD_ColonyTrench_AutoWinLetter_Text>
+  <TSA_WD_ColonyTrench_AutoLose>{0} no pudo sostener las trincheras. {1} sigue hacia la colonia.</TSA_WD_ColonyTrench_AutoLose>
+  <TSA_WD_ColonyTrench_CaptivesDelivered>{0} cautivos entregados a {1}.</TSA_WD_ColonyTrench_CaptivesDelivered>
+  <TSA_WD_ColonyTrench_FightWonLabel>Trincheras de la colonia: victoria</TSA_WD_ColonyTrench_FightWonLabel>
+  <TSA_WD_ColonyTrench_FightWonText>{0} combatientes volvieron a la colonia tras ganar en las trincheras.</TSA_WD_ColonyTrench_FightWonText>
+  <TSA_WD_ColonyTrench_FightWonCaptivesExtra>{0} cautivos también fueron entregados a la colonia.</TSA_WD_ColonyTrench_FightWonCaptivesExtra>
+  <TSA_WD_ColonyTrench_OrphanCaravanLabel>Supervivientes varados en las trincheras</TSA_WD_ColonyTrench_OrphanCaravanLabel>
+  <TSA_WD_ColonyTrench_OrphanCaravanText>La colonia cayó durante la pelea en trincheras. {0} supervivientes y prisioneros formaron una caravana en el campo de batalla.</TSA_WD_ColonyTrench_OrphanCaravanText>
+  <TSA_WD_ColonyTrench_UpgradesTabLabel>Mejoras</TSA_WD_ColonyTrench_UpgradesTabLabel>
+  <TSA_WD_ColonyTrench_UpgradesTitle>Mejoras de trincheras de la colonia</TSA_WD_ColonyTrench_UpgradesTitle>
+  <TSA_WD_ColonyTrench_Upgrade_Confirm>¿Construir {0} en esta colonia? Se gastarán materiales del mapa de la colonia.</TSA_WD_ColonyTrench_Upgrade_Confirm>
+  <TSA_WD_ColonyTrench_Upgrade_Built>{0} construida en la colonia.</TSA_WD_ColonyTrench_Upgrade_Built>
+  <TSA_WD_ColonyTrench_Upgrade_Fail>No se pudo construir esa mejora de trincheras.</TSA_WD_ColonyTrench_Upgrade_Fail>
+  <TSA_WD_ColonyTrench_Upgrade_AlreadyBuilt>{0} ya está construida en esta colonia.</TSA_WD_ColonyTrench_Upgrade_AlreadyBuilt>
+  <TSA_WD_ColonyTrench_Upgrade_Empty>No hay mejoras de trincheras disponibles para esta colonia ahora.</TSA_WD_ColonyTrench_Upgrade_Empty>
+  <TSA_WD_ColonyTrench_Upgrade_Buy>Comprar</TSA_WD_ColonyTrench_Upgrade_Buy>
+  <TSA_WD_Log_ColonyTrench_AutoWin>RAID: {0} sostuvo trincheras contra {1} ({2} cautivos).</TSA_WD_Log_ColonyTrench_AutoWin>
+  <TSA_WD_Log_ColonyTrench_AutoLose>RAID: {0} falló al sostener trincheras contra {1}.</TSA_WD_Log_ColonyTrench_AutoLose>
   <TSA_WD_OutpostDefense_SkipTrench>Dejarles pasar</TSA_WD_OutpostDefense_SkipTrench>
   <TSA_WD_OutpostDefense_DeploySection_Target>{0} (Objetivo atacado)</TSA_WD_OutpostDefense_DeploySection_Target>
   <TSA_WD_OutpostDefense_DeploySection_Support>{0} (Puesto de apoyo)</TSA_WD_OutpostDefense_DeploySection_Support>
+  <TSA_WD_OutpostDefense_DeploySection_SupportColony>{0} (Colonia)</TSA_WD_OutpostDefense_DeploySection_SupportColony>
   <TSA_WD_OutpostDefense_Letter_Label>Enemigos en 15 segundos</TSA_WD_OutpostDefense_Letter_Label>
   <TSA_WD_OutpostDefense_Letter_Text>{0} está siendo atacada por {1}. Los ocupantes de la avanzadilla se han desplegado en un campo de batalla temporal. Los enemigos llegarán en unos 15 segundos.</TSA_WD_OutpostDefense_Letter_Text>
   <TSA_WD_OutpostDefense_LetterImmediate_Label>Enemigos llegando ahora</TSA_WD_OutpostDefense_LetterImmediate_Label>
   <TSA_WD_OutpostDefense_LetterImmediate_Text>{0} está siendo atacada por {1}. Los ocupantes de la avanzadilla se han desplegado en un campo de batalla temporal. Los enemigos llegan de inmediato.</TSA_WD_OutpostDefense_LetterImmediate_Text>
   <TSA_WD_OutpostDefense_RaidLabel>Incursión de avanzadilla</TSA_WD_OutpostDefense_RaidLabel>
+  <TSA_WD_OutpostTrench_Letter_Label>Combate en trincheras: enemigos en 15 segundos</TSA_WD_OutpostTrench_Letter_Label>
+  <TSA_WD_OutpostTrench_Letter_Text>La línea de trincheras de {0} está bajo ataque de {1}. Tus defensores se han desplegado en el corredor de trincheras. Los enemigos llegarán en unos 15 segundos.</TSA_WD_OutpostTrench_Letter_Text>
+  <TSA_WD_OutpostTrench_LetterImmediate_Label>Combate en trincheras: enemigos llegando ahora</TSA_WD_OutpostTrench_LetterImmediate_Label>
+  <TSA_WD_OutpostTrench_LetterImmediate_Text>La línea de trincheras de {0} está bajo ataque de {1}. Tus defensores se han desplegado en el corredor de trincheras. Los enemigos llegan de inmediato.</TSA_WD_OutpostTrench_LetterImmediate_Text>
+  <TSA_WD_OutpostTrench_RaidLabel>Combate en trincheras del puesto</TSA_WD_OutpostTrench_RaidLabel>
   <TSA_WD_OutpostDefense_Victory>Defensa de avanzadilla ganada. {0} superviviente(s) regresaron a {1}.</TSA_WD_OutpostDefense_Victory>
   <TSA_WD_OutpostDefense_Defeat>Defensa de avanzadilla perdida. Aplicando derrota simulada de incursión a {0}.</TSA_WD_OutpostDefense_Defeat>
   <TSA_WD_OutpostDefense_VictoryLetter_Label>Defensa de avanzadilla ganada</TSA_WD_OutpostDefense_VictoryLetter_Label>
   <TSA_WD_OutpostDefense_VictoryLetter_Text>Tus defensores en {0} derrotaron el ataque de {1} en el campo de batalla temporal.\n\n{2} defensor(es) superviviente(s) regresaron a la avanzadilla.</TSA_WD_OutpostDefense_VictoryLetter_Text>
+  <TSA_WD_OutpostTrench_VictoryLetter_Label>Combate en trincheras del puesto ganado</TSA_WD_OutpostTrench_VictoryLetter_Label>
+  <TSA_WD_OutpostTrench_VictoryLetter_Text>Tus defensores sostuvieron las trincheras de {0} contra {1}.\n\n{2} defensor(es) superviviente(s) regresaron a la avanzadilla.</TSA_WD_OutpostTrench_VictoryLetter_Text>
+  <TSA_WD_OutpostTrench_AutoWinLetter_Label>Combate en trincheras del puesto ganado</TSA_WD_OutpostTrench_AutoWinLetter_Label>
+  <TSA_WD_OutpostTrench_AutoWinLetter_Text>{0} sostuvo las trincheras y resolvió automáticamente la pelea contra {1}.</TSA_WD_OutpostTrench_AutoWinLetter_Text>
   <TSA_WD_OutpostDefense_LootStored>{0} objeto(s) recuperado(s) se guardaron en el arsenal de {1}.</TSA_WD_OutpostDefense_LootStored>
   <TSA_WD_OutpostDefense_DefeatLetter_Label>Defensa de avanzadilla perdida</TSA_WD_OutpostDefense_DefeatLetter_Label>
   <TSA_WD_OutpostDefense_DefeatLetter_Text>Tus defensores en {0} fueron derrotados por {1}.\n\nLa incursión contra la avanzadilla se ha resuelto como una defensa perdida.</TSA_WD_OutpostDefense_DefeatLetter_Text>
+  <TSA_WD_OutpostTrench_DefeatLetter_Label>Combate en trincheras del puesto perdido</TSA_WD_OutpostTrench_DefeatLetter_Label>
+  <TSA_WD_OutpostTrench_DefeatLetter_Text>Tus defensores no sostuvieron las trincheras de {0} contra {1}.\n\nEl combate en trincheras se ha resuelto como una defensa perdida.</TSA_WD_OutpostTrench_DefeatLetter_Text>
   <TSA_WD_OutpostRetreat_Letter_Label>Guarnición en retirada</TSA_WD_OutpostRetreat_Letter_Label>
   <TSA_WD_OutpostRetreat_Letter_Text>Algunos defensores escaparon de {0} antes de su caída. {1} colonos se retiraron en caravana.</TSA_WD_OutpostRetreat_Letter_Text>
   <TSA_WD_OutpostDefense_MapFailed>No se pudo crear un mapa de defensa manual para {0}; los defensores regresan.</TSA_WD_OutpostDefense_MapFailed>
@@ -231,9 +290,9 @@
   <TSA_WD_Raid_MaxTravelDaysTooltip>Límite máximo de tiempo que un viajero WD (incursión, expansión, constructores) puede estar en el campo. Si se alcanza antes del objetivo, la misión se aborta y la fuerza se pierde.</TSA_WD_Raid_MaxTravelDaysTooltip>
   <TSA_WD_Raid_HeaderArrivalStyles>Estilos de llegada de incursiones</TSA_WD_Raid_HeaderArrivalStyles>
   <TSA_WD_Raid_DropPodChanceT3>Probabilidad de incursión T3 en cápsulas</TSA_WD_Raid_DropPodChanceT3>
-  <TSA_WD_Raid_DropPodChanceT3Tip>Cuando un asentamiento de nivel 3 lanza una incursión y cumple el umbral tecnológico, probabilidad de usar cápsulas balísticas en lugar de una caravana a pie. Misma fórmula de desgaste que las cápsulas T4.</TSA_WD_Raid_DropPodChanceT3Tip>
+  <TSA_WD_Raid_DropPodChanceT3Tip>Cuando un asentamiento de nivel 3 lanza una incursión y cumple el umbral tecnológico, probabilidad de usar cápsulas balísticas en lugar de una caravana a pie. Las incursiones contra tu colonia o avanzadillas también necesitan la puerta de etapa de cápsulas de arriba. Misma fórmula de desgaste que las cápsulas T4.</TSA_WD_Raid_DropPodChanceT3Tip>
   <TSA_WD_Raid_DropPodChance>Probabilidad de incursión T4 en cápsulas</TSA_WD_Raid_DropPodChance>
-  <TSA_WD_Raid_DropPodChanceTip>Cuando un asentamiento de nivel 4 lanza una incursión y cumple el umbral tecnológico, probabilidad de usar cápsulas balísticas en lugar de una caravana a pie. El filtro de lanzamiento, la carta y la fuerza de llegada usan la misma fórmula de desgaste.</TSA_WD_Raid_DropPodChanceTip>
+  <TSA_WD_Raid_DropPodChanceTip>Cuando un asentamiento de nivel 4 lanza una incursión y cumple el umbral tecnológico, probabilidad de usar cápsulas balísticas en lugar de una caravana a pie. Las incursiones contra tu colonia o avanzadillas también necesitan la puerta de etapa de cápsulas de arriba. La carta y la fuerza de llegada usan la misma fórmula de desgaste.</TSA_WD_Raid_DropPodChanceTip>
   <TSA_WD_Raid_DropPodMinTech>Incursiones en cápsulas: tech mínima</TSA_WD_Raid_DropPodMinTech>
   <TSA_WD_Raid_DropPodMinTechTip>Solo facciones con este nivel tecnológico o superior pueden lanzar incursiones en cápsulas. Neolítico permite esencialmente todas las facciones.</TSA_WD_Raid_DropPodMinTechTip>
   <TSA_WD_Raid_DropPodAttritionMult>Multiplicador de desgaste en cápsulas</TSA_WD_Raid_DropPodAttritionMult>

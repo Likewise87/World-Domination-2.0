@@ -166,8 +166,6 @@ namespace TSA_WorldDomination
                 float days = WorldActions_RoadBlocks.GetEstimatedDaysPerRoadBlockSegment(actor, kind);
                 if (days >= 0f) timeStr = days.ToString("F2");
             }
-            if (ColonyWorldBuildUtility.IsPlayerColonyBuildActor(actor))
-                strength = 0f;
             if (strength <= 0f)
             {
                 return "TSA_WD_RoadBlockKindTooltip_NoStrength".Translate(
@@ -290,11 +288,62 @@ namespace TSA_WorldDomination
             bool NodePlanOk(int tile) =>
                 WorldActions_RoadBlocks.IsValidBuildPlanNode(tile);
 
+            void RefreshAfterSessionChange()
+            {
+                committedNodePathTiles = BuildPathAlongNodes(sessionNodes);
+                previewMouseTile = int.MinValue;
+                previewLegTiles = null;
+            }
+
+            bool TryCommitClickedNodes(List<int> clickedNodes)
+            {
+                if (clickedNodes == null || clickedNodes.Count == 0) return false;
+                List<int> planned = WorldActions_RoadBlocks.FilterPlannedTilesFromClickedNodes(
+                    clickedNodes,
+                    clearing,
+                    clearing ? RoadBlockKind.Normal : comp.selectedRoadBlockKind,
+                    source.Faction,
+                    clearAnyFortification);
+                if (planned == null || planned.Count == 0)
+                {
+                    Messages.Message(
+                        clearing ? "TSA_WD_FortificationClearEmpty".Translate() : "TSA_WD_RoadBlockBuildEmpty".Translate(),
+                        MessageTypeDefOf.RejectInput);
+                    return false;
+                }
+
+                string targetName = clickedNodes[clickedNodes.Count - 1].ToString();
+                var drawPath = BuildPathAlongNodes(clickedNodes);
+                comp.roadBlockPlannedTiles = planned;
+                comp.roadBlockClickedNodes = new List<int>(clickedNodes);
+                comp.roadBlockCachedPathTiles = drawPath != null
+                    ? new List<int>(drawPath)
+                    : new List<int>(clickedNodes);
+                comp.roadBlockWorkIndex = 0;
+                comp.roadBlockProgress = 0f;
+                comp.roadBlockIsClearing = clearing;
+                comp.roadBlockClearAnyFortification = clearing && clearAnyFortification;
+                comp.roadBlockTargetName = targetName;
+                if (clearing)
+                    comp.selectedRoadBlockKind = RoadBlockKind.Normal;
+                comp.roadBlockCachedWorkTile = WorldActions_RoadBlocks.GetCurrentWorkTile(comp);
+
+                Messages.Message(
+                    clearing
+                        ? "TSA_WD_FortificationClearTargetSet".Translate(planned.Count)
+                        : "TSA_WD_RoadBlockBuildTargetSet".Translate(planned.Count),
+                    MessageTypeDefOf.PositiveEvent);
+                return true;
+            }
+
             Find.WorldTargeter.BeginTargeting(
                 (target) =>
                 {
                     if (target.Tile < 0) return false;
                     if (target.Tile == source.Tile) return false;
+
+                    if (sessionNodes.Count > 0 && sessionNodes.Contains(target.Tile))
+                        return TryCommitClickedNodes(new List<int>(sessionNodes));
 
                     bool shift = Event.current != null && Event.current.shift;
                     int lastNode = LastNodeOrNone();
@@ -305,9 +354,6 @@ namespace TSA_WorldDomination
                         Messages.Message("TSA_WD_RoadBlockWaypointOutOfRange".Translate(), MessageTypeDefOf.RejectInput);
                         return false;
                     }
-
-                    if (lastNode >= 0 && target.Tile == lastNode)
-                        return false;
 
                     // First node must be reachable from the outpost (crew travel), but that path is never planned/drawn.
                     if (lastNode < 0 && !TileReachableFromOutpost(target.Tile))
@@ -349,54 +395,13 @@ namespace TSA_WorldDomination
                         }
 
                         sessionNodes.Add(target.Tile);
-                        committedNodePathTiles = BuildPathAlongNodes(sessionNodes);
-                        previewMouseTile = int.MinValue;
-                        previewLegTiles = null;
+                        RefreshAfterSessionChange();
+                        Messages.Message("TSA_WD_RoadWaypointAdded".Translate(sessionNodes.Count), MessageTypeDefOf.TaskCompletion);
                         return false;
                     }
 
                     var clickedNodes = new List<int>(sessionNodes) { target.Tile };
-                    List<int> planned = WorldActions_RoadBlocks.FilterPlannedTilesFromClickedNodes(
-                        clickedNodes,
-                        clearing,
-                        clearing ? RoadBlockKind.Normal : comp.selectedRoadBlockKind,
-                        source.Faction,
-                        clearAnyFortification);
-                    if (planned == null || planned.Count == 0)
-                    {
-                        Messages.Message(
-                            clearing ? "TSA_WD_FortificationClearEmpty".Translate() : "TSA_WD_RoadBlockBuildEmpty".Translate(),
-                            MessageTypeDefOf.RejectInput);
-                        return false;
-                    }
-
-                    string targetName = clickedNodes.Count > 0
-                        ? clickedNodes[clickedNodes.Count - 1].ToString()
-                        : target.Tile.ToString();
-
-                    var drawPath = BuildPathAlongNodes(clickedNodes);
-                    comp.roadBlockPlannedTiles = planned;
-                    comp.roadBlockClickedNodes = new List<int>(clickedNodes);
-                    comp.roadBlockCachedPathTiles = drawPath != null
-                        ? new List<int>(drawPath)
-                        : new List<int>(clickedNodes);
-                    comp.roadBlockWorkIndex = 0;
-                    comp.roadBlockProgress = 0f;
-                    comp.roadBlockIsClearing = clearing;
-                    comp.roadBlockClearAnyFortification = clearing && clearAnyFortification;
-                    comp.roadBlockTargetName = targetName;
-                    if (!clearing)
-                        comp.selectedRoadBlockKind = comp.selectedRoadBlockKind;
-                    else
-                        comp.selectedRoadBlockKind = RoadBlockKind.Normal;
-                    comp.roadBlockCachedWorkTile = WorldActions_RoadBlocks.GetCurrentWorkTile(comp);
-
-                    Messages.Message(
-                        clearing
-                            ? "TSA_WD_FortificationClearTargetSet".Translate(planned.Count)
-                            : "TSA_WD_RoadBlockBuildTargetSet".Translate(planned.Count),
-                        MessageTypeDefOf.PositiveEvent);
-                    return true;
+                    return TryCommitClickedNodes(clickedNodes);
                 },
                 true,
                 null,
@@ -454,12 +459,15 @@ namespace TSA_WorldDomination
                 (target) =>
                 {
                     if (target.Tile < 0 || target.Tile == source.Tile) return false;
+                    if (sessionNodes.Count > 0 && sessionNodes.Contains(target.Tile))
+                        return true;
                     if (Find.WorldGrid.ApproxDistanceInTiles(source.Tile, target.Tile) > range)
                         return false;
                     return clearing
                         ? WorldActions_RoadBlocks.IsValidBuildPlanNode(target.Tile)
                         : WorldActions_RoadBlocks.IsValidBuildPlanNode(target.Tile);
                 });
+            WdWorldTargeterWaypointSession.Bind(sessionNodes, RefreshAfterSessionChange);
         }
 
         private static List<int> BuildPathAlongNodes(List<int> nodes)

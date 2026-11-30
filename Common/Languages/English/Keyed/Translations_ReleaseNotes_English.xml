@@ -1,6 +1,24 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <LanguageData>
   <!-- World Domination release notes -->
+  <TSA_WD_Update_2_3_81_Title>Colony trenches and fixes</TSA_WD_Update_2_3_81_Title>
+  <TSA_WD_Update_2_3_81_Body><![CDATA[
+<size=16><b>2.3.81 - Colony trenches and fixes</b></size>\n
+<color=#00FFFFFF>Release date: November 30th 2026</color>\n
+------------------------------\n
+!!!Changes apply to the 1.7 version only!!!\n
+• New feature: the colony can build trenches. Hostile raid caravans that walk onto a trench can be fought on a trench map (manual fight or auto-resolve). Colonists teleport to the fight. On a win, colonists, downed enemies, and dropped gear return to the colony. Captives go to prison; hurt pawns to a hospital bed, their bedroom, or a recreation room. Auto-resolve works the same way as outpost defenses.\n
+• Highly recommended: shield early-game outposts from land raiders by building colony trenches.\n
+• The colony can buy trench upgrades (like outposts), including one that extends the max trench build radius.\n
+• The colony now has a real strength budget used for building (roads, traps, trenches, and so on) and for how many fighters it can send to trench defenses.\n
+• You can fight several trench defenses (real maps) at once for both outposts and the colony.\n
+• The colony can now be pulled into outpost defenses.\n
+• When planning a building project (road, AT turret, road block, trap, and so on), Shift+right-click removes the last marker/waypoint.\n
+• If a Rapid Response caravan is close when the targeted column reaches its destination, that Rapid Response joins the fight.\n
+• Drop-pod raids against the player are gated by default and only start from mid-game onward.\n
+• Bugfix: with Fog of War active, undiscovered settlements on the world map can no longer be selected (for example by double-clicking a visible one).\n
+• QOL: windows like All Player Pawns use clearer color-coded blocks for which colony or outpost a pawn belongs to.\n
+]]></TSA_WD_Update_2_3_81_Body>
   <TSA_WD_Update_2_3_80_Title>Trench fixes, Outpost radius preview</TSA_WD_Update_2_3_80_Title>
   <TSA_WD_Update_2_3_80_Body><![CDATA[
 <size=16><b>2.3.80 - Trench fixes, Outpost radius preview</b></size>\n

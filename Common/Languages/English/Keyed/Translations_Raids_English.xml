@@ -31,6 +31,9 @@
   <TSA_WD_InterceptionFailed>Caravan clash lost. {0} has broken off and is continuing its mission.</TSA_WD_InterceptionFailed>
   <TSA_WD_InterceptionFled>Caravan clash lost. Your caravan fled. {0} is continuing its mission.</TSA_WD_InterceptionFled>
   <TSA_WD_InterceptionVictory>Caravan clash won! Hostile forces have been eliminated and their mission is over.</TSA_WD_InterceptionVictory>
+  <TSA_WD_ColonyTrenchClashFailed>Colony trench fight lost. {0} has broken off and is continuing its mission.</TSA_WD_ColonyTrenchClashFailed>
+  <TSA_WD_ColonyTrenchClashFled>Colony trench fight lost. Your force fled. {0} is continuing its mission.</TSA_WD_ColonyTrenchClashFled>
+  <TSA_WD_ColonyTrenchClashVictory>Colony trench fight won! Hostile forces have been eliminated and their mission is over.</TSA_WD_ColonyTrenchClashVictory>
   <TSA_WD_CampClashFailed>Camp defense lost. {0} has broken off and is continuing its mission.</TSA_WD_CampClashFailed>
   <TSA_WD_CampClashFled>Camp defense lost. Your force fled. {0} is continuing its mission.</TSA_WD_CampClashFled>
   <TSA_WD_CampClashVictory>Camp defense won! Hostile forces have been eliminated and their mission is over.</TSA_WD_CampClashVictory>
@@ -48,7 +51,10 @@
   <TSA_WD_OutpostDefense_DefenderRatioTip>Relative strength of your defending forces vs. the attacking forces.</TSA_WD_OutpostDefense_DefenderRatioTip>
   <TSA_WD_OutpostDefense_FrozenDuringManualDefense>This outpost is locked while a manual defense is underway.</TSA_WD_OutpostDefense_FrozenDuringManualDefense>
   <TSA_WD_OutpostDefense_JoinBattle>Join defense</TSA_WD_OutpostDefense_JoinBattle>
+  <TSA_WD_OutpostDefense_JoinBattleAtTile>Join defense (tile {0})</TSA_WD_OutpostDefense_JoinBattleAtTile>
   <TSA_WD_OutpostDefense_JoinBattleDesc>Enter the temporary battlefield defending {0}. Extra fighters return as a caravan when the battle ends.</TSA_WD_OutpostDefense_JoinBattleDesc>
+  <TSA_WD_OutpostDefense_FightDisabledSameArm>A fight is already underway on this trench arm. Auto-resolve or let them pass.</TSA_WD_OutpostDefense_FightDisabledSameArm>
+  <TSA_WD_OutpostDefense_TrenchLossResumed>{0} lost a trench fight, but other defenses are still active. {1} continues toward the outpost.</TSA_WD_OutpostDefense_TrenchLossResumed>
   <TSA_WD_OutpostDefense_DefenderWinChance>Defense win likelihood: {0}</TSA_WD_OutpostDefense_DefenderWinChance>
   <TSA_WD_OutpostDefense_GoToOutpost>Go to outpost</TSA_WD_OutpostDefense_GoToOutpost>
   <TSA_WD_OutpostDefense_ViewDefenders>View defenders</TSA_WD_OutpostDefense_ViewDefenders>
@@ -61,23 +67,76 @@
   <TSA_WD_OutpostDefense_NoEquipmentIcons>No equipped items</TSA_WD_OutpostDefense_NoEquipmentIcons>
   <TSA_WD_OutpostDefense_AutoResolve>Auto-resolve</TSA_WD_OutpostDefense_AutoResolve>
   <TSA_WD_OutpostDefense_FightManually>Fight manually</TSA_WD_OutpostDefense_FightManually>
+  <TSA_WD_OutpostDefense_DeployNeedFightersTip>Select at least one fighter from the defending site or a supporting outpost.</TSA_WD_OutpostDefense_DeployNeedFightersTip>
   <TSA_WD_OutpostDefense_TrenchTitle>Enemy on your trenches</TSA_WD_OutpostDefense_TrenchTitle>
   <TSA_WD_OutpostDefense_TrenchText>A hostile caravan from {1} has crossed the trench line of {0}. You can choose to fight in the trenches or let them pass. Letting them pass means you won't get another fighting opportunity when they step onto another trench tile of the same outpost.</TSA_WD_OutpostDefense_TrenchText>
+  <TSA_WD_ColonyTrench_Title>Enemy on colony trenches</TSA_WD_ColonyTrench_Title>
+  <TSA_WD_ColonyTrench_Text>A hostile force from {1} has crossed the trench line of {0}. Fight with colonists (leave at least one behind), auto-resolve from their combat strength, or let them pass. Letting them pass means no second chance on later trench tiles of this colony.</TSA_WD_ColonyTrench_Text>
+  <TSA_WD_ColonyTrench_GoToColony>Go to colony</TSA_WD_ColonyTrench_GoToColony>
+  <TSA_WD_ColonyTrench_DeployTitle>Deploy colony fighters</TSA_WD_ColonyTrench_DeployTitle>
+  <TSA_WD_ColonyTrench_DeployBanner>Select who leaves {0} for the trench fight. At least one escort colonist must stay behind.</TSA_WD_ColonyTrench_DeployBanner>
+  <TSA_WD_ColonyTrench_DeployBack>Go back</TSA_WD_ColonyTrench_DeployBack>
+  <TSA_WD_ColonyTrench_DeployConfirm>Fight</TSA_WD_ColonyTrench_DeployConfirm>
+  <TSA_WD_ColonyTrench_DeployLeaveBehindTip>At least one walk-ready escort colonist must stay on the colony map.</TSA_WD_ColonyTrench_DeployLeaveBehindTip>
+  <TSA_WD_ColonyTrench_DeployArmory>Armory</TSA_WD_ColonyTrench_DeployArmory>
+  <TSA_WD_ColonyTrench_DeployArmoryTip>Equip selected fighters from gear on the colony map before they deploy.</TSA_WD_ColonyTrench_DeployArmoryTip>
+  <TSA_WD_ColonyTrench_DeploySmartSelect>Smart select</TSA_WD_ColonyTrench_DeploySmartSelect>
+  <TSA_WD_ColonyTrench_DeploySmartSelectTip>Select the strongest colonists who can leave while leaving at least one escort behind.</TSA_WD_ColonyTrench_DeploySmartSelectTip>
+  <TSA_WD_ColonyTrench_DeployDeselectAll>Deselect all</TSA_WD_ColonyTrench_DeployDeselectAll>
+  <TSA_WD_ColonyTrench_DeployDeselectAllTip>Clear the deployment selection.</TSA_WD_ColonyTrench_DeployDeselectAllTip>
+  <TSA_WD_ColonyTrench_GearTitle>Colony trench gear</TSA_WD_ColonyTrench_GearTitle>
+  <TSA_WD_ColonyTrench_GearBanner>Auto-assign uses haulable weapons and apparel on the colony map onto fighters selected in the deploy list (highlighted below).</TSA_WD_ColonyTrench_GearBanner>
+  <TSA_WD_ColonyTrench_GearAutoAssign>Auto-assign gear</TSA_WD_ColonyTrench_GearAutoAssign>
+  <TSA_WD_ColonyTrench_GearAutoAssignTip>Fills empty weapons and apparel layers from the best available map stacks. Never strips existing gear.</TSA_WD_ColonyTrench_GearAutoAssignTip>
+  <TSA_WD_ColonyTrench_GearAutoAssignDone>Equipped {0} piece(s) from the colony map.</TSA_WD_ColonyTrench_GearAutoAssignDone>
+  <TSA_WD_ColonyTrench_GearAutoAssignNone>No suitable gear could be equipped on the selected fighters.</TSA_WD_ColonyTrench_GearAutoAssignNone>
+  <TSA_WD_ColonyTrench_AutoWin>{0} held the trenches against {1}.</TSA_WD_ColonyTrench_AutoWin>
+  <TSA_WD_ColonyTrench_AutoWinLetter_Label>Colony trench fight won</TSA_WD_ColonyTrench_AutoWinLetter_Label>
+  <TSA_WD_ColonyTrench_AutoWinLetter_Text>{0} held the trenches and auto-resolved the fight against {1}.</TSA_WD_ColonyTrench_AutoWinLetter_Text>
+  <TSA_WD_ColonyTrench_AutoLose>{0} failed to hold the trenches. {1} continues toward the colony.</TSA_WD_ColonyTrench_AutoLose>
+  <TSA_WD_ColonyTrench_CaptivesDelivered>{0} captives delivered to {1}.</TSA_WD_ColonyTrench_CaptivesDelivered>
+  <TSA_WD_ColonyTrench_FightWonLabel>Colony trench fight won</TSA_WD_ColonyTrench_FightWonLabel>
+  <TSA_WD_ColonyTrench_FightWonText>{0} fighters returned to the colony after winning the trench battle.</TSA_WD_ColonyTrench_FightWonText>
+  <TSA_WD_ColonyTrench_FightWonCaptivesExtra>{0} captives were also delivered to the colony.</TSA_WD_ColonyTrench_FightWonCaptivesExtra>
+  <TSA_WD_ColonyTrench_OrphanCaravanLabel>Survivors stranded at trenches</TSA_WD_ColonyTrench_OrphanCaravanLabel>
+  <TSA_WD_ColonyTrench_OrphanCaravanText>The colony was lost during the trench fight. {0} survivors and prisoners have formed a caravan on the battlefield.</TSA_WD_ColonyTrench_OrphanCaravanText>
+  <TSA_WD_ColonyTrench_UpgradesTabLabel>Upgrades</TSA_WD_ColonyTrench_UpgradesTabLabel>
+  <TSA_WD_ColonyTrench_UpgradesTitle>Colony trench upgrades</TSA_WD_ColonyTrench_UpgradesTitle>
+  <TSA_WD_ColonyTrench_Upgrade_Confirm>Build {0} at this colony? Materials on the colony map will be spent.</TSA_WD_ColonyTrench_Upgrade_Confirm>
+  <TSA_WD_ColonyTrench_Upgrade_Built>{0} built at the colony.</TSA_WD_ColonyTrench_Upgrade_Built>
+  <TSA_WD_ColonyTrench_Upgrade_Fail>Could not build that trench upgrade.</TSA_WD_ColonyTrench_Upgrade_Fail>
+  <TSA_WD_ColonyTrench_Upgrade_AlreadyBuilt>{0} is already built at this colony.</TSA_WD_ColonyTrench_Upgrade_AlreadyBuilt>
+  <TSA_WD_ColonyTrench_Upgrade_Empty>No trench upgrades are available for this colony right now.</TSA_WD_ColonyTrench_Upgrade_Empty>
+  <TSA_WD_ColonyTrench_Upgrade_Buy>Buy</TSA_WD_ColonyTrench_Upgrade_Buy>
+  <TSA_WD_Log_ColonyTrench_AutoWin>RAID: {0} held trenches against {1} ({2} captives).</TSA_WD_Log_ColonyTrench_AutoWin>
+  <TSA_WD_Log_ColonyTrench_AutoLose>RAID: {0} failed to hold trenches against {1}.</TSA_WD_Log_ColonyTrench_AutoLose>
   <TSA_WD_OutpostDefense_SkipTrench>Let them pass</TSA_WD_OutpostDefense_SkipTrench>
   <TSA_WD_OutpostDefense_DeploySection_Target>{0} (Attacker Target)</TSA_WD_OutpostDefense_DeploySection_Target>
   <TSA_WD_OutpostDefense_DeploySection_Support>{0} (Supporting Outpost)</TSA_WD_OutpostDefense_DeploySection_Support>
+  <TSA_WD_OutpostDefense_DeploySection_SupportColony>{0} (Colony)</TSA_WD_OutpostDefense_DeploySection_SupportColony>
   <TSA_WD_OutpostDefense_Letter_Label>Enemies arriving in 15 seconds</TSA_WD_OutpostDefense_Letter_Label>
   <TSA_WD_OutpostDefense_Letter_Text>{0} is being attacked by {1}. Your outpost occupants have deployed to a temporary battlefield. Enemies will arrive in about 15 seconds.</TSA_WD_OutpostDefense_Letter_Text>
   <TSA_WD_OutpostDefense_LetterImmediate_Label>Enemies arriving now</TSA_WD_OutpostDefense_LetterImmediate_Label>
   <TSA_WD_OutpostDefense_LetterImmediate_Text>{0} is being attacked by {1}. Your outpost occupants have deployed to a temporary battlefield. Enemies are arriving immediately.</TSA_WD_OutpostDefense_LetterImmediate_Text>
   <TSA_WD_OutpostDefense_RaidLabel>Outpost raid</TSA_WD_OutpostDefense_RaidLabel>
+  <TSA_WD_OutpostTrench_Letter_Label>Trench fight: enemies arriving in 15 seconds</TSA_WD_OutpostTrench_Letter_Label>
+  <TSA_WD_OutpostTrench_Letter_Text>{0}'s trench line is under attack by {1}. Your defenders have deployed to the trench corridor. Enemies will arrive in about 15 seconds.</TSA_WD_OutpostTrench_Letter_Text>
+  <TSA_WD_OutpostTrench_LetterImmediate_Label>Trench fight: enemies arriving now</TSA_WD_OutpostTrench_LetterImmediate_Label>
+  <TSA_WD_OutpostTrench_LetterImmediate_Text>{0}'s trench line is under attack by {1}. Your defenders have deployed to the trench corridor. Enemies are arriving immediately.</TSA_WD_OutpostTrench_LetterImmediate_Text>
+  <TSA_WD_OutpostTrench_RaidLabel>Outpost trench fight</TSA_WD_OutpostTrench_RaidLabel>
   <TSA_WD_OutpostDefense_Victory>Outpost defense won. {0} survivor(s) returned to {1}.</TSA_WD_OutpostDefense_Victory>
   <TSA_WD_OutpostDefense_Defeat>Outpost defense lost. Applying simulated raid defeat to {0}.</TSA_WD_OutpostDefense_Defeat>
   <TSA_WD_OutpostDefense_VictoryLetter_Label>Outpost Defense Won</TSA_WD_OutpostDefense_VictoryLetter_Label>
   <TSA_WD_OutpostDefense_VictoryLetter_Text>Your defenders at {0} defeated the attack by {1} on the temporary battlefield.\n\n{2} surviving defender(s) returned to the outpost.</TSA_WD_OutpostDefense_VictoryLetter_Text>
+  <TSA_WD_OutpostTrench_VictoryLetter_Label>Outpost trench fight won</TSA_WD_OutpostTrench_VictoryLetter_Label>
+  <TSA_WD_OutpostTrench_VictoryLetter_Text>Your defenders held the trenches of {0} against {1}.\n\n{2} surviving defender(s) returned to the outpost.</TSA_WD_OutpostTrench_VictoryLetter_Text>
+  <TSA_WD_OutpostTrench_AutoWinLetter_Label>Outpost trench fight won</TSA_WD_OutpostTrench_AutoWinLetter_Label>
+  <TSA_WD_OutpostTrench_AutoWinLetter_Text>{0} held the trenches and auto-resolved the fight against {1}.</TSA_WD_OutpostTrench_AutoWinLetter_Text>
   <TSA_WD_OutpostDefense_LootStored>{0} salvaged item(s) were stored in {1}'s armory.</TSA_WD_OutpostDefense_LootStored>
   <TSA_WD_OutpostDefense_DefeatLetter_Label>Outpost Defense Lost</TSA_WD_OutpostDefense_DefeatLetter_Label>
   <TSA_WD_OutpostDefense_DefeatLetter_Text>Your defenders at {0} were defeated by {1}.\n\nThe outpost raid has been resolved as a lost defense.</TSA_WD_OutpostDefense_DefeatLetter_Text>
+  <TSA_WD_OutpostTrench_DefeatLetter_Label>Outpost trench fight lost</TSA_WD_OutpostTrench_DefeatLetter_Label>
+  <TSA_WD_OutpostTrench_DefeatLetter_Text>Your defenders failed to hold the trenches of {0} against {1}.\n\nThe trench fight has been resolved as a lost defense.</TSA_WD_OutpostTrench_DefeatLetter_Text>
   <TSA_WD_OutpostRetreat_Letter_Label>Retreating garrison</TSA_WD_OutpostRetreat_Letter_Label>
   <TSA_WD_OutpostRetreat_Letter_Text>Some defenders escaped from {0} before it fell. {1} colonists retreated in a caravan.</TSA_WD_OutpostRetreat_Letter_Text>
   <TSA_WD_OutpostDefense_MapFailed>Could not create a manual defense map for {0}; returning defenders.</TSA_WD_OutpostDefense_MapFailed>
@@ -231,9 +290,9 @@
   <TSA_WD_Raid_MaxTravelDaysTooltip>The hard limit for how long a WD Traveler (Raid, Expansion, Road Building Caravan) can remain in the field. If a caravan reaches this limit before hitting its target, the mission is aborted and the force is lost.</TSA_WD_Raid_MaxTravelDaysTooltip>
   <TSA_WD_Raid_HeaderArrivalStyles>Raid arrival styles</TSA_WD_Raid_HeaderArrivalStyles>
   <TSA_WD_Raid_DropPodChanceT3>T3 drop-pod raid chance</TSA_WD_Raid_DropPodChanceT3>
-  <TSA_WD_Raid_DropPodChanceT3Tip>When a tier-3 settlement launches a raid and meets the tech gate, this is the chance it uses ballistic drop pods instead of a walking caravan. Same attrition formula as T4 drop pods.</TSA_WD_Raid_DropPodChanceT3Tip>
+  <TSA_WD_Raid_DropPodChanceT3Tip>When a tier-3 settlement launches a raid and meets the tech gate, this is the chance it uses ballistic drop pods instead of a walking caravan. Raids on your colony or outposts also need the drop-pod stage gate above. Same attrition formula as T4 drop pods.</TSA_WD_Raid_DropPodChanceT3Tip>
   <TSA_WD_Raid_DropPodChance>T4 drop-pod raid chance</TSA_WD_Raid_DropPodChance>
-  <TSA_WD_Raid_DropPodChanceTip>When a tier-4 settlement launches a raid and meets the tech gate, this is the chance it uses ballistic drop pods instead of a walking caravan. Launch gate, letter, and arrival strength all use the same drop-pod attrition formula.</TSA_WD_Raid_DropPodChanceTip>
+  <TSA_WD_Raid_DropPodChanceTip>When a tier-4 settlement launches a raid and meets the tech gate, this is the chance it uses ballistic drop pods instead of a walking caravan. Raids on your colony or outposts also need the drop-pod stage gate above. Launch letter and arrival strength use the same drop-pod attrition formula.</TSA_WD_Raid_DropPodChanceTip>
   <TSA_WD_Raid_DropPodMinTech>Drop-pod raids: min tech level</TSA_WD_Raid_DropPodMinTech>
   <TSA_WD_Raid_DropPodMinTechTip>Only factions at this tech level or higher may launch drop-pod raids. Neolithic allows essentially all factions.</TSA_WD_Raid_DropPodMinTechTip>
   <TSA_WD_Raid_DropPodAttritionMult>Drop-pod attrition multiplier</TSA_WD_Raid_DropPodAttritionMult>

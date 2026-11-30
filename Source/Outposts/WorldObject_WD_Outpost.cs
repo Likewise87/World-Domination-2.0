@@ -917,13 +917,20 @@ namespace TSA_WorldDomination
             NotifyVirtualPawnsChanged();
         }
 
-        public bool HasLivingManualDefensePawns()
+        /// <summary>True when on-site occupants/mechs/transport can still fight (excludes pawns already on defense maps).</summary>
+        public bool HasOnSiteLivingManualDefensePawns()
         {
-            if (manualDefenseActive) return true;
             if (HasLivingPawn(Occupants)) return true;
             if (HasLivingPawn(StoredAnimalsAndVehicles)) return true;
             if (HasLivingPawn(StoredMechanoids)) return true;
             return false;
+        }
+
+        /// <summary>On-site fighters, or any active defense map still holding borrowed pawns.</summary>
+        public bool HasLivingManualDefensePawns()
+        {
+            if (HasOnSiteLivingManualDefensePawns()) return true;
+            return WD_MapComponent_OutpostDefense.HasActiveEncounterFor(this);
         }
 
         private static bool HasLivingPawn(List<Pawn> list)
@@ -945,10 +952,13 @@ namespace TSA_WorldDomination
             NotifyVirtualPawnsChanged();
         }
 
+        /// <summary>
+        /// Defer hub arrival only for pending skirmish or an open Choice/Deploy dialog.
+        /// Active Fight maps alone do not block (concurrent trench + hub).
+        /// </summary>
         public bool BlocksAutoRaidResolution()
-            => manualDefenseActive
-               || pendingSkirmishDefense
-               || WD_MapComponent_OutpostDefense.HasActiveEncounterFor(this);
+            => pendingSkirmishDefense
+               || WdTrenchInterceptUtility.OwnerHasOpenDefenseDialog(this);
 
         public void SetPendingSkirmishLossSummary(float strengthLost, int pawnsHurt)
         {
@@ -1056,11 +1066,12 @@ namespace TSA_WorldDomination
 
         public List<Pawn> ExtractManualDefensePawns(IReadOnlyList<Pawn> onlyThese = null)
         {
-            if (manualDefenseActive) return new List<Pawn>();
+            // Concurrent maps: allow extracting remaining Occupants while already MDA.
             var extracted = ExtractOccupantsForDefense(onlyThese, requireFilter: false);
             if (extracted.Count > 0)
             {
-                manualDefenseActive = true;
+                if (!manualDefenseActive)
+                    manualDefenseActive = true;
                 NotifyVirtualPawnsChanged();
             }
             return extracted;
@@ -1072,6 +1083,7 @@ namespace TSA_WorldDomination
         /// </summary>
         public List<Pawn> ExtractDefenseSupportPawns(IReadOnlyList<Pawn> onlyThese)
         {
+            // Donor mid its own defense cannot lend; primary concurrent extract uses ExtractManualDefensePawns.
             if (manualDefenseActive) return new List<Pawn>();
             var extracted = ExtractOccupantsForDefense(onlyThese, requireFilter: true);
             if (extracted.Count > 0)
@@ -1204,7 +1216,8 @@ namespace TSA_WorldDomination
                 }
             }
 
-            ClearManualDefenseActive();
+            // Concurrent maps: only clear MDA when no other defense encounters remain.
+            WD_MapComponent_OutpostDefense.TryClearManualDefenseActiveIfNoEncounters(this);
             return returned;
         }
         public int ReturnManualDefenseStoredTransportPawns(IEnumerable<Pawn> pawns)
@@ -2195,13 +2208,20 @@ namespace TSA_WorldDomination
             foreach (var g in base.GetCaravanGizmos(caravan))
                 yield return g;
 
-            if (caravan == null || caravan.Tile != Tile || Faction != Faction.OfPlayer) yield break;
+            if (caravan == null || Faction != Faction.OfPlayer) yield break;
 
-            if (ManualDefenseActive)
+            // Hub tile: join hub/tile-matched map, or multi-map picker. Trench sites use float-menu / pods.
+            if (ManualDefenseActive && caravan.Tile == Tile)
             {
-                Map defenseMap = WD_MapComponent_OutpostDefense.FindActiveMapFor(this);
-                if (defenseMap != null)
+                var activeMaps = new List<Map>();
+                WD_MapComponent_OutpostDefense.CollectActiveMapsFor(this, activeMaps);
+                Map preferred = WD_MapComponent_OutpostDefense.FindActiveMapOnTile(this, caravan.Tile.tileId);
+                if (preferred == null && activeMaps.Count == 1)
+                    preferred = activeMaps[0];
+
+                if (preferred != null && activeMaps.Count <= 1)
                 {
+                    Map joinMap = preferred;
                     yield return new Command_Action
                     {
                         defaultLabel = "TSA_WD_OutpostDefense_JoinBattle".Translate(),
@@ -2209,17 +2229,43 @@ namespace TSA_WorldDomination
                         icon = TexCommand.Draft,
                         action = () =>
                         {
-                            Map mapNow = WD_MapComponent_OutpostDefense.FindActiveMapFor(this);
-                            if (mapNow == null || caravan == null || caravan.Destroyed)
+                            if (joinMap == null || caravan == null || caravan.Destroyed)
                             {
                                 Messages.Message("TSA_WD_OutpostDefense_FrozenDuringManualDefense".Translate(), MessageTypeDefOf.RejectInput, false);
                                 return;
                             }
-                            CaravanEnterMapUtility.Enter(caravan, mapNow, CaravanEnterMode.Edge, CaravanDropInventoryMode.DoNotDrop, draftColonists: true);
+                            CaravanEnterMapUtility.Enter(caravan, joinMap, CaravanEnterMode.Edge, CaravanDropInventoryMode.DoNotDrop, draftColonists: true);
                         }
                     };
                 }
+                else
+                {
+                    for (int mi = 0; mi < activeMaps.Count; mi++)
+                    {
+                        Map joinMap = activeMaps[mi];
+                        if (joinMap?.Parent == null) continue;
+                        string tileLabel = joinMap.Tile.Valid ? joinMap.Tile.tileId.ToString() : "?";
+                        yield return new Command_Action
+                        {
+                            defaultLabel = "TSA_WD_OutpostDefense_JoinBattleAtTile".Translate(tileLabel),
+                            defaultDesc = "TSA_WD_OutpostDefense_JoinBattleDesc".Translate(LabelCap),
+                            icon = TexCommand.Draft,
+                            action = () =>
+                            {
+                                if (joinMap == null || caravan == null || caravan.Destroyed)
+                                {
+                                    Messages.Message("TSA_WD_OutpostDefense_FrozenDuringManualDefense".Translate(), MessageTypeDefOf.RejectInput, false);
+                                    return;
+                                }
+                                CaravanEnterMapUtility.Enter(caravan, joinMap, CaravanEnterMode.Edge, CaravanDropInventoryMode.DoNotDrop, draftColonists: true);
+                            }
+                        };
+                    }
+                }
             }
+
+            if (caravan.Tile != Tile)
+                yield break;
 
             var pawnsList = caravan.PawnsListForReading;
             if (pawnsList == null || pawnsList.Count == 0) yield break;
@@ -2308,12 +2354,16 @@ namespace TSA_WorldDomination
             if (Faction != Faction.OfPlayer || !ManualDefenseActive || caravan == null)
                 yield break;
 
-            Map defenseMap = WD_MapComponent_OutpostDefense.FindActiveMapFor(this);
-            if (defenseMap?.Parent is not MapParent site || !site.HasMap)
-                yield break;
-
-            foreach (var o in CaravanArrivalAction_Enter.GetFloatMenuOptions(caravan, site))
-                yield return o;
+            var activeMaps = new List<Map>();
+            WD_MapComponent_OutpostDefense.CollectActiveMapsFor(this, activeMaps);
+            for (int mi = 0; mi < activeMaps.Count; mi++)
+            {
+                Map defenseMap = activeMaps[mi];
+                if (defenseMap?.Parent is not MapParent site || !site.HasMap)
+                    continue;
+                foreach (var o in CaravanArrivalAction_Enter.GetFloatMenuOptions(caravan, site))
+                    yield return o;
+            }
         }
 
         /// <summary>Transport pods targeting this tile: only "add to outpost" (no vanilla form-caravan option).

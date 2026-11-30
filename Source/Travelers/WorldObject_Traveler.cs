@@ -120,6 +120,11 @@ namespace TSA_WorldDomination
         public bool rapidResponseStrengthRefunded;
         /// <summary>Prevents double grant when same-tile clash and arrival both observe the win.</summary>
         public bool rapidResponseWinXpGranted;
+        /// <summary>
+        /// When the quarry despawns near a defended site, hold this intercept for late-assist consume
+        /// instead of abort-refunding (<see cref="RapidResponseLateAssistUtility"/>).
+        /// </summary>
+        public WorldObject lateAssistHeldSite;
         /// <summary>True when this intercept was launched by Feature C settlement ambush (sally, not player Rapid Response).</summary>
         public bool isSettlementAmbushSally;
         /// <summary>Feature C: when false, settlements will not ambush this traveler (rolled once at player-bound raid dispatch).</summary>
@@ -746,6 +751,16 @@ namespace TSA_WorldDomination
             if (newlyLive)
                 WorldComponent_InterceptionScheduler.Current?.RegisterTraveler(this);
 
+            // FoW: hide until classified (absence from fowHiddenIds means visible → spawn flash).
+            // Then spot immediately so in-sight caravans appear on the same tick without waiting for first hop.
+            if (newlyLive)
+            {
+                var intel = WorldComponent_SettlementIntel.Get();
+                intel?.HideTravelerIconUntilClassified(this);
+                if (intel != null && WorldComponent_SettlementIntel.IsTracking())
+                    intel.TrySpotTravelerFromSettlementsAndCaravans(this);
+            }
+
             // --- SURGICAL: Capture Initial Strength if not set yet ---
             if (initialStrength <= 0) initialStrength = travelerStrength;
 
@@ -1278,12 +1293,29 @@ namespace TSA_WorldDomination
 
         /// <summary>
         /// Settlement ambush and Rapid Response both use this mission. If the quarry is destroyed or despawns
-        /// mid-chase, refund strength to the origin (same as arrival abort / cancel gizmo).
+        /// mid-chase, refund strength to the origin (same as arrival abort / cancel gizmo) — unless the
+        /// intercept is close enough to the defended site for late-assist hold.
         /// </summary>
         private void AbortRapidResponseIfTargetLost()
         {
             if (mission != TravelerMission.RapidResponseIntercept) return;
             if (Destroyed || rapidResponseStrengthRefunded) return;
+
+            // Already parked for late assist at a live site: stay until raid resolve consumes us.
+            if (lateAssistHeldSite != null && !lateAssistHeldSite.Destroyed)
+            {
+                pather?.StopDead();
+                return;
+            }
+
+            WorldObject defendedSite = null;
+            if (targetObject is WorldObject_Traveler quarry)
+                defendedSite = quarry.targetObject;
+            if (defendedSite == null || defendedSite.Destroyed)
+                defendedSite = lateAssistHeldSite;
+            if (RapidResponseLateAssistUtility.TryBeginHold(this, defendedSite))
+                return;
+
             var manager = Find.World?.GetComponent<WorldComponent_SpreadManager>();
             TravelerEndpointUtility.AbortTraveler(
                 this,
@@ -1608,6 +1640,7 @@ namespace TSA_WorldDomination
             Scribe_Values.Look(ref antiAirLeadTicksLeft, "antiAirLeadTicksLeft", 0f);
             Scribe_Values.Look(ref rapidResponseStrengthRefunded, "rapidResponseStrengthRefunded", false);
             Scribe_Values.Look(ref rapidResponseWinXpGranted, "rapidResponseWinXpGranted", false);
+            Scribe_References.Look(ref lateAssistHeldSite, "lateAssistHeldSite");
             Scribe_Values.Look(ref isSettlementAmbushSally, "isSettlementAmbushSally", false);
             Scribe_Values.Look(ref canBeAmbushed, "canBeAmbushed", true);
             Scribe_Values.Look(ref intelTrackId, "intelTrackId", 0);
