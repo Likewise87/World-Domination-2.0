@@ -541,21 +541,21 @@
   <TSA_WD_TraitFilter_CountPct>{0} ({1}%)</TSA_WD_TraitFilter_CountPct>
   <TSA_WD_TraitFilter_CountTip>{0} pawns have this trait. That is {1}% of your population.</TSA_WD_TraitFilter_CountTip>
   <TSA_WD_TraitFilter_ButtonTip>Filter rows by trait. Only applies while the Traits column is visible.</TSA_WD_TraitFilter_ButtonTip>
-  <TSA_WD_PawnRoster_ColHediffs>Injuries</TSA_WD_PawnRoster_ColHediffs>
-  <TSA_WD_HediffFilter_Title>Filter by injuries</TSA_WD_HediffFilter_Title>
-  <TSA_WD_HediffFilter_Subtitle>Hide roster rows that do not match. Counts include all player humanlikes (colony, outposts, caravans, prisoners). Only hediffs currently on those pawns are listed.</TSA_WD_HediffFilter_Subtitle>
-  <TSA_WD_HediffFilter_Search>Search injuries...</TSA_WD_HediffFilter_Search>
+  <TSA_WD_PawnRoster_ColHediffs>Hediffs</TSA_WD_PawnRoster_ColHediffs>
+  <TSA_WD_HediffFilter_Title>Filter by hediffs</TSA_WD_HediffFilter_Title>
+  <TSA_WD_HediffFilter_Subtitle>Hide roster rows that do not match. Counts include all player humanlikes (colony, outposts, caravans, prisoners). Psylink, pregnancy, and mechlink are always listed when available. Other rows are visible hediffs currently on those pawns.</TSA_WD_HediffFilter_Subtitle>
+  <TSA_WD_HediffFilter_Search>Search hediffs...</TSA_WD_HediffFilter_Search>
   <TSA_WD_HediffFilter_Or>Or</TSA_WD_HediffFilter_Or>
-  <TSA_WD_HediffFilter_OrTip>Match pawns with any selected injury or hediff.</TSA_WD_HediffFilter_OrTip>
+  <TSA_WD_HediffFilter_OrTip>Match pawns with any selected hediff.</TSA_WD_HediffFilter_OrTip>
   <TSA_WD_HediffFilter_And>And</TSA_WD_HediffFilter_And>
-  <TSA_WD_HediffFilter_AndTip>Match pawns with every selected injury or hediff.</TSA_WD_HediffFilter_AndTip>
+  <TSA_WD_HediffFilter_AndTip>Match pawns with every selected hediff.</TSA_WD_HediffFilter_AndTip>
   <TSA_WD_HediffFilter_Logic>Filter logic:</TSA_WD_HediffFilter_Logic>
   <TSA_WD_HediffFilter_Clear>Clear selection</TSA_WD_HediffFilter_Clear>
-  <TSA_WD_HediffFilter_FoundHeader>{0} injuries on {1} pawns</TSA_WD_HediffFilter_FoundHeader>
-  <TSA_WD_HediffFilter_FoundTip>Visible hediffs present on at least one player humanlike.</TSA_WD_HediffFilter_FoundTip>
+  <TSA_WD_HediffFilter_FoundHeader>{0} hediffs on {1} pawns</TSA_WD_HediffFilter_FoundHeader>
+  <TSA_WD_HediffFilter_FoundTip>Pinned options (psylink, pregnancy, mechlink when available) plus visible hediffs on at least one player humanlike.</TSA_WD_HediffFilter_FoundTip>
   <TSA_WD_HediffFilter_CountPct>{0} ({1}%)</TSA_WD_HediffFilter_CountPct>
   <TSA_WD_HediffFilter_CountTip>{0} pawns have this hediff. That is {1}% of your population.</TSA_WD_HediffFilter_CountTip>
-  <TSA_WD_HediffFilter_ButtonTip>Filter rows by injury or hediff. Only applies while the Injuries column is visible.</TSA_WD_HediffFilter_ButtonTip>
+  <TSA_WD_HediffFilter_ButtonTip>Filter rows by hediff. Only applies while the Hediffs column is visible.</TSA_WD_HediffFilter_ButtonTip>
   <TSA_WD_PawnRoster_ColPortrait>Portrait</TSA_WD_PawnRoster_ColPortrait>
   <TSA_WD_PawnRoster_ColSelect>Select</TSA_WD_PawnRoster_ColSelect>
   <TSA_WD_PawnRoster_ColReorder>Reorder</TSA_WD_PawnRoster_ColReorder>

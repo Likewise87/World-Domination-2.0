@@ -6,7 +6,7 @@ using Verse.Sound;
 
 namespace TSA_WorldDomination
 {
-    /// <summary>Searchable And/Or hediff picker for roster tables (pawn-driven snapshot only).</summary>
+    /// <summary>Searchable And/Or hediff picker for roster tables (pinned implants/pregnancy + pawn-driven snapshot).</summary>
     public class Dialog_PawnRosterHediffFilter : Window
     {
         private string searchTerm = "";

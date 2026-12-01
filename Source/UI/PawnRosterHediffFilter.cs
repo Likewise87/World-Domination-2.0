@@ -23,12 +23,24 @@ namespace TSA_WorldDomination
 
     /// <summary>
     /// Session-only hediff filter shared by roster tables.
-    /// Applied only while that window's Hediffs column is visible. Picker rows are pawn-driven only.
+    /// Applied only while that window's Hediffs column is visible.
+    /// Picker lists pinned psylink / pregnancy / mechlink (when defs exist), then pawn-driven visible hediffs.
     /// </summary>
     public static class PawnRosterHediffFilter
     {
         public const float ColWidth = 128f;
         public const int SnapshotRefreshTicks = 300;
+
+        /// <summary>
+        /// Always listed at the top of the filter (when the def exists): psylink, pregnancy, mechlink.
+        /// Keys are HediffDef.defName (PsychicAmplifier / PregnantHuman / MechlinkImplant).
+        /// </summary>
+        private static readonly string[] PinnedDefNames =
+        {
+            "PsychicAmplifier",
+            "PregnantHuman",
+            "MechlinkImplant"
+        };
 
         private static readonly HashSet<string> selectedKeys = new HashSet<string>();
         private static PawnRosterHediffFilterMode mode = PawnRosterHediffFilterMode.Or;
@@ -231,30 +243,78 @@ namespace TSA_WorldDomination
                 }
             });
 
-            foreach (KeyValuePair<string, int> kv in cachedCounts)
+            EnsurePinnedRows();
+
+            var pinnedRows = new List<PawnRosterHediffRow>(PinnedDefNames.Length);
+            var otherRows = new List<PawnRosterHediffRow>();
+            for (int p = 0; p < PinnedDefNames.Length; p++)
             {
-                cachedLabels.TryGetValue(kv.Key, out string label);
-                if (label.NullOrEmpty())
-                {
-                    HediffDef def = DefDatabase<HediffDef>.GetNamedSilentFail(kv.Key);
-                    label = def != null ? def.LabelCap.ToString() : kv.Key;
-                }
-                float pct = cachedTotalHumanlikes > 0 ? (100f * kv.Value / cachedTotalHumanlikes) : 0f;
-                cachedRows.Add(new PawnRosterHediffRow
-                {
-                    Key = kv.Key,
-                    Label = label,
-                    Count = kv.Value,
-                    Percent = pct
-                });
+                string pinnedKey = PinnedDefNames[p];
+                // EnsurePinnedRows only labels defs that exist (DLC-gated).
+                if (!cachedLabels.ContainsKey(pinnedKey)) continue;
+                pinnedRows.Add(MakeRow(pinnedKey, cachedCounts.TryGetValue(pinnedKey, out int pc) ? pc : 0));
             }
 
-            cachedRows.Sort((a, b) =>
+            foreach (KeyValuePair<string, int> kv in cachedCounts)
+            {
+                if (IsPinnedKey(kv.Key)) continue;
+                otherRows.Add(MakeRow(kv.Key, kv.Value));
+            }
+
+            otherRows.Sort((a, b) =>
             {
                 int cmp = b.Count.CompareTo(a.Count);
                 if (cmp != 0) return cmp;
                 return string.Compare(a.Label, b.Label, StringComparison.OrdinalIgnoreCase);
             });
+
+            cachedRows.AddRange(pinnedRows);
+            cachedRows.AddRange(otherRows);
+        }
+
+        private static void EnsurePinnedRows()
+        {
+            for (int i = 0; i < PinnedDefNames.Length; i++)
+            {
+                string key = PinnedDefNames[i];
+                HediffDef def = DefDatabase<HediffDef>.GetNamedSilentFail(key);
+                if (def == null) continue;
+                if (!cachedCounts.ContainsKey(key))
+                    cachedCounts[key] = 0;
+                if (!cachedLabels.ContainsKey(key))
+                {
+                    string label = def.LabelCap.ToString();
+                    cachedLabels[key] = label.NullOrEmpty() ? key : label;
+                }
+            }
+        }
+
+        private static bool IsPinnedKey(string key)
+        {
+            if (key.NullOrEmpty()) return false;
+            for (int i = 0; i < PinnedDefNames.Length; i++)
+            {
+                if (PinnedDefNames[i] == key) return true;
+            }
+            return false;
+        }
+
+        private static PawnRosterHediffRow MakeRow(string key, int count)
+        {
+            cachedLabels.TryGetValue(key, out string label);
+            if (label.NullOrEmpty())
+            {
+                HediffDef def = DefDatabase<HediffDef>.GetNamedSilentFail(key);
+                label = def != null ? def.LabelCap.ToString() : key;
+            }
+            float pct = cachedTotalHumanlikes > 0 ? (100f * count / cachedTotalHumanlikes) : 0f;
+            return new PawnRosterHediffRow
+            {
+                Key = key,
+                Label = label,
+                Count = count,
+                Percent = pct
+            };
         }
 
         private static void ForEachPlayerHumanlike(Action<Pawn> fn)
