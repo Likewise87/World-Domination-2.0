@@ -76,7 +76,6 @@ namespace TSA_WorldDomination
                 Settlement s = settlements[i];
                 if (s == null || s.Destroyed || !s.Spawned) continue;
                 if (s.Faction?.IsPlayer != true || !s.HasMap) continue;
-                if (s is WorldObject_WD_Outpost) continue;
                 if (!PlanetSurfaceWorldActions.IsPlanetSurfaceWorldObjectForWorldActions(s)) continue;
                 return s;
             }

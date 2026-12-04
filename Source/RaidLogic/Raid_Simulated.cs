@@ -107,7 +107,7 @@ namespace TSA_WorldDomination
 
             var targetComp = target.GetComponent<CompViralSpread>();
 
-            if (target is Settlement settlement && target.Faction != null && target.Faction.IsPlayer && !(target is WorldObject_WD_Outpost))
+            if (target is Settlement settlement && target.Faction != null && target.Faction.IsPlayer)
             {
                 // World caravan becomes a map raid; not a combat wipe overlay.
                 // No live origin settlement: pack-up / desperation / debug Create-raid columns
@@ -572,7 +572,6 @@ namespace TSA_WorldDomination
             foreach (WorldObject wo in Find.WorldObjects.ObjectsAt(tileId))
             {
                 if (wo is not Settlement s || s.Destroyed) continue;
-                if (s is WorldObject_WD_Outpost) continue;
                 if (s.Faction == null || !s.Faction.IsPlayer) continue;
                 return s;
             }

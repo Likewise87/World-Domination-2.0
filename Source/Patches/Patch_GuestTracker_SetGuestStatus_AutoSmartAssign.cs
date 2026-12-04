@@ -64,13 +64,6 @@ namespace TSA_WorldDomination
                 return;
             }
 
-            if (mp is WorldObject_WD_Outpost)
-            {
-                // Parent is an outpost world object without a defense LinkedOutpost (should be rare).
-                WDVerbose.Msg($"AutoSmartAssign patch skip: {label} parent is outpost without LinkedOutpost ({mp.LabelCap})");
-                return;
-            }
-
             WDVerbose.Msg($"AutoSmartAssign patch invoke: {label} via colony={mp.LabelCap} spawned={pawn.Spawned}");
             PrisonerRosterUtility.TryAutoSmartAssignNewCapture(pawn, holdingOutpost: null);
         }

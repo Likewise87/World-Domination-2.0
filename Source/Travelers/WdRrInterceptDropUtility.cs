@@ -118,6 +118,17 @@ namespace TSA_WorldDomination
             WorldObject_WD_Outpost originOutpost = origin as WorldObject_WD_Outpost;
             if (originOutpost != null && !originOutpost.Destroyed)
             {
+                // Same contract as dest arrival: frozen outpost cannot accept occupants.
+                if (originOutpost.ManualDefenseActive)
+                {
+                    DumpPawnsAsCaravan(living, originOutpost.Tile.tileId);
+                    Messages.Message(
+                        "TSA_WD_OutpostDefense_FrozenDuringManualDefense".Translate(),
+                        MessageTypeDefOf.RejectInput,
+                        false);
+                    return;
+                }
+
                 var refuseDump = new List<Pawn>();
                 for (int i = 0; i < living.Count; i++)
                 {
@@ -153,8 +164,7 @@ namespace TSA_WorldDomination
             }
 
             MapParent originColony = origin as MapParent;
-            if (originColony != null && !(originColony is WorldObject_WD_Outpost)
-                && !originColony.Destroyed && originColony.HasMap)
+            if (originColony != null && !originColony.Destroyed && originColony.HasMap)
             {
                 ColonyReturnPlacementUtility.PlacePawnsOnColonyMap(originColony.Map, living);
                 return;

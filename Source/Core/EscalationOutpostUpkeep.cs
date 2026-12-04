@@ -34,7 +34,7 @@ namespace TSA_WorldDomination
             Mathf.Max(1, WorldDominationMod.settings?.upkeepIntervalDays
                 ?? WorldDominationSettings.DefUpkeepIntervalDays);
 
-        /// <summary>Call from CalculateDailyBudget after escalation metrics are fresh.</summary>
+        /// <summary>Call from RunDailyWorld after escalation metrics are fresh.</summary>
         public static void TryDaily(WorldComponent_SpreadManager manager)
         {
             if (manager == null) return;

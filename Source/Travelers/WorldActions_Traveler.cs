@@ -950,7 +950,6 @@ namespace TSA_WorldDomination
 
             // 1b. Live player colony map parent as target.
             if (target is MapParent destColony
-                && !(destColony is WorldObject_WD_Outpost)
                 && destColony.Faction == Faction.OfPlayer
                 && !destColony.Destroyed
                 && destColony.HasMap)

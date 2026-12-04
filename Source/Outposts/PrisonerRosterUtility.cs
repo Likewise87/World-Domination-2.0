@@ -742,8 +742,7 @@ namespace TSA_WorldDomination
                 entry.mapParent = map?.Parent as MapParent;
                 if (entry.mapParent == null
                     || entry.mapParent.Destroyed
-                    || entry.mapParent.Faction?.IsPlayer != true
-                    || entry.mapParent is WorldObject_WD_Outpost)
+                    || entry.mapParent.Faction?.IsPlayer != true)
                 {
                     WDVerbose.Msg(
                         $"AutoSmartAssign miss: {pawnLabel} bad mapParent={entry.mapParent?.LabelCap ?? "null"} spawned={pawn.Spawned} ({FormatTopSkills(pawn)})");

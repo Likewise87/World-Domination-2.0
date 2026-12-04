@@ -382,6 +382,7 @@ namespace TSA_WorldDomination
         {
             if (builder == null) return;
 
+            int wiped = 0;
             IReadOnlyList<WorldObject_WD_PlayerWatchTower> live = WorldObject_WD_PlayerWatchTower.LiveTowers;
             for (int i = live.Count - 1; i >= 0; i--)
             {
@@ -389,7 +390,11 @@ namespace TSA_WorldDomination
                 if (t == null || t.Destroyed) continue;
                 if (!ReferenceEquals(t.builtBySite, builder)) continue;
                 t.Destroy();
+                wiped++;
             }
+
+            if (wiped > 0)
+                WDVerbose.Msg($"WatchTower WipeForBuilder: wiped={wiped} builder={builder.LabelCap}");
 
             var comp = builder.GetComponent<CompViralSpread>();
             if (HasActiveWatchTowerProject(comp))
@@ -400,17 +405,30 @@ namespace TSA_WorldDomination
             PlayerWatchTowerSelectionLines.ClearHighlight(builder);
         }
 
-        /// <summary>Quiet-destroy towers whose builder is missing (pre-ownership saves / races). Never call during type-change shell removal.</summary>
+        /// <summary>
+        /// Quiet-destroy towers whose builder is missing (pre-ownership saves / races).
+        /// Daily only via <c>RunDailyWorld</c> — never from FinalizeInit / registry rebuild.
+        /// Skips while Path B type-change shell removal is in progress.
+        /// </summary>
         public static void WipeOrphans()
         {
+            if (WorldObject_WD_PlayerWatchTower.AnyTypeChangeShellRemoval())
+                return;
+
+            int wiped = 0;
             IReadOnlyList<WorldObject_WD_PlayerWatchTower> live = WorldObject_WD_PlayerWatchTower.LiveTowers;
             for (int i = live.Count - 1; i >= 0; i--)
             {
                 WorldObject_WD_PlayerWatchTower t = live[i];
                 if (t == null || t.Destroyed) continue;
                 if (t.builtBySite != null && !t.builtBySite.Destroyed) continue;
+                string why = t.builtBySite == null ? "builtBySite=null" : "builtBySite.Destroyed";
+                WDVerbose.Msg($"WatchTower WipeOrphans: tile={t.Tile.tileId} reason={why}");
                 t.Destroy();
+                wiped++;
             }
+            if (wiped > 0)
+                WDVerbose.Msg($"WatchTower WipeOrphans: wiped={wiped}");
         }
     }
 }

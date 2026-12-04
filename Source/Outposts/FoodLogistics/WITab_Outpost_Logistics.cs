@@ -45,7 +45,7 @@ namespace TSA_WorldDomination
 
         private struct RowStrings
         {
-            public string jump, name, info, status;
+            public string jump, name, info;
         }
         private readonly Dictionary<int, RowStrings> rowStrCache = new Dictionary<int, RowStrings>();
         private readonly Dictionary<int, RowStrings> consumerRowStrCache = new Dictionary<int, RowStrings>();

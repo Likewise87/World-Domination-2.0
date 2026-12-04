@@ -6,7 +6,7 @@ using Verse;
 namespace TSA_WorldDomination
 {
     /// <summary>
-    /// Built once per day in CalculateDailyBudget. Holds all settlements and player outposts
+    /// Built once per day in RunDailyWorld. Holds all settlements and player outposts
     /// in scope for the mod. Strength/existence may change intra-day; we use this snapshot
     /// for the day and optionally validate when using (e.g. settlement still exists).
     /// </summary>
@@ -44,7 +44,7 @@ namespace TSA_WorldDomination
             return s != null && !s.Destroyed && s.Spawned;
         }
 
-        /// <summary>Single daily enumeration: all settlements and player outposts in scope. Build once per day in CalculateDailyBudget.</summary>
+        /// <summary>Single daily enumeration: all settlements and player outposts in scope. Build once per day in RunDailyWorld.</summary>
         public static DailyWorldSnapshot Build()
         {
             var settlementsByFaction = new Dictionary<Faction, List<Settlement>>();

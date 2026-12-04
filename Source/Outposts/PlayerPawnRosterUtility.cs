@@ -444,7 +444,6 @@ namespace TSA_WorldDomination
         {
             if (parent == null || !parent.HasMap || parent.Faction != Faction.OfPlayer) return false;
             if (Outpost_EstablishmentRequirements.IsActiveCamp(parent)) return false;
-            if (parent is WorldObject_WD_Outpost) return false;
             if (parent.GetComponent<CompOutpostLogistics>() != null) return false;
             return parent.def?.defName != "TSA_WD_OutpostDefenseSite";
         }

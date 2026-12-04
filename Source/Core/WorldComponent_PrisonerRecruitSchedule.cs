@@ -241,7 +241,6 @@ namespace TSA_WorldDomination
             if (worldObjectId < 0) return null;
             WorldObject wo = Find.WorldObjects?.AllWorldObjects?.Find(o => o != null && o.ID == worldObjectId);
             if (wo is not MapParent mp || mp.Destroyed) return null;
-            if (mp is WorldObject_WD_Outpost) return null;
             if (mp.Faction == null || !mp.Faction.IsPlayer || !mp.HasMap) return null;
             return mp;
         }

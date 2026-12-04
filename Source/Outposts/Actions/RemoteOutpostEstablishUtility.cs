@@ -412,8 +412,8 @@ namespace TSA_WorldDomination
                 return false;
 
             var outpostOrigin = origin as WorldObject_WD_Outpost;
+            // Outposts are WorldObject, not MapParent — colonyOrigin is null when origin is an outpost.
             var colonyOrigin = origin as MapParent;
-            if (colonyOrigin is WorldObject_WD_Outpost) colonyOrigin = null;
 
             if (viaDropPod)
             {

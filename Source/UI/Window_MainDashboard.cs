@@ -1590,7 +1590,6 @@ namespace TSA_WorldDomination
                 Map map = maps[mi];
                 MapParent parent = map?.Parent;
                 if (parent == null || parent.Faction != player) continue;
-                if (parent is WorldObject_WD_Outpost) continue;
                 if (parent.GetComponent<CompOutpostLogistics>() != null) continue;
                 if (parent.def?.defName == "TSA_WD_OutpostDefenseSite") continue;
 

@@ -324,9 +324,18 @@ namespace TSA_WorldDomination
             if (doomed == null) return;
             for (int i = 0; i < doomed.Count; i++)
             {
-                doomed[i].suppressDestroyedLetter = true;
-                doomed[i].Destroy();
+                WorldObject_WD_AdvancedBuilding b = doomed[i];
+                Settlement owner = b.builtBySettlement;
+                string why = owner == null ? "builtBySettlement=null"
+                    : owner.Destroyed ? "owner.Destroyed"
+                    : !owner.Spawned ? "owner.notSpawned"
+                    : "owner.factionMismatch";
+                WDVerbose.Msg(
+                    $"AdvancedBuilding RemoveOrphans: tile={b.Tile.tileId} def={b.BuildingDef?.defName ?? "?"} reason={why}");
+                b.suppressDestroyedLetter = true;
+                b.Destroy();
             }
+            WDVerbose.Msg($"AdvancedBuilding RemoveOrphans: wiped={doomed.Count}");
         }
 
         /// <summary>

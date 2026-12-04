@@ -167,7 +167,7 @@ namespace TSA_WorldDomination
             return vanguardNextGroupId++;
         }
 
-        // Late-game player metrics. Full recompute after load and once per day in CalculateDailyBudget;
+        // Late-game player metrics. Full recompute after load and once per day in RunDailyWorld;
         // in between, only a cheap player-outpost re-sum when something actually changed.
         public float cachedPlayerOutpostStrength;
         public float cachedPlayerGlobalShare;
@@ -189,10 +189,10 @@ namespace TSA_WorldDomination
         public Dictionary<long, int> distanceCache = new Dictionary<long, int>();
         public HashSet<int> spaceTileCache = new HashSet<int>();
 
-        /// <summary>Built once per day in CalculateDailyBudget. Not persisted; rebuilt each day. Validate existence when using intra-day.</summary>
+        /// <summary>Built once per day in RunDailyWorld. Not persisted; rebuilt each day. Validate existence when using intra-day.</summary>
         private DailyWorldSnapshot dailySnapshot;
 
-        /// <summary>Last daily snapshot from <see cref="CalculateDailyBudget"/>; may be null before the first budget tick.</summary>
+        /// <summary>Last daily snapshot from <see cref="RunDailyWorld"/>; may be null before the first daily pulse.</summary>
         public DailyWorldSnapshot CurrentDailySnapshot => dailySnapshot;
 
         /// <summary>Same-faction settlements from the daily snapshot when available; returns false if no snapshot or faction missing (caller may fall back).</summary>
@@ -699,7 +699,7 @@ namespace TSA_WorldDomination
             bool budgetRan = false;
             if (dailyActionQueue.Count == 0)
             {
-                CalculateDailyBudget();
+                RunDailyWorld();
                 budgetRan = true;
             }
             else if (dailySnapshot == null)
@@ -714,7 +714,7 @@ namespace TSA_WorldDomination
                 WorldActions_DiplomacyBuffsNerfs.InitializeNewGameBuffCooldowns(this);
             }
 
-            // CalculateDailyBudget already recomputes threat; otherwise do it here for load/resume.
+            // RunDailyWorld already recomputes threat; otherwise do it here for load/resume.
             if (!budgetRan)
                 UpdateThreatScores(dailySnapshot, fromLoad ? "FinalizeInitLoad" : "FinalizeInit");
             firstTickRun = true;
@@ -754,7 +754,7 @@ namespace TSA_WorldDomination
                 dirtyPowerStats = false;
             }
 
-            if (currentTick % 60000 == 0) CalculateDailyBudget();
+            if (currentTick % 60000 == 0) RunDailyWorld();
 
             // Safety net: never run the heavy bootstrap every tick; re-schedule at most every 2500 ticks.
             if (!lateGameMetricsBootstrapped)
@@ -835,9 +835,9 @@ namespace TSA_WorldDomination
             }
         }
 
-        private void CalculateDailyBudget()
+        private void RunDailyWorld()
         {
-            WD_DevPerformanceSpikeLog.Msg("CalculateDailyBudget start");
+            WD_DevPerformanceSpikeLog.Msg("RunDailyWorld start");
             dailyActionQueue.Clear();
             var seth = WorldDominationMod.settings;
 
@@ -849,12 +849,12 @@ namespace TSA_WorldDomination
             var worldPowerStats = dailySnapshot.WorldPowerStats;
 
             UpdatePlayerPowerMetrics(dailySnapshot);
-            UpdateThreatScores(dailySnapshot, "CalculateDailyBudget");
+            UpdateThreatScores(dailySnapshot, "RunDailyWorld");
 
             // World-gen / Select Starting Site: snapshot + threat caches only. No threats or action queue until Playing.
             if (Current.ProgramState != ProgramState.Playing)
             {
-                WDVerbose.Msg("CalculateDailyBudget skip threats reason=not-playing");
+                WDVerbose.Msg("RunDailyWorld skip threats reason=not-playing");
                 return;
             }
 
@@ -878,6 +878,8 @@ namespace TSA_WorldDomination
 
             WorldActions_NpcFortify.UpdateDailyThreatBits(dailySnapshot, this, seth);
             WorldActions_Turtle.TryTrigger(this, dailySnapshot);
+            // Field fortification orphan hygiene (never during FinalizeInit / registry rebuild).
+            WorldActions_WatchTowers.WipeOrphans();
 
             List<Faction> tempActionList = new List<Faction>();
             foreach (var kv in settlementsByFaction)
@@ -913,7 +915,7 @@ namespace TSA_WorldDomination
             int actionsCount = tempActionList.Count;
             ticksPerAction = actionsCount > 0 ? 60000 / actionsCount : 60000;
 
-            WDVerbose.Msg($"CalculateDailyBudget: factionActionSlots={actionsCount} snapshotFactions={dailySnapshot?.SettlementsByFaction?.Count ?? 0} travelPrepExactPct={seth.travelPrepExactPercent}");
+            WDVerbose.Msg($"RunDailyWorld: factionActionSlots={actionsCount} snapshotFactions={dailySnapshot?.SettlementsByFaction?.Count ?? 0} travelPrepExactPct={seth.travelPrepExactPercent}");
         }
 
         private void ExecuteNextAction()
@@ -1352,7 +1354,7 @@ namespace TSA_WorldDomination
                 hash = hash * 31 + Mathf.RoundToInt(seth.tier4AttackRangeBaseline);
                 hash = hash * 31 + Mathf.RoundToInt(seth.attackRangeTimeMaxBonusPct * 100f);
                 hash = hash * 31 + Mathf.RoundToInt(seth.attackRangeDaysToMax);
-                // Day rollover omitted: CalculateDailyBudget already full-recomputes threat.
+                // Day rollover omitted: RunDailyWorld already full-recomputes threat.
                 hash = hash * 31 + (zealActive ? (expansionistZealFaction?.loadID ?? 0) : 0);
                 for (int i = 0; i < tempThreatPlayerColonyTargets.Count; i++)
                     hash = hash * 31 + tempThreatPlayerColonyTargets[i].Tile;

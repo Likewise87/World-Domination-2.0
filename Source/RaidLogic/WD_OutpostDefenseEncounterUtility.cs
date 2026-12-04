@@ -420,7 +420,7 @@ namespace TSA_WorldDomination
             if (target is not WorldObject_WD_Outpost || target.Destroyed)
                 return null;
             Settlement colony = InfluenceUtils.GetPlayerColony();
-            if (colony == null || colony.Destroyed || colony is WorldObject_WD_Outpost)
+            if (colony == null || colony.Destroyed)
                 return null;
             if (colony.Faction != Faction.OfPlayer || colony.Map == null)
                 return null;
@@ -449,8 +449,7 @@ namespace TSA_WorldDomination
 
         internal static bool IsPlayerColonyHome(WorldObject home)
             => home is Settlement settlement
-               && settlement.Faction == Faction.OfPlayer
-               && home is not WorldObject_WD_Outpost;
+               && settlement.Faction == Faction.OfPlayer;
 
         private static bool TryExtractColonySupportPawns(
             Settlement colony,

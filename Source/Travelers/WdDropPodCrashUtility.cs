@@ -33,7 +33,6 @@ namespace TSA_WorldDomination
 
             Settlement best = null;
             int bestDist = int.MaxValue;
-            var manager = Find.World?.GetComponent<WorldComponent_SpreadManager>();
             List<Settlement> all = Find.WorldObjects.Settlements;
             for (int i = 0; i < all.Count; i++)
             {
@@ -41,7 +40,7 @@ namespace TSA_WorldDomination
                 if (cand == null || cand.Destroyed || cand.Faction == null || cand.Faction.IsPlayer) continue;
                 if (!WorldActions_Utils.SafeHostileTo(cand.Faction, Faction.OfPlayer)) continue;
                 if (cand.GetComponent<CompViralSpread>() == null) continue;
-                int dist = WorldActions_Utils.GetDistance(nearTileId, cand.Tile.tileId, manager);
+                int dist = WorldActions_Utils.GetDistanceUncached(nearTileId, cand.Tile.tileId);
                 if (dist < 0 || dist >= bestDist) continue;
                 bestDist = dist;
                 best = cand;
@@ -70,8 +69,7 @@ namespace TSA_WorldDomination
             {
                 int tile = ScratchQueue.Dequeue();
                 explored++;
-                var mgr = Find.World?.GetComponent<WorldComponent_SpreadManager>();
-                int dist = mgr != null ? WorldActions_Utils.GetDistance(preferTileId, tile, mgr) : Mathf.RoundToInt(Find.WorldGrid.ApproxDistanceInTiles(preferTileId, tile));
+                int dist = WorldActions_Utils.GetDistanceUncached(preferTileId, tile);
                 if (dist < 0 || dist > TileSearchRadius) continue;
 
                 ScratchNeighbors.Clear();
@@ -81,7 +79,7 @@ namespace TSA_WorldDomination
                     int n = ScratchNeighbors[i].tileId;
                     if (!ScratchVisited.Add(n)) continue;
                     if (!Find.WorldGrid.InBounds(n)) continue;
-                    int nd = mgr != null ? WorldActions_Utils.GetDistance(preferTileId, n, mgr) : Mathf.RoundToInt(Find.WorldGrid.ApproxDistanceInTiles(preferTileId, n));
+                    int nd = WorldActions_Utils.GetDistanceUncached(preferTileId, n);
                     if (nd < 0 || nd > TileSearchRadius) continue;
                     if (IsTileFreeForCrashSite(n))
                     {

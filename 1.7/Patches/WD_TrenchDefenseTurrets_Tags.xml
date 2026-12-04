@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Patch>
+  <!-- 1.7-only OutpostUpgradeDef.enablesTrenchDefenseTurrets (absent on frozen 1.6 DLL). -->
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/TSA_WorldDomination.OutpostUpgradeDef[defName="TSA_WD_Upgrade_AutoTurrets"]</xpath>
+    <match Class="PatchOperationAdd">
+      <xpath>/Defs/TSA_WorldDomination.OutpostUpgradeDef[defName="TSA_WD_Upgrade_AutoTurrets"]</xpath>
+      <value>
+        <enablesTrenchDefenseTurrets>true</enablesTrenchDefenseTurrets>
+      </value>
+    </match>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/TSA_WorldDomination.OutpostUpgradeDef[defName="BOR_TSA_WD_Upgrade_AutoTurrets"]</xpath>
+    <match Class="PatchOperationAdd">
+      <xpath>/Defs/TSA_WorldDomination.OutpostUpgradeDef[defName="BOR_TSA_WD_Upgrade_AutoTurrets"]</xpath>
+      <value>
+        <enablesTrenchDefenseTurrets>true</enablesTrenchDefenseTurrets>
+      </value>
+    </match>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/TSA_WorldDomination.OutpostUpgradeDef[defName="BOR_TSA_WD_Upgrade_Adv_AutoTurrets"]</xpath>
+    <match Class="PatchOperationAdd">
+      <xpath>/Defs/TSA_WorldDomination.OutpostUpgradeDef[defName="BOR_TSA_WD_Upgrade_Adv_AutoTurrets"]</xpath>
+      <value>
+        <enablesTrenchDefenseTurrets>true</enablesTrenchDefenseTurrets>
+      </value>
+    </match>
+  </Operation>
+</Patch>

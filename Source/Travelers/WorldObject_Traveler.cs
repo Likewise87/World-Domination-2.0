@@ -2286,48 +2286,11 @@ namespace TSA_WorldDomination
         public void ReturnCarriedPawnsToOrigin()
         {
             if (carriedPawns == null || carriedPawns.Count == 0) return;
-            if (unescortedFireAndForget)
-            {
-                WdRrInterceptDropUtility.DisposeUnescortedDropPodCargo(carriedPawns);
-                carriedPawns.Clear();
-                return;
-            }
-            var originOutpost = originObject as WorldObject_WD_Outpost;
-            if (originOutpost != null && !originOutpost.Destroyed)
-            {
-                for (int i = 0; i < carriedPawns.Count; i++)
-                {
-                    Pawn p = carriedPawns[i];
-                    if (p == null || p.Destroyed || p.Dead) continue;
-                    originOutpost.AddPawn(p, null!);
-                }
-                carriedPawns.Clear();
-                return;
-            }
-
-            MapParent originColony = originObject as MapParent;
-            if (originColony != null && !(originColony is WorldObject_WD_Outpost) && !originColony.Destroyed)
-            {
-                if (originColony.HasMap)
-                    RapidResponseUtility.DropPawnsViaDropPods(carriedPawns, originColony.Map);
-                else
-                    CaravanMaker.MakeCaravan(carriedPawns, Faction.OfPlayer, originColony.Tile, true);
-                carriedPawns.Clear();
-                return;
-            }
-
-            int tile = Tile.tileId;
-            if (tile >= 0 && Find.WorldGrid.InBounds(tile))
-                CaravanMaker.MakeCaravan(carriedPawns, Faction.OfPlayer, tile, true);
-            else
-            {
-                for (int i = 0; i < carriedPawns.Count; i++)
-                {
-                    Pawn p = carriedPawns[i];
-                    if (p != null && !p.Destroyed) p.Destroy();
-                }
-            }
-            carriedPawns.Clear();
+            WdRrInterceptDropUtility.ReturnPawnsToOrigin(
+                originObject,
+                carriedPawns,
+                Tile.tileId,
+                unescortedFireAndForget);
         }
 
         /// <summary>Hand off carried pawns for arrival delivery without returning them to origin on Destroy.</summary>

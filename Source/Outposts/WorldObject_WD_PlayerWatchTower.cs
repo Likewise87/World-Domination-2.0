@@ -27,6 +27,11 @@ namespace TSA_WorldDomination
 
         public static IReadOnlyList<WorldObject_WD_PlayerWatchTower> LiveTowers => liveTowers;
 
+        /// <summary>
+        /// Static live-tower list is not per-World. Called from <see cref="WorldActions_Orchestrator.FinalizeInit"/>
+        /// after world objects spawn so a prior save cannot leave stale entries. List-only — orphan wipe is daily
+        /// (<see cref="WorldActions_WatchTowers.WipeOrphans"/>), never during load.
+        /// </summary>
         public static void RebuildLiveRegistry()
         {
             liveTowers.Clear();
@@ -38,12 +43,10 @@ namespace TSA_WorldDomination
                 if (all[i] is WorldObject_WD_PlayerWatchTower t && !t.Destroyed)
                     liveTowers.Add(t);
             }
-            // Pre-ownership saves / races: drop towers with no live builder (not during type-change).
-            if (!AnyTypeChangeShellRemoval())
-                WorldActions_WatchTowers.WipeOrphans();
         }
 
-        private static bool AnyTypeChangeShellRemoval()
+        /// <summary>True while any player outpost is mid Path B type-change shell removal (skip orphan wipe).</summary>
+        internal static bool AnyTypeChangeShellRemoval()
         {
             IReadOnlyList<WorldObject_WD_Outpost> outposts = WdPlayerOutpostCache.PlayerOutposts;
             if (outposts == null) return false;

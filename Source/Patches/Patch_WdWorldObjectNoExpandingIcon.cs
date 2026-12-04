@@ -126,6 +126,8 @@ namespace TSA_WorldDomination
         [HarmonyPatch(typeof(ExpandableWorldObjectsUtility), nameof(ExpandableWorldObjectsUtility.ExpandableWorldObjectsOnGUI))]
         public static class ExpandableWorldObjectsOnGUI_VeryCloseBlit_Patch
         {
+            private static readonly HashSet<int> BlitSeenIds = new HashSet<int>();
+
             [HarmonyPostfix]
             public static void Postfix()
             {
@@ -135,49 +137,82 @@ namespace TSA_WorldDomination
                 WorldCameraDriver cam = Find.WorldCameraDriver;
                 if (cam == null || cam.CurrentZoom != WorldCameraZoomRange.VeryClose) return;
 
-                List<WorldObject> all = Find.WorldObjects?.AllWorldObjects;
-                if (all == null) return;
+                bool fow = WdFowDraw.DrawFogForCurrentView;
+                var s = WorldDominationMod.settings;
+                bool alwaysWd = s?.alwaysShowOutpostTravelerIconsRegardlessOfZoom
+                    ?? WorldDominationSettings.DefAlwaysShowOutpostTravelerIconsRegardlessOfZoom;
+                bool alwaysSett = s?.alwaysShowSettlementIconsRegardlessOfZoom
+                    ?? WorldDominationSettings.DefAlwaysShowSettlementIconsRegardlessOfZoom;
+                // ForceFixedIcon is false for every object when none of these apply.
+                if (!fow && !alwaysWd && !alwaysSett) return;
 
-                for (int i = 0; i < all.Count; i++)
+                BlitSeenIds.Clear();
+
+                if (fow || alwaysWd)
                 {
-                    WorldObject wo = all[i];
-                    if (wo == null || wo.Destroyed) continue;
-                    if (!ForceFixedIcon(wo) || SuppressWorldIcon(wo)) continue;
-                    if (wo.def == null || !wo.def.expandingIcon) continue;
+                    BlitList(WorldObject_Traveler.LiveTravelers);
+                    BlitList(WorldObject_AT_Turret.LiveTurrets);
+                    BlitList(WorldObject_WD_PlayerWatchTower.LiveTowers);
+                    BlitList(WorldObject_WdSettlementRuin.LiveRuins);
+                    BlitList(WdPlayerOutpostCache.PlayerOutposts);
+                    var adv = WorldComponent_AdvancedBuildings.Get();
+                    if (adv?.All != null)
+                        BlitList(adv.All);
+                }
 
-                    float transition = ExpandableWorldObjectsUtility.TransitionPct(wo);
-                    if (transition == 0f) continue;
-                    if (wo.HiddenBehindTerrainNow()) continue;
-
-                    Vector2 screen = wo.ScreenPos();
-                    // Skip off-screen before tex/rect/blit (full AllWorldObjects scan at VeryClose).
-                    if (screen.x < -40f || screen.y < -40f
-                        || screen.x > UI.screenWidth + 40f || screen.y > UI.screenHeight + 40f)
-                        continue;
-
-                    Texture2D tex = wo.ExpandingIcon;
-                    if (tex == null) continue;
-
-                    // ExpandingIconColor already includes FoW dim (Harmony postfix / AdvancedBuilding override).
-                    Color c = wo.ExpandingIconColor;
-                    c.a *= transition;
-                    GUI.color = c;
-                    Rect rect = ExpandableWorldObjectsUtility.ExpandedIconScreenRect(wo);
-                    float angle = wo.ExpandingIconRotation;
-                    if (Mathf.Abs(angle) > 0.01f)
-                    {
-                        Matrix4x4 matrix = GUI.matrix;
-                        UI.RotateAroundPivot(angle, rect.center);
-                        GUI.DrawTexture(rect, tex, ScaleMode.ScaleToFit, alphaBlend: true);
-                        GUI.matrix = matrix;
-                    }
-                    else
-                    {
-                        GUI.DrawTexture(rect, tex, ScaleMode.ScaleToFit, alphaBlend: true);
-                    }
+                if (fow || alwaysSett)
+                {
+                    List<Settlement> settlements = Find.WorldObjects?.Settlements;
+                    if (settlements != null)
+                        BlitList(settlements);
                 }
 
                 GUI.color = Color.white;
+            }
+
+            private static void BlitList<T>(IReadOnlyList<T> list) where T : WorldObject
+            {
+                if (list == null) return;
+                for (int i = 0; i < list.Count; i++)
+                    TryBlitOne(list[i]);
+            }
+
+            private static void TryBlitOne(WorldObject wo)
+            {
+                if (wo == null || wo.Destroyed) return;
+                if (!BlitSeenIds.Add(wo.ID)) return;
+                if (!ForceFixedIcon(wo) || SuppressWorldIcon(wo)) return;
+                if (wo.def == null || !wo.def.expandingIcon) return;
+
+                float transition = ExpandableWorldObjectsUtility.TransitionPct(wo);
+                if (transition == 0f) return;
+                if (wo.HiddenBehindTerrainNow()) return;
+
+                Vector2 screen = wo.ScreenPos();
+                if (screen.x < -40f || screen.y < -40f
+                    || screen.x > UI.screenWidth + 40f || screen.y > UI.screenHeight + 40f)
+                    return;
+
+                Texture2D tex = wo.ExpandingIcon;
+                if (tex == null) return;
+
+                // ExpandingIconColor already includes FoW dim (Harmony postfix / AdvancedBuilding override).
+                Color c = wo.ExpandingIconColor;
+                c.a *= transition;
+                GUI.color = c;
+                Rect rect = ExpandableWorldObjectsUtility.ExpandedIconScreenRect(wo);
+                float angle = wo.ExpandingIconRotation;
+                if (Mathf.Abs(angle) > 0.01f)
+                {
+                    Matrix4x4 matrix = GUI.matrix;
+                    UI.RotateAroundPivot(angle, rect.center);
+                    GUI.DrawTexture(rect, tex, ScaleMode.ScaleToFit, alphaBlend: true);
+                    GUI.matrix = matrix;
+                }
+                else
+                {
+                    GUI.DrawTexture(rect, tex, ScaleMode.ScaleToFit, alphaBlend: true);
+                }
             }
         }
 
