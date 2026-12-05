@@ -22,6 +22,8 @@
   <TSA_WD_Intel_PrisonerSpillEnabledTip>When on, converting a prisoner at the colony or a player outpost may permanently discover the closest unknown settlement of their former faction (same short fog disk as the scout quest). Only rolls when such a settlement exists.</TSA_WD_Intel_PrisonerSpillEnabledTip>
   <TSA_WD_Intel_PrisonerSpillChance>Prisoner settlement reveal chance</TSA_WD_Intel_PrisonerSpillChance>
   <TSA_WD_Intel_PrisonerSpillChanceTip>Chance to reveal that closest unknown settlement when a prisoner becomes a colonist.</TSA_WD_Intel_PrisonerSpillChanceTip>
+  <TSA_WD_Intel_AllyShareVision>Allies share vision</TSA_WD_Intel_AllyShareVision>
+  <TSA_WD_Intel_AllyShareVisionTip>When on, Ally factions (player and NPC) share discovered settlements and travelers, and live fog sight from each other's observers. Already shared discoveries stay after Ally ends; live sight stops. Turn off to keep vision private.</TSA_WD_Intel_AllyShareVisionTip>
   <TSA_WD_Letter_PrisonerIntelSpill_Label>Intel from recruit</TSA_WD_Letter_PrisonerIntelSpill_Label>
   <TSA_WD_Letter_PrisonerIntelSpill_Text>{0} talked after joining. You have discovered {1} ({2}).</TSA_WD_Letter_PrisonerIntelSpill_Text>
   <TSA_WD_Intel_ListUndiscoveredTravelers>List undiscovered travelers in WD tabs</TSA_WD_Intel_ListUndiscoveredTravelers>

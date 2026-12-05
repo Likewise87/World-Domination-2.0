@@ -1,6 +1,15 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <LanguageData>
   <!-- World Domination release notes -->
+  <TSA_WD_Update_2_3_82_Title>Some fixes</TSA_WD_Update_2_3_82_Title>
+  <TSA_WD_Update_2_3_82_Body><![CDATA[
+<size=16><b>2.3.82 - Some fixes</b></size>\n
+<color=#00FFFFFF>Release date: December 5th 2026</color>\n
+------------------------------\n
+!!!Changes apply to the 1.7 version only!!!\n
+• When an outpost or the colony takes prisoners on a defense map (real outpost defense or trench), prisoners are stripped so weapons and armor go to the armory.\n
+• With Fog of War active, allies share vision by default. You can turn this off in the Intel mod settings.\n
+]]></TSA_WD_Update_2_3_82_Body>
   <TSA_WD_Update_2_3_81_Title>Colony trenches and fixes</TSA_WD_Update_2_3_81_Title>
   <TSA_WD_Update_2_3_81_Body><![CDATA[
 <size=16><b>2.3.81 - Colony trenches and fixes</b></size>\n

@@ -8,10 +8,14 @@ namespace TSA_WorldDomination
     /// <summary>
     /// Manual outpost defense / trench win: bank floor armory items and corpse gear into the
     /// defending outpost via <see cref="OutpostStorageUtility"/> before the temp map is removed.
+    /// Fight captives strip living gear via <see cref="StripAndBankCaptiveGear"/> /
+    /// <see cref="StripAndPlaceCaptiveGear"/> before intake.
     /// </summary>
     public static class OutpostDefenseLootUtility
     {
         private static readonly List<Thing> salvageScratch = new List<Thing>(128);
+        /// <summary>Dedicated list for living-captive strip; never share with <see cref="salvageScratch"/>.</summary>
+        private static readonly List<Thing> captiveGearScratch = new List<Thing>(64);
         private static readonly List<Thing> apparelScratch = new List<Thing>(16);
         private static readonly List<Thing> equipmentScratch = new List<Thing>(8);
         private static readonly List<Thing> inventoryScratch = new List<Thing>(32);
@@ -63,6 +67,69 @@ namespace TSA_WorldDomination
         }
 
         /// <summary>
+        /// Strip <see cref="OutpostArmoryUtility.IsArmoryItem"/> gear from a living fight captive into
+        /// the defending outpost store (works under ManualDefenseActive; does not use TryStoreFromPawn).
+        /// </summary>
+        public static int StripAndBankCaptiveGear(Pawn pawn, WorldObject_WD_Outpost outpost)
+        {
+            if (pawn == null || pawn.Destroyed || outpost == null || outpost.Destroyed) return 0;
+
+            captiveGearScratch.Clear();
+            StripPawnArmoryItems(pawn, captiveGearScratch);
+            int stored = 0;
+            for (int i = 0; i < captiveGearScratch.Count; i++)
+            {
+                Thing thing = captiveGearScratch[i];
+                if (thing == null || thing.Destroyed) continue;
+                if (TryBank(outpost, thing))
+                    stored++;
+            }
+            captiveGearScratch.Clear();
+            return stored;
+        }
+
+        /// <summary>
+        /// Strip armory gear from a living fight captive onto the colony map (Colony Armory host / stockpiles).
+        /// </summary>
+        public static int StripAndPlaceCaptiveGear(Pawn pawn, Settlement colony, Map colonyMap)
+        {
+            if (pawn == null || pawn.Destroyed || colony == null || colony.Destroyed) return 0;
+            colonyMap ??= ColonyTrenchDefenseUtility.EnsureColonyMap(colony);
+            if (colonyMap == null) return 0;
+
+            captiveGearScratch.Clear();
+            StripPawnArmoryItems(pawn, captiveGearScratch);
+            if (captiveGearScratch.Count == 0) return 0;
+
+            IntVec3 anchor = ResolveColonyDropAnchor(colonyMap);
+            int placed = 0;
+            for (int i = 0; i < captiveGearScratch.Count; i++)
+            {
+                Thing thing = captiveGearScratch[i];
+                if (thing == null || thing.Destroyed) continue;
+                if (thing.Spawned)
+                    thing.DeSpawn(DestroyMode.Vanish);
+                else
+                    thing.holdingOwner?.Remove(thing);
+
+                if (GenPlace.TryPlaceThing(thing, anchor, colonyMap, ThingPlaceMode.Near))
+                    placed++;
+                else
+                    OutpostStorageUtility.RefundUnstoredThing(thing);
+            }
+            captiveGearScratch.Clear();
+            return placed;
+        }
+
+        private static IntVec3 ResolveColonyDropAnchor(Map colonyMap)
+        {
+            Building spot = WorldActions_Traveler.FindDeliverySpot(colonyMap);
+            if (spot != null && spot.Spawned)
+                return spot.Position;
+            return DropCellFinder.TradeDropSpot(colonyMap);
+        }
+
+        /// <summary>
         /// Spawned armory items whose holder chain reaches the map without a Building, Pawn, or Corpse.
         /// Skips building inventories (turrets, hoppers, CE MG nests).
         /// </summary>
@@ -96,8 +163,14 @@ namespace TSA_WorldDomination
             }
         }
 
-        private static void StripPawnArmoryItems(Pawn pawn, List<Thing> into)
+        /// <summary>
+        /// Remove apparel, equipment, and inventory armory items from <paramref name="pawn"/> into
+        /// <paramref name="into"/>. Same filter as corpse salvage.
+        /// </summary>
+        public static void StripPawnArmoryItems(Pawn pawn, List<Thing> into)
         {
+            if (pawn == null || pawn.Destroyed || into == null) return;
+
             if (pawn.apparel != null)
             {
                 apparelScratch.Clear();

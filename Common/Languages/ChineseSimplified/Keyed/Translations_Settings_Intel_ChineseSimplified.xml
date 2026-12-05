@@ -22,6 +22,8 @@
   <TSA_WD_Intel_PrisonerSpillEnabledTip>开启：在殖民地或玩家前哨将囚犯转为殖民者时，可能永久发现其原派系最近的未知据点（与侦察任务相同的短距迷雾圆盘）。仅在存在此类据点时掷骰。</TSA_WD_Intel_PrisonerSpillEnabledTip>
   <TSA_WD_Intel_PrisonerSpillChance>囚犯揭露据点几率</TSA_WD_Intel_PrisonerSpillChance>
   <TSA_WD_Intel_PrisonerSpillChanceTip>囚犯成为殖民者时，揭露该最近未知据点的几率。</TSA_WD_Intel_PrisonerSpillChanceTip>
+  <TSA_WD_Intel_AllyShareVision>盟友共享视野</TSA_WD_Intel_AllyShareVision>
+  <TSA_WD_Intel_AllyShareVisionTip>开启：同盟派系（玩家与NPC）共享已发现的据点与旅行者，并共享彼此观察者的实时迷雾视野。解除同盟后，已共享的发现保留，实时视野停止。关闭：各派系视野互不共享。</TSA_WD_Intel_AllyShareVisionTip>
   <TSA_WD_Letter_PrisonerIntelSpill_Label>招募情报</TSA_WD_Letter_PrisonerIntelSpill_Label>
   <TSA_WD_Letter_PrisonerIntelSpill_Text>{0} 加入后透露了情报。你已发现 {1}（{2}）。</TSA_WD_Letter_PrisonerIntelSpill_Text>
   <TSA_WD_Intel_ListUndiscoveredTravelers>在WD列表中显示未发现旅行者</TSA_WD_Intel_ListUndiscoveredTravelers>

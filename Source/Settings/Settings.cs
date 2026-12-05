@@ -514,6 +514,7 @@ namespace TSA_WorldDomination
         public const bool DefIntelUncoverOnRaid = false;
         /// <summary>When on, recruiting a prisoner may reveal the closest unknown settlement of their former faction.</summary>
         public const bool DefIntelPrisonerSpillEnabled = true;
+        public const bool DefIntelAllyShareVision = true;
         /// <summary>Chance to spill FoW on recruit when a candidate exists (Def 20%).</summary>
         public const float DefIntelPrisonerSpillChance = 0.20f;
         public const bool DefIntelListUndiscoveredTravelers = false;
@@ -1721,6 +1722,8 @@ namespace TSA_WorldDomination
         public bool intelUncoverOnRaid = DefIntelUncoverOnRaid;
         /// <summary>When true, prisoner→colonist convert may reveal closest unknown same-faction settlement.</summary>
         public bool intelPrisonerSpillEnabled = DefIntelPrisonerSpillEnabled;
+        /// <summary>Ally factions share FoW discoveries and live sight while Ally; default on.</summary>
+        public bool intelAllyShareVision = DefIntelAllyShareVision;
         /// <summary>Chance (0–1) to spill when a candidate exists.</summary>
         public float intelPrisonerSpillChance = DefIntelPrisonerSpillChance;
         /// <summary>When true, Active Travelers lists undiscovered hostiles.</summary>
@@ -3141,6 +3144,7 @@ namespace TSA_WorldDomination
             Scribe_Values.Look(ref intelUncoverOnRaid, "intelUncoverOnRaid", DefIntelUncoverOnRaid);
             Scribe_Values.Look(ref intelPrisonerSpillEnabled, "intelPrisonerSpillEnabled", DefIntelPrisonerSpillEnabled);
             Scribe_Values.Look(ref intelPrisonerSpillChance, "intelPrisonerSpillChance", DefIntelPrisonerSpillChance);
+            Scribe_Values.Look(ref intelAllyShareVision, "intelAllyShareVision", DefIntelAllyShareVision);
             Scribe_Values.Look(ref intelListUndiscoveredTravelers, "intelListUndiscoveredTravelers", DefIntelListUndiscoveredTravelers);
             Scribe_Values.Look(ref intelThreatKnownOnly, "intelThreatKnownOnly", DefIntelThreatKnownOnly);
             Scribe_Values.Look(ref intelTargetRingFracT1, "intelTargetRingFracT1", DefIntelTargetRingFracT1);
@@ -5317,6 +5321,7 @@ namespace TSA_WorldDomination
             intelUncoverOnRaid = DefIntelUncoverOnRaid;
             intelPrisonerSpillEnabled = DefIntelPrisonerSpillEnabled;
             intelPrisonerSpillChance = DefIntelPrisonerSpillChance;
+            intelAllyShareVision = DefIntelAllyShareVision;
             intelListUndiscoveredTravelers = DefIntelListUndiscoveredTravelers;
             intelThreatKnownOnly = DefIntelThreatKnownOnly;
             intelTradersRequireKnownTarget = DefIntelTradersRequireKnownTarget;

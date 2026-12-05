@@ -1,6 +1,15 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <LanguageData>
   <!-- 世界霸权版本更新说明 -->
+  <TSA_WD_Update_2_3_82_Title>若干修复</TSA_WD_Update_2_3_82_Title>
+  <TSA_WD_Update_2_3_82_Body><![CDATA[
+<size=16><b>2.3.82 - 若干修复</b></size>\n
+<color=#00FFFFFF>发布日期：2026年12月5日</color>\n
+------------------------------\n
+!!!改动仅适用于 1.7 版本!!!\n
+• 前哨或殖民地在防御地图（真实前哨防御或战壕）俘获敌人时，俘虏会被搜身，武器与护甲进入军械库。\n
+• 开启战争迷雾时，盟友默认共享视野。可在模组情报设置中关闭。\n
+]]></TSA_WD_Update_2_3_82_Body>
   <TSA_WD_Update_2_3_81_Title>殖民地战壕与修复</TSA_WD_Update_2_3_81_Title>
   <TSA_WD_Update_2_3_81_Body><![CDATA[
 <size=16><b>2.3.81 - 殖民地战壕与修复</b></size>\n

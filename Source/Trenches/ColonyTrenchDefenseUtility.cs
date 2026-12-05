@@ -342,6 +342,7 @@ namespace TSA_WorldDomination
                 }
 
                 WD_OutpostDefenseSkirmishUtility.ApplySkirmishInjuries(pawn);
+                OutpostDefenseLootUtility.StripAndPlaceCaptiveGear(pawn, colony, map);
                 if (TryDeliverPrisonerToColony(pawn, colony, map))
                     captured++;
                 else if (!pawn.Destroyed)
@@ -372,7 +373,9 @@ namespace TSA_WorldDomination
             int captured = 0;
             for (int i = 0; i < toCapture.Count; i++)
             {
-                if (TryDeliverPrisonerToColony(toCapture[i], colony, colonyMap))
+                Pawn captive = toCapture[i];
+                OutpostDefenseLootUtility.StripAndPlaceCaptiveGear(captive, colony, colonyMap);
+                if (TryDeliverPrisonerToColony(captive, colony, colonyMap))
                     captured++;
             }
             return captured;

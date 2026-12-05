@@ -59,7 +59,9 @@ namespace TSA_WorldDomination
             int captured = 0;
             for (int i = 0; i < toCapture.Count; i++)
             {
-                if (outpost.TryCaptureAsPrisoner(toCapture[i]))
+                Pawn captive = toCapture[i];
+                OutpostDefenseLootUtility.StripAndBankCaptiveGear(captive, outpost);
+                if (outpost.TryCaptureAsPrisoner(captive))
                     captured++;
             }
             return captured;
@@ -114,9 +116,16 @@ namespace TSA_WorldDomination
                 if (pawn == null || pawn.Destroyed)
                     continue;
 
-                if (!IsOutpostCapturable(pawn) || !outpost.TryCaptureAsPrisoner(pawn))
+                if (!IsOutpostCapturable(pawn))
                 {
-                    if (pawn != null && !pawn.Destroyed)
+                    pawn.Destroy(DestroyMode.Vanish);
+                    continue;
+                }
+
+                OutpostDefenseLootUtility.StripAndBankCaptiveGear(pawn, outpost);
+                if (!outpost.TryCaptureAsPrisoner(pawn))
+                {
+                    if (!pawn.Destroyed)
                         pawn.Destroy(DestroyMode.Vanish);
                     continue;
                 }

@@ -30,6 +30,11 @@ namespace TSA_WorldDomination
         private WdEscalationStage lastSeenStage = WdEscalationStage.None;
         /// <summary>Suppress Action Log / verbose rows during <see cref="BootstrapAllFactions"/> (seed noise).</summary>
         private bool suppressDiscoveryLogging;
+        /// <summary>Blocks Discover fan-out recursion while sharing to Ally factions.</summary>
+        private bool suppressAllyShare;
+        /// <summary>Fingerprint of (FoW view + Ally loadIDs + share toggle); dirty disks when it changes.</summary>
+        private int lastAllyShareFp = int.MinValue;
+        private readonly List<int> allyFpScratch = new List<int>(32);
 
         // Settlement ID -> cached MaxLOS for the day (filled in DailyLosPass).
         private readonly Dictionary<int, float> cachedSettlementMaxLos = new Dictionary<int, float>();
@@ -255,6 +260,8 @@ namespace TSA_WorldDomination
                     WD_WorldLayer_FowBlackout.EnsureRegistered();
                     NotifyTileFowViewChanged();
                 }
+                // Ally share: drop/add live ally disks when relations or the toggle change.
+                TickAllyShareFingerprint();
                 // Periodic observer diff (cheap: only moved / resized / vanished observers re-flood).
                 // Catches own units that left the world or changed pawn count without a notify.
                 if (Find.TickManager.TicksGame % FowCacheIntervalTicks == 0)
@@ -431,6 +438,7 @@ namespace TSA_WorldDomination
                 Version++;
                 BumpIconVersionIfView(faction);
                 LogDiscovery(faction, target, observer);
+                ShareSiteDiscoveryToAllies(faction, target);
             }
         }
 
@@ -448,7 +456,148 @@ namespace TSA_WorldDomination
                 Version++;
                 BumpIconVersionIfView(faction);
                 LogDiscovery(faction, traveler, observer);
+                ShareTravelerDiscoveryToAllies(faction, traveler);
             }
+        }
+
+        private static bool AllyShareVisionEnabled()
+        {
+            var seth = WorldDominationMod.settings;
+            return seth != null && seth.intelAllyShareVision && IsTracking();
+        }
+
+        private void ShareSiteDiscoveryToAllies(Faction knower, WorldObject target)
+        {
+            if (suppressAllyShare || knower == null || target == null || target.Destroyed) return;
+            if (!AllyShareVisionEnabled()) return;
+            List<Faction> factions = Find.FactionManager?.AllFactionsListForReading;
+            if (factions == null) return;
+            suppressAllyShare = true;
+            try
+            {
+                for (int i = 0; i < factions.Count; i++)
+                {
+                    Faction other = factions[i];
+                    if (other == null || other == knower || other.defeated || other.def?.hidden == true) continue;
+                    if (WorldActions_Utils.SafeRelationKindWith(knower, other) != FactionRelationKind.Ally)
+                        continue;
+                    Discover(other, target);
+                }
+            }
+            finally
+            {
+                suppressAllyShare = false;
+            }
+        }
+
+        private void ShareTravelerDiscoveryToAllies(Faction knower, WorldObject_Traveler traveler)
+        {
+            if (suppressAllyShare || knower == null || traveler == null || traveler.Destroyed) return;
+            if (!AllyShareVisionEnabled()) return;
+            List<Faction> factions = Find.FactionManager?.AllFactionsListForReading;
+            if (factions == null) return;
+            suppressAllyShare = true;
+            try
+            {
+                for (int i = 0; i < factions.Count; i++)
+                {
+                    Faction other = factions[i];
+                    if (other == null || other == knower || other.defeated || other.def?.hidden == true) continue;
+                    if (WorldActions_Utils.SafeRelationKindWith(knower, other) != FactionRelationKind.Ally)
+                        continue;
+                    DiscoverTraveler(other, traveler);
+                }
+            }
+            finally
+            {
+                suppressAllyShare = false;
+            }
+        }
+
+        /// <summary>
+        /// Daily catch-up: Ally pairs union missing knownSites / knownTravelers IDs both ways.
+        /// Direct set merge (no Action Log). Live sight still uses CollectFowObservers.
+        /// </summary>
+        public void SyncAllySharedKnowledge()
+        {
+            if (!AllyShareVisionEnabled()) return;
+            List<Faction> factions = Find.FactionManager?.AllFactionsListForReading;
+            if (factions == null || factions.Count < 2) return;
+
+            bool changed = false;
+            suppressAllyShare = true;
+            bool prevLog = suppressDiscoveryLogging;
+            suppressDiscoveryLogging = true;
+            try
+            {
+                for (int i = 0; i < factions.Count; i++)
+                {
+                    Faction a = factions[i];
+                    if (a == null || a.defeated || a.def?.hidden == true) continue;
+                    for (int j = i + 1; j < factions.Count; j++)
+                    {
+                        Faction b = factions[j];
+                        if (b == null || b.defeated || b.def?.hidden == true) continue;
+                        if (WorldActions_Utils.SafeRelationKindWith(a, b) != FactionRelationKind.Ally)
+                            continue;
+                        if (UnionKnownIdSets(knownSites, a.loadID, b.loadID))
+                            changed = true;
+                        if (UnionKnownIdSets(knownTravelers, a.loadID, b.loadID))
+                            changed = true;
+                    }
+                }
+            }
+            finally
+            {
+                suppressDiscoveryLogging = prevLog;
+                suppressAllyShare = false;
+            }
+
+            if (changed)
+            {
+                Version++;
+                Faction view = WdFowDraw.EffectiveViewFaction;
+                if (view != null)
+                    BumpIconVersionIfView(view);
+            }
+        }
+
+        private static bool UnionKnownIdSets(Dictionary<int, HashSet<int>> map, int factionA, int factionB)
+        {
+            if (map == null) return false;
+            map.TryGetValue(factionA, out HashSet<int> setA);
+            map.TryGetValue(factionB, out HashSet<int> setB);
+            if ((setA == null || setA.Count == 0) && (setB == null || setB.Count == 0))
+                return false;
+
+            bool changed = false;
+            if (setA != null && setA.Count > 0)
+            {
+                if (setB == null)
+                {
+                    setB = new HashSet<int>();
+                    map[factionB] = setB;
+                }
+                foreach (int id in setA)
+                {
+                    if (setB.Add(id))
+                        changed = true;
+                }
+            }
+            if (setB != null && setB.Count > 0)
+            {
+                if (setA == null)
+                {
+                    setA = new HashSet<int>();
+                    map[factionA] = setA;
+                }
+                foreach (int id in setB)
+                {
+                    if (setA.Add(id))
+                        changed = true;
+                }
+            }
+            return changed;
         }
 
         /// <summary>Icon hide/dim only depends on what the FoW view faction knows.</summary>
@@ -904,9 +1053,29 @@ namespace TSA_WorldDomination
         {
             observers.Clear();
             if (view == null) return;
+            AppendFactionFowObservers(view, manager, observers);
+
+            if (!AllyShareVisionEnabled()) return;
+            List<Faction> factions = Find.FactionManager?.AllFactionsListForReading;
+            if (factions == null) return;
+            for (int i = 0; i < factions.Count; i++)
+            {
+                Faction other = factions[i];
+                if (other == null || other == view || other.defeated || other.def?.hidden == true) continue;
+                if (WorldActions_Utils.SafeRelationKindWith(view, other) != FactionRelationKind.Ally)
+                    continue;
+                AppendFactionFowObservers(other, manager, observers);
+            }
+        }
+
+        /// <summary>Append FoW observers owned by <paramref name="faction"/> (settlements, field posts, mobiles).</summary>
+        private static void AppendFactionFowObservers(
+            Faction faction, WorldComponent_SpreadManager manager, List<WorldObject> observers)
+        {
+            if (faction == null) return;
             var snap = manager?.CurrentDailySnapshot;
             if (snap?.SettlementsByFaction != null
-                && snap.SettlementsByFaction.TryGetValue(view, out List<Settlement> own)
+                && snap.SettlementsByFaction.TryGetValue(faction, out List<Settlement> own)
                 && own != null)
             {
                 for (int i = 0; i < own.Count; i++)
@@ -918,10 +1087,10 @@ namespace TSA_WorldDomination
             }
 
             // The player colony (singular) is not in SettlementsByFaction (IsWdParticipant excludes player).
-            if (view.IsPlayer)
+            if (faction.IsPlayer)
             {
                 Settlement colony = InfluenceUtils.GetPlayerColony();
-                if (colony != null && !colony.Destroyed && colony.HasMap && colony.Faction == view)
+                if (colony != null && !colony.Destroyed && colony.HasMap && colony.Faction == faction)
                     observers.Add(colony);
 
                 IReadOnlyList<WorldObject_WD_Outpost> outposts = WdPlayerOutpostCache.PlayerOutposts;
@@ -938,7 +1107,7 @@ namespace TSA_WorldDomination
                     for (int i = 0; i < caravans.Count; i++)
                     {
                         Caravan c = caravans[i];
-                        if (c == null || c.Destroyed || c.Faction != view) continue;
+                        if (c == null || c.Destroyed || c.Faction != faction) continue;
                         observers.Add(c);
                     }
                 }
@@ -948,17 +1117,17 @@ namespace TSA_WorldDomination
             for (int i = 0; i < travelers.Count; i++)
             {
                 WorldObject_Traveler t = travelers[i];
-                if (t == null || t.Destroyed || t.Faction != view) continue;
+                if (t == null || t.Destroyed || t.Faction != faction) continue;
                 if (WorldObject_Traveler.IsShellMission(t.mission)) continue;
                 observers.Add(t);
             }
 
-            // AT turrets (fire-range observers) + Watch Towers (fixed 10). Other adv buildings are targets only.
+            // AT turrets (fire-range observers) + Watch Towers. Other adv buildings are targets only.
             IReadOnlyList<WorldObject_AT_Turret> ats = WorldObject_AT_Turret.LiveTurrets;
             for (int i = 0; i < ats.Count; i++)
             {
                 WorldObject_AT_Turret at = ats[i];
-                if (at == null || at.Destroyed || at.Faction != view) continue;
+                if (at == null || at.Destroyed || at.Faction != faction) continue;
                 observers.Add(at);
             }
 
@@ -966,7 +1135,7 @@ namespace TSA_WorldDomination
             for (int i = 0; i < playerTowers.Count; i++)
             {
                 WorldObject_WD_PlayerWatchTower wt = playerTowers[i];
-                if (wt == null || wt.Destroyed || wt.Faction != view) continue;
+                if (wt == null || wt.Destroyed || wt.Faction != faction) continue;
                 observers.Add(wt);
             }
 
@@ -977,7 +1146,7 @@ namespace TSA_WorldDomination
                 for (int i = 0; i < buildings.Count; i++)
                 {
                     WorldObject_WD_AdvancedBuilding b = buildings[i];
-                    if (b == null || b.Destroyed || b.Faction != view) continue;
+                    if (b == null || b.Destroyed || b.Faction != faction) continue;
                     if (!IsWatchTowerObserver(b)) continue;
                     observers.Add(b);
                 }
@@ -989,10 +1158,45 @@ namespace TSA_WorldDomination
             if (airborne == null || airborne.Count == 0) return;
             foreach (WorldObject wo in airborne)
             {
-                if (wo == null || wo.Destroyed || wo.Faction != view) continue;
+                if (wo == null || wo.Destroyed || wo.Faction != faction) continue;
                 if (!IsAirborneFowObserver(wo)) continue;
                 observers.Add(wo);
             }
+        }
+
+        private void TickAllyShareFingerprint()
+        {
+            int fp = ComputeAllyShareFingerprint();
+            if (fp == lastAllyShareFp) return;
+            lastAllyShareFp = fp;
+            TileFow.MarkVisibleStructureDirty();
+            InvalidateFowDrawCache();
+        }
+
+        private int ComputeAllyShareFingerprint()
+        {
+            if (!AllyShareVisionEnabled()) return 0;
+            Faction view = WdFowDraw.EffectiveViewFaction;
+            if (view == null) return 0;
+
+            allyFpScratch.Clear();
+            List<Faction> factions = Find.FactionManager?.AllFactionsListForReading;
+            if (factions != null)
+            {
+                for (int i = 0; i < factions.Count; i++)
+                {
+                    Faction other = factions[i];
+                    if (other == null || other == view || other.defeated || other.def?.hidden == true) continue;
+                    if (WorldActions_Utils.SafeRelationKindWith(view, other) != FactionRelationKind.Ally)
+                        continue;
+                    allyFpScratch.Add(other.loadID);
+                }
+            }
+            allyFpScratch.Sort();
+            int h = unchecked(view.loadID * 397);
+            for (int i = 0; i < allyFpScratch.Count; i++)
+                h = unchecked(h * 31 + allyFpScratch[i]);
+            return h;
         }
 
         private void ClassifyFowTarget(Faction view, WorldObject wo)
@@ -1794,7 +1998,10 @@ namespace TSA_WorldDomination
         {
             if (moverFaction == null || !WdFowDraw.IsActive) return false;
             Faction view = WdFowDraw.EffectiveViewFaction;
-            return view != null && view == moverFaction;
+            if (view == null) return false;
+            if (view == moverFaction) return true;
+            if (!AllyShareVisionEnabled()) return false;
+            return WorldActions_Utils.SafeRelationKindWith(view, moverFaction) == FactionRelationKind.Ally;
         }
 
         /// <summary>Merged tile-exit pass: settlements/outposts spot traveler; traveler spots sites; travelers spot each other.</summary>
@@ -2287,6 +2494,7 @@ namespace TSA_WorldDomination
             // (fog overlay shown), this one only on IsTracking(). This is the once-daily fallback that keeps
             // player-caravan scout discovery + tile exploration running when the player has the fog display off.
             TickMobileCaravanAndAirborneFowReveal();
+            SyncAllySharedKnowledge();
 
             if (perf)
                 perfDailyTicks += System.Diagnostics.Stopwatch.GetTimestamp() - perfStart;

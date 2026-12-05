@@ -166,6 +166,18 @@ namespace TSA_WorldDomination
                     "TSA_WD_Intel_PrisonerSpillChanceTip".Translate(), 0.01f, SliderFormat.Percent,
                     WorldDominationSettings.DefIntelPrisonerSpillChance);
             }
+            bool prevAllyShare = s.intelAllyShareVision;
+            SettingsUI.DrawCheckbox(l, "TSA_WD_Intel_AllyShareVision".Translate(),
+                ref s.intelAllyShareVision,
+                "TSA_WD_Intel_AllyShareVisionTip".Translate(),
+                defaultValue: WorldDominationSettings.DefIntelAllyShareVision);
+            if (prevAllyShare != s.intelAllyShareVision && Current.ProgramState == ProgramState.Playing)
+            {
+                var intel = WorldComponent_SettlementIntel.Get();
+                intel?.InvalidateFowDrawCache();
+                intel?.NotifyTileFowViewChanged();
+                intel?.TileFow?.MarkVisibleStructureDirty();
+            }
             SettingsUI.DrawCheckbox(l, "TSA_WD_Intel_ListUndiscoveredTravelers".Translate(),
                 ref s.intelListUndiscoveredTravelers,
                 "TSA_WD_Intel_ListUndiscoveredTravelersTip".Translate());

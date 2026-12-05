@@ -1,6 +1,15 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <LanguageData>
   <!-- Notas de versión de Dominación Mundial -->
+  <TSA_WD_Update_2_3_82_Title>Algunos arreglos</TSA_WD_Update_2_3_82_Title>
+  <TSA_WD_Update_2_3_82_Body><![CDATA[
+<size=16><b>2.3.82 - Algunos arreglos</b></size>\n
+<color=#00FFFFFF>Fecha de lanzamiento: 5 de diciembre de 2026</color>\n
+------------------------------\n
+!!!Los cambios aplican solo a la versión 1.7!!!\n
+• Cuando un puesto o la colonia hace prisioneros en un mapa de defensa (defensa real de puesto o trinchera), los prisioneros quedan despojados y las armas y armaduras van a la armería.\n
+• Con la niebla de guerra activa, los aliados comparten visión por defecto. Puedes desactivarlo en los ajustes de Inteligencia del mod.\n
+]]></TSA_WD_Update_2_3_82_Body>
   <TSA_WD_Update_2_3_81_Title>Trincheras de colonia y arreglos</TSA_WD_Update_2_3_81_Title>
   <TSA_WD_Update_2_3_81_Body><![CDATA[
 <size=16><b>2.3.81 - Trincheras de colonia y arreglos</b></size>\n
