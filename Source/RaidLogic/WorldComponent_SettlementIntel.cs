@@ -35,6 +35,9 @@ namespace TSA_WorldDomination
         /// <summary>Fingerprint of (FoW view + Ally loadIDs + share toggle); dirty disks when it changes.</summary>
         private int lastAllyShareFp = int.MinValue;
         private readonly List<int> allyFpScratch = new List<int>(32);
+        private readonly List<Faction> allyPartnerScratch = new List<Faction>(16);
+        /// <summary>Dedicated list for SpotAllyObserversForView; never share with fowObserverScratch mid-flight.</summary>
+        private readonly List<WorldObject> allySpotObserverScratch = new List<WorldObject>(128);
 
         // Settlement ID -> cached MaxLOS for the day (filled in DailyLosPass).
         private readonly Dictionary<int, float> cachedSettlementMaxLos = new Dictionary<int, float>();
@@ -560,6 +563,206 @@ namespace TSA_WorldDomination
                 if (view != null)
                     BumpIconVersionIfView(view);
             }
+        }
+
+        /// <summary>
+        /// Sync + inject ally-owned FoW targets/travelers into partner known sets + spot through ally
+        /// observers as the FoW view so enemy icons unlock immediately (not disk-dirty alone).
+        /// </summary>
+        public void RefreshAllyShareKnowledge(bool forceRebuild = true)
+        {
+            if (!AllyShareVisionEnabled()) return;
+            SyncAllySharedKnowledge();
+            InjectAllyOwnedKnowledge();
+            SpotAllyObserversForView(WdFowDraw.EffectiveViewFaction);
+            if (forceRebuild)
+                ForceRebuildFowDrawCacheNow();
+        }
+
+        /// <summary>
+        /// Write every Ally-owned FoW target / traveler into each Ally partner's known sets.
+        /// Needed because same-faction Knows short-circuits without a set ID and spot loops skip own assets.
+        /// </summary>
+        private void InjectAllyOwnedKnowledge()
+        {
+            if (!AllyShareVisionEnabled()) return;
+            List<Faction> factions = Find.FactionManager?.AllFactionsListForReading;
+            if (factions == null || factions.Count < 2) return;
+
+            suppressAllyShare = true;
+            bool prevLog = suppressDiscoveryLogging;
+            suppressDiscoveryLogging = true;
+            try
+            {
+                for (int i = 0; i < factions.Count; i++)
+                {
+                    Faction owner = factions[i];
+                    if (owner == null || owner.defeated || owner.def?.hidden == true) continue;
+                    CollectAllyPartners(owner, factions, allyPartnerScratch);
+                    if (allyPartnerScratch.Count == 0) continue;
+                    InjectOwnerAssetsToPartners(owner, allyPartnerScratch);
+                }
+            }
+            finally
+            {
+                suppressDiscoveryLogging = prevLog;
+                suppressAllyShare = false;
+                allyPartnerScratch.Clear();
+            }
+        }
+
+        private static void CollectAllyPartners(Faction owner, List<Faction> factions, List<Faction> into)
+        {
+            into.Clear();
+            if (owner == null || factions == null) return;
+            for (int i = 0; i < factions.Count; i++)
+            {
+                Faction other = factions[i];
+                if (other == null || other == owner || other.defeated || other.def?.hidden == true) continue;
+                if (WorldActions_Utils.SafeRelationKindWith(owner, other) != FactionRelationKind.Ally)
+                    continue;
+                into.Add(other);
+            }
+        }
+
+        private void InjectOwnerAssetsToPartners(Faction owner, List<Faction> partners)
+        {
+            if (owner == null || partners == null || partners.Count == 0) return;
+            var snap = Manager?.CurrentDailySnapshot;
+
+            if (snap?.SettlementsByFaction != null
+                && snap.SettlementsByFaction.TryGetValue(owner, out List<Settlement> own)
+                && own != null)
+            {
+                for (int i = 0; i < own.Count; i++)
+                {
+                    Settlement s = own[i];
+                    if (s == null || s.Destroyed) continue;
+                    DiscoverSiteForPartners(s, partners);
+                }
+            }
+
+            if (owner.IsPlayer)
+            {
+                Settlement colony = InfluenceUtils.GetPlayerColony();
+                if (colony != null && !colony.Destroyed && colony.HasMap)
+                    DiscoverSiteForPartners(colony, partners);
+
+                IReadOnlyList<WorldObject_WD_Outpost> outposts = WdPlayerOutpostCache.PlayerOutposts;
+                for (int i = 0; i < outposts.Count; i++)
+                {
+                    WorldObject_WD_Outpost o = outposts[i];
+                    if (o == null || o.Destroyed) continue;
+                    DiscoverSiteForPartners(o, partners);
+                }
+            }
+
+            IReadOnlyList<WorldObject_AT_Turret> ats = WorldObject_AT_Turret.LiveTurrets;
+            for (int i = 0; i < ats.Count; i++)
+            {
+                WorldObject_AT_Turret at = ats[i];
+                if (at == null || at.Destroyed || at.Faction != owner) continue;
+                DiscoverSiteForPartners(at, partners);
+            }
+
+            IReadOnlyList<WorldObject_WD_PlayerWatchTower> towers = WorldObject_WD_PlayerWatchTower.LiveTowers;
+            for (int i = 0; i < towers.Count; i++)
+            {
+                WorldObject_WD_PlayerWatchTower wt = towers[i];
+                if (wt == null || wt.Destroyed || wt.Faction != owner) continue;
+                DiscoverSiteForPartners(wt, partners);
+            }
+
+            var adv = WorldComponent_AdvancedBuildings.Get();
+            IReadOnlyList<WorldObject_WD_AdvancedBuilding> buildings = adv?.All;
+            if (buildings != null)
+            {
+                for (int i = 0; i < buildings.Count; i++)
+                {
+                    WorldObject_WD_AdvancedBuilding b = buildings[i];
+                    if (b == null || b.Destroyed || b.Faction != owner) continue;
+                    DiscoverSiteForPartners(b, partners);
+                }
+            }
+
+            IReadOnlyList<WorldObject_WdSettlementRuin> ruins = WorldObject_WdSettlementRuin.LiveRuins;
+            for (int i = 0; i < ruins.Count; i++)
+            {
+                WorldObject_WdSettlementRuin ruin = ruins[i];
+                if (ruin == null || ruin.Destroyed || ruin.Faction != owner) continue;
+                DiscoverSiteForPartners(ruin, partners);
+            }
+
+            IReadOnlyList<WorldObject_Traveler> travelers = WorldObject_Traveler.LiveTravelers;
+            for (int i = 0; i < travelers.Count; i++)
+            {
+                WorldObject_Traveler t = travelers[i];
+                if (t == null || t.Destroyed || t.Faction != owner) continue;
+                if (WorldObject_Traveler.IsShellMission(t.mission)) continue;
+                for (int p = 0; p < partners.Count; p++)
+                    DiscoverTraveler(partners[p], t);
+            }
+        }
+
+        private void DiscoverSiteForPartners(WorldObject site, List<Faction> partners)
+        {
+            if (site == null || partners == null) return;
+            for (int i = 0; i < partners.Count; i++)
+                Discover(partners[i], site);
+        }
+
+        /// <summary>
+        /// Re-scan through Ally observers as <paramref name="view"/> so enemy icons under ally fog unlock
+        /// immediately on Refresh (Ally flip / toggle / daily) without waiting for ally Discover→Share.
+        /// </summary>
+        private void SpotAllyObserversForView(Faction view)
+        {
+            if (!AllyShareVisionEnabled() || view == null) return;
+            List<Faction> factions = Find.FactionManager?.AllFactionsListForReading;
+            if (factions == null) return;
+
+            CollectAllyPartners(view, factions, allyPartnerScratch);
+            if (allyPartnerScratch.Count == 0)
+            {
+                allyPartnerScratch.Clear();
+                return;
+            }
+
+            var snap = Manager?.CurrentDailySnapshot;
+            var manager = Manager;
+            allySpotObserverScratch.Clear();
+            for (int i = 0; i < allyPartnerScratch.Count; i++)
+                AppendFactionFowObservers(allyPartnerScratch[i], manager, allySpotObserverScratch);
+
+            suppressAllyShare = true;
+            bool prevLog = suppressDiscoveryLogging;
+            suppressDiscoveryLogging = true;
+            try
+            {
+                for (int i = 0; i < allySpotObserverScratch.Count; i++)
+                {
+                    WorldObject obs = allySpotObserverScratch[i];
+                    if (obs == null || obs.Destroyed) continue;
+                    if (WdFowDraw.IsFowTarget(obs))
+                        Discover(view, obs);
+                    float maxLos = GetMaxLos(obs);
+                    if (maxLos <= 0f) continue;
+                    SpotSitesFromObserver(obs, view, maxLos, snap);
+                }
+            }
+            finally
+            {
+                suppressDiscoveryLogging = prevLog;
+                suppressAllyShare = false;
+                allySpotObserverScratch.Clear();
+                allyPartnerScratch.Clear();
+            }
+        }
+
+        private static bool IsAllyOf(Faction a, Faction b)
+        {
+            if (a == null || b == null || a == b) return false;
+            return WorldActions_Utils.SafeRelationKindWith(a, b) == FactionRelationKind.Ally;
         }
 
         private static bool UnionKnownIdSets(Dictionary<int, HashSet<int>> map, int factionA, int factionB)
@@ -1171,6 +1374,8 @@ namespace TSA_WorldDomination
             lastAllyShareFp = fp;
             TileFow.MarkVisibleStructureDirty();
             InvalidateFowDrawCache();
+            if (AllyShareVisionEnabled())
+                RefreshAllyShareKnowledge(forceRebuild: true);
         }
 
         private int ComputeAllyShareFingerprint()
@@ -1216,6 +1421,9 @@ namespace TSA_WorldDomination
                     fowHiddenIds.Add(wo.ID);
                     return;
                 }
+                // Ally-owned travelers stay bright when share is on (same as Ally sites).
+                if (AllyShareVisionEnabled() && IsAllyOf(view, wo.Faction))
+                    return;
                 if (TileFow.IsTileVisibleBit(tileId))
                     return;
                 if (TileFow.IsTileInAwareness(tileId))
@@ -1237,8 +1445,10 @@ namespace TSA_WorldDomination
                 return;
             }
 
-            // Own holdings and always-known stay bright.
+            // Own holdings, always-known, and (with ally share) Ally-owned stay bright.
             if (wo.Faction == view || IsAlwaysKnown(wo))
+                return;
+            if (AllyShareVisionEnabled() && IsAllyOf(view, wo.Faction))
                 return;
 
             // Known sites: bright in LOS; dim in Awareness or as memory outside Awareness.
@@ -1695,6 +1905,7 @@ namespace TSA_WorldDomination
             {
                 suppressDiscoveryLogging = false;
             }
+            RefreshAllyShareKnowledge(forceRebuild: false);
             Version++;
             iconVersion++;
         }
@@ -2494,7 +2705,7 @@ namespace TSA_WorldDomination
             // (fog overlay shown), this one only on IsTracking(). This is the once-daily fallback that keeps
             // player-caravan scout discovery + tile exploration running when the player has the fog display off.
             TickMobileCaravanAndAirborneFowReveal();
-            SyncAllySharedKnowledge();
+            RefreshAllyShareKnowledge(forceRebuild: false);
 
             if (perf)
                 perfDailyTicks += System.Diagnostics.Stopwatch.GetTimestamp() - perfStart;
@@ -2646,6 +2857,7 @@ namespace TSA_WorldDomination
             if (!IsTracking() || site == null || site.Destroyed || !tileFowSeeded) return;
             NotifyStationaryObserverLosChanged(site);
             TryDiscoverSiteFromExistingObservers(site);
+            TryDiscoverOwnerSiteForAllyShare(site);
             ForceRebuildFowDrawCacheNow();
         }
 
@@ -2658,7 +2870,21 @@ namespace TSA_WorldDomination
             hopCullDirty = true;
             if (!IsTracking() || site == null || site.Destroyed || !tileFowSeeded) return;
             TryDiscoverSiteFromExistingObservers(site);
+            TryDiscoverOwnerSiteForAllyShare(site);
             ForceRebuildFowDrawCacheNow();
+        }
+
+        /// <summary>
+        /// Write FoW target into the owner's known set so Share fans it to current Allies
+        /// (ally-owned AT/towers/adv never enter sets via spot loops).
+        /// </summary>
+        private void TryDiscoverOwnerSiteForAllyShare(WorldObject site)
+        {
+            if (!AllyShareVisionEnabled() || site == null || site.Destroyed) return;
+            if (!WdFowDraw.IsFowTarget(site)) return;
+            Faction owner = site.Faction;
+            if (owner == null || owner.defeated) return;
+            Discover(owner, site);
         }
 
         /// <summary>Gameplay-path FoW icon rebuild (safe while paused; not for draw/GUI).</summary>

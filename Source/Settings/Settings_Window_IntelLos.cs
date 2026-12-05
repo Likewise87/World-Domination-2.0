@@ -177,6 +177,8 @@ namespace TSA_WorldDomination
                 intel?.InvalidateFowDrawCache();
                 intel?.NotifyTileFowViewChanged();
                 intel?.TileFow?.MarkVisibleStructureDirty();
+                if (s.intelAllyShareVision)
+                    intel?.RefreshAllyShareKnowledge(forceRebuild: true);
             }
             SettingsUI.DrawCheckbox(l, "TSA_WD_Intel_ListUndiscoveredTravelers".Translate(),
                 ref s.intelListUndiscoveredTravelers,
