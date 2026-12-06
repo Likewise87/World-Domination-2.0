@@ -15,6 +15,8 @@ namespace TSA_WorldDomination
     {
         private const int VirtualCaptiveSafetyCeiling = 12;
         private const float StrengthPerEstimatedAttacker = 50f;
+        /// <summary>Share of estimated lost attackers that become virtual captives on Auto wins.</summary>
+        private const float VirtualCaptiveOfLostFraction = 0.18f;
 
         private static readonly List<Pawn> EligibleScratch = new List<Pawn>(32);
         private static readonly List<Pawn> LeavingScratch = new List<Pawn>(32);
@@ -319,7 +321,7 @@ namespace TSA_WorldDomination
             if (map == null) return 0;
 
             int estimatedForce = Mathf.Max(1, Mathf.RoundToInt(enemyInitialStrength / StrengthPerEstimatedAttacker));
-            int desired = Mathf.RoundToInt(estimatedForce * enemyLossPct * 0.25f);
+            int desired = Mathf.RoundToInt(estimatedForce * enemyLossPct * VirtualCaptiveOfLostFraction);
             desired = Mathf.Clamp(desired, 0, VirtualCaptiveSafetyCeiling);
             if (desired <= 0 && enemyLossPct >= 0.35f && estimatedForce >= 2)
                 desired = 1;

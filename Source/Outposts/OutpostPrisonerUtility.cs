@@ -11,6 +11,8 @@ namespace TSA_WorldDomination
     {
         private const int VirtualCaptiveSafetyCeiling = 12;
         private const float StrengthPerEstimatedAttacker = 50f;
+        /// <summary>Share of estimated lost attackers that become virtual captives on Auto/RR wins.</summary>
+        private const float VirtualCaptiveOfLostFraction = 0.18f;
 
         /// <summary>Humanlike captives eligible for outpost storage (includes unwavering). Excludes mechanoids / VF vehicles / subhumans.</summary>
         public static bool IsOutpostCapturable(Pawn pawn)
@@ -97,8 +99,8 @@ namespace TSA_WorldDomination
             if (enemyLossPct <= 0.05f) return 0;
 
             int estimatedForce = Mathf.Max(1, Mathf.RoundToInt(enemyInitialStrength / StrengthPerEstimatedAttacker));
-            // Roughly 25% of lost enemies become captives (volume ok for v1).
-            int desired = Mathf.RoundToInt(estimatedForce * enemyLossPct * 0.25f);
+            // Roughly 18% of lost enemies become captives.
+            int desired = Mathf.RoundToInt(estimatedForce * enemyLossPct * VirtualCaptiveOfLostFraction);
             desired = Mathf.Clamp(desired, 0, VirtualCaptiveSafetyCeiling);
             if (desired <= 0 && enemyLossPct >= 0.35f && estimatedForce >= 2)
                 desired = 1;
