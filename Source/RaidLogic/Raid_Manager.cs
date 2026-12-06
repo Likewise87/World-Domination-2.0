@@ -1315,9 +1315,10 @@ namespace TSA_WorldDomination
             {
                 float defenderWinChance = 1f - attackerWinChance;
                 label = "TSA_WD_Letter_IncomingRaid_Outpost_UnknownOrigin_Label".Translate(targetName, attFaction);
+                // Text keyed as outpost {0}, faction {1} (same order as the label; not colony unknown-origin order).
                 text = "TSA_WD_Letter_IncomingRaid_Outpost_UnknownOrigin_Text".Translate(
-                    attFaction,
                     targetName,
+                    attFaction,
                     raidPointsStr,
                     defStrength.ToString("F0"),
                     defenderWinChance.ToStringPercent(),
