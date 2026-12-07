@@ -212,7 +212,7 @@ namespace TSA_WorldDomination
         /// to one eligible outer tile (road def from kit tier). Returns the outer tile that was
         /// paved when a road was created; otherwise -1. Caller places the trap after pave.
         /// </summary>
-        public static int EnsureRingHasRoadExit(int centerTile, SettlementTier kitTier)
+        public static int EnsureRingHasRoadExit(int centerTile, SettlementTier kitTier, Faction faction)
         {
             if (centerTile < 0) return -1;
             int outer = OuterFortifyRadius(kitTier);
@@ -229,7 +229,9 @@ namespace TSA_WorldDomination
             int dest = PickEligibleOuterTile(centerTile, outer);
             if (dest < 0) return -1;
 
-            RoadDef road = WorldActions_Roads.GetRoadDefByTier(kitTier);
+            // Road type is gated by both settlement tier capability (glitter tech gate) and Medieval mode.
+            SettlementTier roadTier = WorldActions_Roads.GetMaxBuildableRoadTierForSettlement(kitTier, faction);
+            RoadDef road = WorldActions_Roads.GetRoadDefByTier(roadTier);
             if (road == null) return -1;
             if (!TryPaintShortRoadPath(centerTile, dest, road, outer)) return -1;
             return dest;
@@ -269,7 +271,7 @@ namespace TSA_WorldDomination
             GetKit(kitTier, out SpikeTrapKind trapKind, out RoadBlockKind blockKind, out AtTurretTier atTier, out int maxAt, faction);
             int outer = OuterFortifyRadius(kitTier);
 
-            EnsureRingHasRoadExit(centerTile, kitTier);
+            EnsureRingHasRoadExit(centerTile, kitTier, faction);
 
             var roadBlocks = WorldComponent_RoadBlocks.Get();
             var traps = WorldComponent_SpikeTraps.Get();

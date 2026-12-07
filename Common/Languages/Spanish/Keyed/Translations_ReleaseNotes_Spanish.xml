@@ -1,6 +1,16 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <LanguageData>
   <!-- Notas de versión de Dominación Mundial -->
+  <TSA_WD_Update_2_3_83_Title>Arreglos y compatibilidad</TSA_WD_Update_2_3_83_Title>
+  <TSA_WD_Update_2_3_83_Body><![CDATA[
+<size=16><b>2.3.83 - Arreglos y compatibilidad</b></size>\n
+<color=#00FFFFFF>Fecha de lanzamiento: 7 de diciembre de 2026</color>\n
+------------------------------\n
+!!!Los cambios aplican solo a la versión 1.7!!!\n
+• Corregido un caso en el que facciones tribales podían construir carreteras glitter pensadas solo para facciones Spacer+.\n
+• Añadida una salvaguarda para que los mapas de asentamiento siempre generen al menos un peón enemigo. Corrige sobre todo facciones moddeadas cuyas defensas más baratas cuestan más que el presupuesto normal.\n
+• Marcados más mods como incompatibles con WD si limpian peones del mundo o añaden su propia niebla de guerra en el mapa mundial.\n
+]]></TSA_WD_Update_2_3_83_Body>
   <TSA_WD_Update_2_3_82_Title>Algunos arreglos</TSA_WD_Update_2_3_82_Title>
   <TSA_WD_Update_2_3_82_Body><![CDATA[
 <size=16><b>2.3.82 - Algunos arreglos</b></size>\n

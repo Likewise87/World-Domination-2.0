@@ -1,6 +1,16 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <LanguageData>
   <!-- World Domination release notes -->
+  <TSA_WD_Update_2_3_83_Title>Fixes and compat</TSA_WD_Update_2_3_83_Title>
+  <TSA_WD_Update_2_3_83_Body><![CDATA[
+<size=16><b>2.3.83 - Fixes and compat</b></size>\n
+<color=#00FFFFFF>Release date: December 7th 2026</color>\n
+------------------------------\n
+!!!Changes apply to the 1.7 version only!!!\n
+• Fixed a case where tribal factions could build glitter roads that are meant for Spacer+ factions only.\n
+• Added a safeguard so settlement maps always spawn at least one enemy pawn. This mainly fixes modded factions whose cheapest defenders cost more than the normal defense budget.\n
+• Marked additional mods as incompatible with WD when they wipe world pawns or add their own world-map fog of war.\n
+]]></TSA_WD_Update_2_3_83_Body>
   <TSA_WD_Update_2_3_82_Title>Some fixes</TSA_WD_Update_2_3_82_Title>
   <TSA_WD_Update_2_3_82_Body><![CDATA[
 <size=16><b>2.3.82 - Some fixes</b></size>\n

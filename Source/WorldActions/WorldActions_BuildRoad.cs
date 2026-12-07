@@ -309,9 +309,12 @@ namespace TSA_WorldDomination
         /// <summary>Highest road tier a settlement may auto-build or be ordered to build (Glitter needs T4 + Spacer tech gate).</summary>
         public static SettlementTier GetMaxBuildableRoadTierForSettlement(SettlementTier settlementTier, Faction faction = null)
         {
-            if (settlementTier >= SettlementTier.T4 && FactionCanBuildGlitterRoads(faction))
+            if (settlementTier >= SettlementTier.T4
+                && WdMedievalMode.IsRoadTierAllowed(SettlementTier.T4)
+                && FactionCanBuildGlitterRoads(faction))
                 return SettlementTier.T4;
-            if (settlementTier >= SettlementTier.T3) return SettlementTier.T3;
+            if (settlementTier >= SettlementTier.T3 && WdMedievalMode.IsRoadTierAllowed(SettlementTier.T3))
+                return SettlementTier.T3;
             if (settlementTier == SettlementTier.T2) return SettlementTier.T2;
             return SettlementTier.T1;
         }

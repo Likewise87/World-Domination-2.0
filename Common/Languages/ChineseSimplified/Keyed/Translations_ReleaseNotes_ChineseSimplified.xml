@@ -1,6 +1,16 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <LanguageData>
   <!-- 世界霸权版本更新说明 -->
+  <TSA_WD_Update_2_3_83_Title>修复与兼容</TSA_WD_Update_2_3_83_Title>
+  <TSA_WD_Update_2_3_83_Body><![CDATA[
+<size=16><b>2.3.83 - 修复与兼容</b></size>\n
+<color=#00FFFFFF>发布日期：2026年12月7日</color>\n
+------------------------------\n
+!!!改动仅适用于 1.7 版本!!!\n
+• 修复部落派系可建造闪光道路的问题；该类道路仅应供太空时代及以上派系建造。\n
+• 增加保障：定居点地图至少生成 1 名敌方小人。主要修复廉价防御者仍高于正常防御预算的模组派系。\n
+• 将更多会清理世界小人、或自行添加世界地图战争迷雾的模组标记为与 WD 不兼容。\n
+]]></TSA_WD_Update_2_3_83_Body>
   <TSA_WD_Update_2_3_82_Title>若干修复</TSA_WD_Update_2_3_82_Title>
   <TSA_WD_Update_2_3_82_Body><![CDATA[
 <size=16><b>2.3.82 - 若干修复</b></size>\n

@@ -118,7 +118,7 @@ namespace TSA_WorldDomination
             {
                 if (phase == WorldActions_FortifyKit.FortifyPhase.Traps)
                 {
-                    WorldActions_FortifyKit.EnsureRingHasRoadExit(actor.Tile.tileId, kitTier);
+                    WorldActions_FortifyKit.EnsureRingHasRoadExit(actor.Tile.tileId, kitTier, actor.Faction);
                     WorldActions_FortifyKit.CollectMissingTrapTiles(
                         actor.Tile.tileId, actor.Faction, trapKind, actor, pickedFortifyTiles, tempPhaseTiles);
                     launched += LaunchTrapOrBlockCrews(

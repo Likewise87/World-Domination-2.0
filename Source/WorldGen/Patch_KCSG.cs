@@ -358,7 +358,32 @@ namespace TSA_WorldDomination
                         targetMult *= 1f + boost;
                     }
 
-                    WDVerbose.MsgNoTick($"KCSG layout plan settlement={settlement.LabelCap} layout={chosen.defName} tier={spreadComp.tier} subtype={spreadComp.subType} garrison off={spreadComp.offensiveStrength:F0}/{offMax:F0} ratio={offRatio:P0} floor={minScale:P0} finalMult={targetMult:F2}");
+                    // Guarantee at least one settlement defender: floor multiplier against this map's
+                    // current storyteller points (fallback only if points are unavailable this early).
+                    float minSettlePts = settlement.Faction?.def != null
+                        ? settlement.Faction.def.MinPointsToGeneratePawnGroup(PawnGroupKindDefOf.Settlement)
+                        : 0f;
+                    float mapPts = StorytellerUtility.DefaultThreatPointsNow(map);
+                    bool usedMapPointFallback = false;
+                    if (mapPts < 1f)
+                    {
+                        mapPts = 1150f;
+                        usedMapPointFallback = true;
+                    }
+
+                    bool minPointFloorApplied = false;
+                    float requiredMult = 0f;
+                    if (minSettlePts > 0f)
+                    {
+                        requiredMult = (minSettlePts * 1.05f) / mapPts;
+                        if (targetMult < requiredMult)
+                        {
+                            targetMult = requiredMult;
+                            minPointFloorApplied = true;
+                        }
+                    }
+
+                    WDVerbose.MsgNoTick($"KCSG layout plan settlement={settlement.LabelCap} layout={chosen.defName} tier={spreadComp.tier} subtype={spreadComp.subType} garrison off={spreadComp.offensiveStrength:F0}/{offMax:F0} ratio={offRatio:P0} floor={minScale:P0} mapPts={mapPts:F0} mapPtsFallback={usedMapPointFallback} minSettlePts={minSettlePts:F0} minReqMult={requiredMult:F2} minFloorApplied={minPointFloorApplied} finalMult={targetMult:F2}");
 
                     // Drill down into DefenseOptions -> pawnGroupMultiplier
                     FieldInfo defenseField = AccessTools.Field(chosen.GetType(), "defenseOptions");

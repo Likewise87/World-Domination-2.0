@@ -26,6 +26,10 @@ Additional outpost types and upgrade tiers absorbed from Bambaryla and Pesky (Wo
 	<incompatibleWith>
 		<li>TSA.WorldDomination</li>
 		<li>alt4s.visitsettlements</li>
+		<!-- World Pawn Cleaner: https://steamcommunity.com/sharedfiles/filedetails/?id=3181327333 -->
+		<li>cedaro.worldpawncleaner</li>
+		<!-- Rimworld Exploration Mode: https://steamcommunity.com/sharedfiles/filedetails/?id=2941608795 -->
+		<li>TheLastBulletBender.RWExploration</li>
 	 </incompatibleWith>
 	 
 	<loadAfter>
