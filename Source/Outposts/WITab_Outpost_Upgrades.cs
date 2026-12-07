@@ -358,7 +358,8 @@ namespace TSA_WorldDomination
                     (row.State.showBuy && !row.CanBuy) || row.State.sequentialBlocked);
 
                 bool isSelected = row.Def != null && row.Def.defName == selectedUpgradeDefName;
-                if (isSelected)
+                // Keep deployed green unwashed (same look as left "Upgrade Deployed" box).
+                if (isSelected && !row.State.deployed)
                 {
                     GUI.color = Outpost_Upgrade_UI.RowBgSelected;
                     GUI.DrawTexture(rowRect, BaseContent.WhiteTex);
@@ -401,37 +402,47 @@ namespace TSA_WorldDomination
                     batchSelectedDefNames.Remove(row.Def.defName);
                     InvalidateBatchCostBlockCache();
                 }
-                bool checkDraw = canCheck && checkedNow;
-                GUI.enabled = canCheck;
-                Widgets.Checkbox(checkRect.position, ref checkDraw, BatchCheckboxSize, disabled: !canCheck, paintable: true);
-                GUI.enabled = true;
-                if (canCheck && row.Def != null)
+                // Already-built rows: no batch X (keep checkColW for column alignment).
+                bool checkDraw = false;
+                if (!row.State.builtHere)
                 {
-                    if (checkDraw)
+                    checkDraw = canCheck && checkedNow;
+                    GUI.enabled = canCheck;
+                    Widgets.Checkbox(checkRect.position, ref checkDraw, BatchCheckboxSize, disabled: !canCheck, paintable: true);
+                    GUI.enabled = true;
+                    if (canCheck && row.Def != null)
                     {
-                        if (batchSelectedDefNames.Add(row.Def.defName))
+                        if (checkDraw)
+                        {
+                            if (batchSelectedDefNames.Add(row.Def.defName))
+                                InvalidateBatchCostBlockCache();
+                        }
+                        else if (batchSelectedDefNames.Remove(row.Def.defName))
+                        {
                             InvalidateBatchCostBlockCache();
+                        }
                     }
-                    else if (batchSelectedDefNames.Remove(row.Def.defName))
-                    {
-                        InvalidateBatchCostBlockCache();
-                    }
+                    TooltipHandler.TipRegion(
+                        checkRect,
+                        GetBatchCheckboxTip(row, canCheck, checkDraw, anyPending, sameLineBlocked, batchCostBlocked, batchCostBlockReason));
                 }
-                TooltipHandler.TipRegion(
-                    checkRect,
-                    GetBatchCheckboxTip(row, canCheck, checkDraw, anyPending, sameLineBlocked, batchCostBlocked, batchCostBlockReason));
 
                 float textW = viewRect.width - IconColW - checkColW - 4f;
                 Rect labelRect = new Rect(IconColW, rowContentY, textW, 22f);
                 Text.Anchor = TextAnchor.MiddleLeft;
+                if (row.State.deployed)
+                    GUI.color = Outpost_Upgrade_UI.DeployedStatusTextColor;
                 Widgets.Label(labelRect, label);
+                GUI.color = Color.white;
                 Text.Anchor = TextAnchor.UpperLeft;
 
                 if (!string.IsNullOrEmpty(row.ImpactSummary))
                 {
                     Rect impactRect = new Rect(IconColW, rowContentY + 22f, textW, 24f);
                     Text.Font = GameFont.Tiny;
-                    GUI.color = new Color(0.65f, 0.65f, 0.65f);
+                    GUI.color = row.State.deployed
+                        ? Outpost_Upgrade_UI.DeployedStatusTextColor
+                        : new Color(0.65f, 0.65f, 0.65f);
                     Text.Anchor = TextAnchor.UpperLeft;
                     Widgets.Label(impactRect, row.ImpactSummary);
                     Text.Anchor = TextAnchor.UpperLeft;

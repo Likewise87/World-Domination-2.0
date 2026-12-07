@@ -66,7 +66,10 @@ namespace TSA_WorldDomination
 
         private static readonly Dictionary<string, Texture2D> UpgradeTexCache = new Dictionary<string, Texture2D>();
 
+        /// <summary>Shared by left "Upgrade Deployed" status box and right-list deployed rows.</summary>
         public static readonly Color RowBgDeployed = new Color(0.06f, 0.2f, 0.09f, 0.42f);
+        /// <summary>Same as left deployed status / active benefit line text (<see cref="Color.green"/>).</summary>
+        public static readonly Color DeployedStatusTextColor = Color.green;
         public static readonly Color RowBgDim = new Color(0.12f, 0.12f, 0.12f, 0.28f);
         public static readonly Color RowBgPending = new Color(0.35f, 0.28f, 0.08f, 0.38f);
         public static readonly Color RowBgSelected = new Color(0.4f, 0.8f, 1f, 0.12f);
@@ -764,7 +767,7 @@ namespace TSA_WorldDomination
                 return y + DetailLineH;
             }
 
-            Color benefitColor = dimmed ? Color.gray : benefitsActive ? Color.green : Color.white;
+            Color benefitColor = dimmed ? Color.gray : benefitsActive ? DeployedStatusTextColor : Color.white;
 
             if (def.defensiveStrengthBonus > 0f)
                 y = DrawBenefitLine(x, y, w,
@@ -1112,7 +1115,7 @@ namespace TSA_WorldDomination
             Rect boxRect = new Rect(x, y, w, boxH);
             Widgets.DrawBoxSolid(boxRect, RowBgDeployed);
             Widgets.DrawBox(boxRect);
-            GUI.color = Color.green;
+            GUI.color = DeployedStatusTextColor;
             LabelAnchored(boxRect, Key("TSA_WD_OutpostUpgrades_UpgradeDeployed"), TextAnchor.MiddleCenter);
             GUI.color = Color.white;
             return y + boxH;
