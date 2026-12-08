@@ -794,6 +794,7 @@ namespace TSA_WorldDomination
             ReturnBorrowedMechanoidsByHome();
             int returned = ReturnBorrowedPawnsByHome();
             ReturnInterceptRrPawns();
+            TryClearManualDefenseActiveIfNoEncounters(outpost);
             AbsorbExtraPlayerForceIntoOutpost();
             int captivesTaken = 0;
             if (outpost != null && !outpost.Destroyed)
