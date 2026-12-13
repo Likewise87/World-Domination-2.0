@@ -1,6 +1,14 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <LanguageData>
   <!-- Notas de versión de Dominación Mundial -->
+  <TSA_WD_Update_2_3_84_Title>Actualizacion pequena. Selector de piedra</TSA_WD_Update_2_3_84_Title>
+  <TSA_WD_Update_2_3_84_Body><![CDATA[
+<size=16><b>2.3.84 - Actualizacion pequena. Selector de piedra</b></size>\n
+<color=#00FFFFFF>Fecha de lanzamiento: 13 de diciembre de 2026</color>\n
+------------------------------\n
+!!!Los cambios aplican solo a la versión 1.7!!!\n
+• Nuevo: en la pestana Mejoras del puesto, el boton Tipos de piedra permite elegir que bloques se gastan en costes de cualquier tipo de piedra. La eleccion es global para todos los puestos y se guarda con la partida.\n
+]]></TSA_WD_Update_2_3_84_Body>
   <TSA_WD_Update_2_3_83_Title>Arreglos y compatibilidad</TSA_WD_Update_2_3_83_Title>
   <TSA_WD_Update_2_3_83_Body><![CDATA[
 <size=16><b>2.3.83 - Arreglos y compatibilidad</b></size>\n

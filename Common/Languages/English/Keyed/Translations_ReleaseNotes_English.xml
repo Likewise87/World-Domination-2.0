@@ -1,6 +1,14 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <LanguageData>
   <!-- World Domination release notes -->
+  <TSA_WD_Update_2_3_84_Title>Tiny update. Stone to use picker</TSA_WD_Update_2_3_84_Title>
+  <TSA_WD_Update_2_3_84_Body><![CDATA[
+<size=16><b>2.3.84 - Tiny update. Stone to use picker</b></size>\n
+<color=#00FFFFFF>Release date: December 13th 2026</color>\n
+------------------------------\n
+!!!Changes apply to the 1.7 version only!!!\n
+• New: on the outpost Upgrades tab, a Stone types button lets you choose which stone blocks can be spent on Any Stone Blocks costs. The choice is global for all outposts and is stored with the save.\n
+]]></TSA_WD_Update_2_3_84_Body>
   <TSA_WD_Update_2_3_83_Title>Fixes and compat</TSA_WD_Update_2_3_83_Title>
   <TSA_WD_Update_2_3_83_Body><![CDATA[
 <size=16><b>2.3.83 - Fixes and compat</b></size>\n

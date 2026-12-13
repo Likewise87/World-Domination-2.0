@@ -3517,6 +3517,14 @@
   <TSA_WD_OutpostUpgrades_DeductFailed>無法扣除{0}的全部資源成本。</TSA_WD_OutpostUpgrades_DeductFailed>
   <!-- EN: Any Stone Blocks -->
   <TSA_WD_OutpostUpgrades_AnyStoneBlocks>任意石磚</TSA_WD_OutpostUpgrades_AnyStoneBlocks>
+  <TSA_WD_OutpostUpgrades_StoneAllowButton>石磚類型</TSA_WD_OutpostUpgrades_StoneAllowButton>
+  <TSA_WD_OutpostUpgrades_StoneAllowTip>選擇可用於「任意石磚」消耗的石磚類型（升級、道路、橋樑及其他世界建造）。對整張世界生效，不是單個據點。</TSA_WD_OutpostUpgrades_StoneAllowTip>
+  <TSA_WD_OutpostUpgrades_StoneAllowTitle>升級用石磚類型</TSA_WD_OutpostUpgrades_StoneAllowTitle>
+  <TSA_WD_OutpostUpgrades_StoneAllowEmpty>未找到石磚類型。</TSA_WD_OutpostUpgrades_StoneAllowEmpty>
+  <TSA_WD_OutpostUpgrades_StoneAllowColType>類型</TSA_WD_OutpostUpgrades_StoneAllowColType>
+  <TSA_WD_OutpostUpgrades_StoneAllowColStock>庫存</TSA_WD_OutpostUpgrades_StoneAllowColStock>
+  <TSA_WD_OutpostUpgrades_StoneAllowColUse>用於升級？</TSA_WD_OutpostUpgrades_StoneAllowColUse>
+  <TSA_WD_OutpostUpgrades_StoneAllowStockTip>數量來自玩家殖民地以及所有倉庫據點，不只是當前據點。</TSA_WD_OutpostUpgrades_StoneAllowStockTip>
   <!-- EN: Benefits granted -->
   <TSA_WD_OutpostUpgrades_ColumnBenefits>獲得效益</TSA_WD_OutpostUpgrades_ColumnBenefits>
   <!-- EN: Cost requirements -->

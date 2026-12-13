@@ -1,6 +1,14 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <LanguageData>
   <!-- 世界霸权版本更新说明 -->
+  <TSA_WD_Update_2_3_84_Title>小更新。石块选用</TSA_WD_Update_2_3_84_Title>
+  <TSA_WD_Update_2_3_84_Body><![CDATA[
+<size=16><b>2.3.84 - 小更新。石块选用</b></size>\n
+<color=#00FFFFFF>发布日期：2026年12月13日</color>\n
+------------------------------\n
+!!!改动仅适用于 1.7 版本!!!\n
+• 新增：打开据点升级页时，可用“石块类型”按钮选择哪些石块可用于“任意石块”消耗。该设置对所有据点全局生效，并随存档保存。\n
+]]></TSA_WD_Update_2_3_84_Body>
   <TSA_WD_Update_2_3_83_Title>修复与兼容</TSA_WD_Update_2_3_83_Title>
   <TSA_WD_Update_2_3_83_Body><![CDATA[
 <size=16><b>2.3.83 - 修复与兼容</b></size>\n

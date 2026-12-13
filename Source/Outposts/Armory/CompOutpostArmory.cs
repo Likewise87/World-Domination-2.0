@@ -225,7 +225,8 @@ namespace TSA_WorldDomination
             for (int i = 0; i < rows.Count; i++)
             {
                 var e = rows[i];
-                if (e?.thingDef?.defName != null && e.thingDef.defName.StartsWith("Blocks") && e.count > 0)
+                if (e?.thingDef != null && ColonyWorldBuildMaterials.IsStoneBlockDef(e.thingDef)
+                    && WorldComponent_WdStoneBlockAllow.IsAllowed(e.thingDef) && e.count > 0)
                     total += e.count;
             }
             return total;
@@ -240,7 +241,8 @@ namespace TSA_WorldDomination
             for (int i = 0; i < rows.Count && remaining > 0; i++)
             {
                 var e = rows[i];
-                if (e?.thingDef?.defName == null || !e.thingDef.defName.StartsWith("Blocks") || e.count <= 0) continue;
+                if (e?.thingDef == null || !ColonyWorldBuildMaterials.IsStoneBlockDef(e.thingDef)
+                    || !WorldComponent_WdStoneBlockAllow.IsAllowed(e.thingDef) || e.count <= 0) continue;
                 int take = e.count < remaining ? e.count : remaining;
                 e.count -= take;
                 remaining -= take;

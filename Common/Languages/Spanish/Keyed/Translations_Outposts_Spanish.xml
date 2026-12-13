@@ -1732,6 +1732,14 @@
   <TSA_WD_OutpostUpgrades_NeedHave>Se necesitan {0} {1}, hay {2}.</TSA_WD_OutpostUpgrades_NeedHave>
   <TSA_WD_OutpostUpgrades_DeductFailed>No se pudo deducir el coste completo de recursos para {0}.</TSA_WD_OutpostUpgrades_DeductFailed>
   <TSA_WD_OutpostUpgrades_AnyStoneBlocks>Bloques de piedra (cualquier tipo)</TSA_WD_OutpostUpgrades_AnyStoneBlocks>
+  <TSA_WD_OutpostUpgrades_StoneAllowButton>Tipos de piedra</TSA_WD_OutpostUpgrades_StoneAllowButton>
+  <TSA_WD_OutpostUpgrades_StoneAllowTip>Elige que tipos de bloques de piedra pueden gastarse en costes de cualquier tipo de piedra (mejoras, carreteras, puentes y otras construcciones mundiales). Aplica a todo el mundo, no a un puesto.</TSA_WD_OutpostUpgrades_StoneAllowTip>
+  <TSA_WD_OutpostUpgrades_StoneAllowTitle>Tipos de piedra para mejoras</TSA_WD_OutpostUpgrades_StoneAllowTitle>
+  <TSA_WD_OutpostUpgrades_StoneAllowEmpty>No se han encontrado tipos de bloques de piedra.</TSA_WD_OutpostUpgrades_StoneAllowEmpty>
+  <TSA_WD_OutpostUpgrades_StoneAllowColType>Tipo</TSA_WD_OutpostUpgrades_StoneAllowColType>
+  <TSA_WD_OutpostUpgrades_StoneAllowColStock>En stock</TSA_WD_OutpostUpgrades_StoneAllowColStock>
+  <TSA_WD_OutpostUpgrades_StoneAllowColUse>Usar en mejoras?</TSA_WD_OutpostUpgrades_StoneAllowColUse>
+  <TSA_WD_OutpostUpgrades_StoneAllowStockTip>Cantidad en la colonia del jugador mas todos los puestos almacen. No solo este puesto.</TSA_WD_OutpostUpgrades_StoneAllowStockTip>
   <TSA_WD_OutpostUpgrades_ColumnBenefits>Beneficios otorgados</TSA_WD_OutpostUpgrades_ColumnBenefits>
   <TSA_WD_OutpostUpgrades_ColumnCost>Requisitos de coste</TSA_WD_OutpostUpgrades_ColumnCost>
   <TSA_WD_OutpostUpgrades_ColumnResearch>Investigación requerida</TSA_WD_OutpostUpgrades_ColumnResearch>

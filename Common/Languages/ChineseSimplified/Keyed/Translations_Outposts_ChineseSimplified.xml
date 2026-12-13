@@ -1732,6 +1732,14 @@
   <TSA_WD_OutpostUpgrades_NeedHave>需要 {0} {1},现有 {2}。</TSA_WD_OutpostUpgrades_NeedHave>
   <TSA_WD_OutpostUpgrades_DeductFailed>未能从地图扣除 {0} 的完整资源费用。</TSA_WD_OutpostUpgrades_DeductFailed>
   <TSA_WD_OutpostUpgrades_AnyStoneBlocks>任意石块</TSA_WD_OutpostUpgrades_AnyStoneBlocks>
+  <TSA_WD_OutpostUpgrades_StoneAllowButton>石块类型</TSA_WD_OutpostUpgrades_StoneAllowButton>
+  <TSA_WD_OutpostUpgrades_StoneAllowTip>选择可用于“任意石块”消耗的石块类型（升级、道路、桥梁及其他世界建造）。对整张世界生效，不是单个据点。</TSA_WD_OutpostUpgrades_StoneAllowTip>
+  <TSA_WD_OutpostUpgrades_StoneAllowTitle>升级用石块类型</TSA_WD_OutpostUpgrades_StoneAllowTitle>
+  <TSA_WD_OutpostUpgrades_StoneAllowEmpty>未找到石块类型。</TSA_WD_OutpostUpgrades_StoneAllowEmpty>
+  <TSA_WD_OutpostUpgrades_StoneAllowColType>类型</TSA_WD_OutpostUpgrades_StoneAllowColType>
+  <TSA_WD_OutpostUpgrades_StoneAllowColStock>库存</TSA_WD_OutpostUpgrades_StoneAllowColStock>
+  <TSA_WD_OutpostUpgrades_StoneAllowColUse>用于升级？</TSA_WD_OutpostUpgrades_StoneAllowColUse>
+  <TSA_WD_OutpostUpgrades_StoneAllowStockTip>数量来自玩家殖民地以及所有仓库据点，不只是当前据点。</TSA_WD_OutpostUpgrades_StoneAllowStockTip>
   <TSA_WD_OutpostUpgrades_ColumnBenefits>已获得效果</TSA_WD_OutpostUpgrades_ColumnBenefits>
   <TSA_WD_OutpostUpgrades_ColumnCost>资源需求</TSA_WD_OutpostUpgrades_ColumnCost>
   <TSA_WD_OutpostUpgrades_ColumnResearch>科研需求</TSA_WD_OutpostUpgrades_ColumnResearch>

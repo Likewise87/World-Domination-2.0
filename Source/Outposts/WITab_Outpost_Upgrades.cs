@@ -32,6 +32,8 @@ namespace TSA_WorldDomination
             ?? ContentFinder<Texture2D>.Get("UI/Commands/ColumnPicker", false);
         /// <summary>Funnel texture is greyscale; Build status icon is already cyan in the asset.</summary>
         private static readonly Color ImpactFilterIconCyan = WorldOverlayLineMaterials.DarkCyanColor;
+        private static readonly Texture2D IconStoneBlocks =
+            ThingDefOf.BlocksGranite != null ? ThingDefOf.BlocksGranite.uiIcon : null;
         private const float GroupSeparatorHeight = 8f;
         private static readonly Color GroupSeparatorColor = new Color(1f, 1f, 1f, 0.22f);
         private const float BatchConfirmButtonHeight = 32f;
@@ -122,10 +124,24 @@ namespace TSA_WorldDomination
             if (outpost == null) return;
 
             Rect body = new Rect(0f, HeaderOffsetY, size.x, size.y - HeaderOffsetY).ContractedBy(10f);
+            float leftW = Mathf.Max(260f, body.width * 0.42f);
+            Rect rightAreaPreview = new Rect(body.x + leftW + ColGap, body.y, body.xMax - (body.x + leftW + ColGap), 1f);
+            string stoneLabel = OutpostTranslationUtil.Key("TSA_WD_OutpostUpgrades_StoneAllowButton");
+            float stoneBtnW = MeasureSlateButtonWidth(stoneLabel);
+            float stoneX = rightAreaPreview.xMax - ImpactFilterButtonWidth;
+            Rect stoneRect = new Rect(stoneX, body.y + (30f - SlateButtonHeight) * 0.5f, stoneBtnW, SlateButtonHeight);
+
             Text.Font = GameFont.Medium;
             string headline = OutpostTranslationUtil.TabHeadline(outpost, "TSA_WD_OutpostUpgrades_TabLabel");
-            LabelAnchored(new Rect(body.x, body.y, body.width, 30f), headline, TextAnchor.MiddleLeft);
+            LabelAnchored(new Rect(body.x, body.y, Mathf.Max(40f, stoneRect.x - body.x - 8f), 30f), headline, TextAnchor.MiddleLeft);
             Text.Font = GameFont.Small;
+            if (WorldDomination_UIUtils.ButtonTextWithIcon(
+                    stoneRect, IconStoneBlocks, stoneLabel, iconTint: ImpactFilterIconCyan))
+            {
+                Find.WindowStack.Add(new Dialog_WdStoneBlockAllow());
+                SoundDefOf.Click.PlayOneShotOnCamera();
+            }
+            TooltipHandler.TipRegion(stoneRect, OutpostTranslationUtil.Key("TSA_WD_OutpostUpgrades_StoneAllowTip"));
             Widgets.DrawLineHorizontal(body.x, body.y + 32f, body.width);
 
             List<List<OutpostUpgradeDef>> groups = GetUpgradeGroupsCached(outpost);
@@ -133,7 +149,6 @@ namespace TSA_WorldDomination
 
             float columnsTop = body.y + 38f;
             float columnsBottom = body.yMax;
-            float leftW = Mathf.Max(260f, body.width * 0.42f);
             Rect leftArea = new Rect(body.x, columnsTop, leftW, columnsBottom - columnsTop);
             Rect rightArea = new Rect(body.x + leftW + ColGap, columnsTop, body.xMax - (body.x + leftW + ColGap), columnsBottom - columnsTop);
             Widgets.DrawLineVertical(body.x + leftW + ColGap * 0.5f, columnsTop, columnsBottom - columnsTop);
@@ -910,6 +925,8 @@ namespace TSA_WorldDomination
                         h = h * 31 + kv.Value;
                     }
                 h = h * 31 + o.PendingUpgradeCount;
+                WorldComponent_WdStoneBlockAllow stoneAllow = WorldComponent_WdStoneBlockAllow.Get();
+                h = h * 31 + (stoneAllow != null ? stoneAllow.Revision : 0);
                 IReadOnlyList<PendingOutpostUpgradeEntry> pending = o.PendingUpgrades;
                 if (pending != null)
                 {

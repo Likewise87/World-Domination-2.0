@@ -90,11 +90,23 @@ namespace TSA_WorldDomination
             return dWh <= dCol ? nearestWh : colony;
         }
 
+        public static bool IsStoneBlockDef(ThingDef def)
+            => def?.defName != null && def.defName.StartsWith("Blocks");
+
         public static bool IsAnyStoneBlocksCost(OutpostUpgradeCostEntry c)
         {
             if (c == null) return false;
             if (c.costMode == OutpostUpgradeCostMode.AnyStoneBlocks) return true;
-            return c.thingDef != null && c.thingDef.defName != null && c.thingDef.defName.StartsWith("Blocks");
+            return IsStoneBlockDef(c.thingDef);
+        }
+
+        /// <summary>Colony map + warehouse stock for one stone-block def (ignore allowlist).</summary>
+        public static int CountHaveForThingDef(ThingDef def)
+        {
+            if (def == null) return 0;
+            Map map = GetColonyMap();
+            List<WorldObject_WD_Outpost> warehouses = GetContributingWarehouses();
+            return CountAvailable(map, def) + CountWarehouseStored(warehouses, def);
         }
 
         public static string GetCostDisplayLabel(OutpostUpgradeCostEntry c)
@@ -393,7 +405,7 @@ namespace TSA_WorldDomination
             {
                 var item = source[pi];
                 if (!item.Spawned) continue;
-                if (isStone && (item.def?.defName == null || !item.def.defName.StartsWith("Blocks"))) continue;
+                if (isStone && (!IsStoneBlockDef(item.def) || !WorldComponent_WdStoneBlockAllow.IsAllowed(item.def))) continue;
                 pool.Add(item);
             }
             foreach (var t in pool)
@@ -425,7 +437,7 @@ namespace TSA_WorldDomination
             for (int i = 0; i < things.Count; i++)
             {
                 var t = things[i];
-                if (t.Spawned && t.def?.defName != null && t.def.defName.StartsWith("Blocks"))
+                if (t.Spawned && IsStoneBlockDef(t.def) && WorldComponent_WdStoneBlockAllow.IsAllowed(t.def))
                     total += t.stackCount;
             }
             return total;

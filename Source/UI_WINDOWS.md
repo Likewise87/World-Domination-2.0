@@ -115,6 +115,7 @@ The fallback checkbox only appears next to a per-origin mode icon, because it go
 ## Outpost upgrade / Ordered Road confirms
 
 - `Outposts/Dialog_OutpostUpgradeBatchConfirm.cs` — prepaid multi-select upgrade commit (per-upgrade icons/costs, transport-pod line, total block + Cancel/Confirm). Same Window chrome as Ordered Road (`doCloseX`, `absorbInputAroundWindow`, `CloseButSize` row). Drop-pod path runs `ConfirmHostileAaThen` before deduct/spawn. Launch spawns **one** upgrade traveler with all selected cargo.
+- `Outposts/Dialog_WdStoneBlockAllow.cs` — global AnyStoneBlocks allowlist table (Type / In Stock / Use for Upgrades?, zebra rows). Opened from a slate **Stone types** button on the Upgrades tab headline, left-aligned with the All bonuses filter. `WorldComponent_WdStoneBlockAllow` scribes the disallowed set (empty = all allowed). Block def catalog is static after startup; counts refresh on `LiveRefreshIntervalTicks`.
 - `Outposts/Actions/Dialog_OrderedRoadPreview.cs` / `Dialog_ConfirmCancelOrderedRoad.cs` — goodwill road order / cancel confirms (template for the batch upgrade dialog).
 
 ## Defense deploy
