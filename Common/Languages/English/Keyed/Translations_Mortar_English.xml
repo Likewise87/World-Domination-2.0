@@ -366,7 +366,7 @@ If the mortar is reloading, the mission is queued and fires when ready. While a 
   <TSA_WD_AssaultArtillery_NoSupport>No ready mortar outpost in range of this settlement.</TSA_WD_AssaultArtillery_NoSupport>
   <TSA_WD_AssaultArtillery_StrikePending>A strike is already inbound.</TSA_WD_AssaultArtillery_StrikePending>
   <TSA_WD_AssaultArtillery_StrikeInboundInfo>Artillery already inbound. Other ready outposts can still fire.</TSA_WD_AssaultArtillery_StrikeInboundInfo>
-  <TSA_WD_AssaultArtillery_NotAssaultMap>Artillery support is only available on hostile settlement assault maps.</TSA_WD_AssaultArtillery_NotAssaultMap>
+  <TSA_WD_AssaultArtillery_NotAssaultMap>Artillery support is only available on eligible combat maps (or a colony under threat).</TSA_WD_AssaultArtillery_NotAssaultMap>
   <TSA_WD_AssaultArtillery_InvalidCell>Pick a valid cell on the map.</TSA_WD_AssaultArtillery_InvalidCell>
   <TSA_WD_AssaultArtillery_Inbound>{0} inbound. Shell arrives in {1} seconds.</TSA_WD_AssaultArtillery_Inbound>
   <TSA_WD_AssaultArtillery_ShellShotDown>Your artillery support shells were shot down.</TSA_WD_AssaultArtillery_ShellShotDown>

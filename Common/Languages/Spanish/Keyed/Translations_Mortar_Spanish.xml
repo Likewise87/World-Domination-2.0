@@ -361,7 +361,7 @@ Si el mortero se está recargando, la misión se encola y dispara cuando esté l
   <TSA_WD_AssaultArtillery_NoSupport>Ningún puesto de mortero listo al alcance de este asentamiento.</TSA_WD_AssaultArtillery_NoSupport>
   <TSA_WD_AssaultArtillery_StrikePending>Ya hay un ataque en camino.</TSA_WD_AssaultArtillery_StrikePending>
   <TSA_WD_AssaultArtillery_StrikeInboundInfo>Ya hay artillería en camino. Otros puestos listos aún pueden disparar.</TSA_WD_AssaultArtillery_StrikeInboundInfo>
-  <TSA_WD_AssaultArtillery_NotAssaultMap>El apoyo de artillería solo está disponible en mapas de asalto a asentamientos hostiles.</TSA_WD_AssaultArtillery_NotAssaultMap>
+  <TSA_WD_AssaultArtillery_NotAssaultMap>El apoyo de artillería solo está disponible en mapas de combate elegibles (o en una colonia bajo amenaza).</TSA_WD_AssaultArtillery_NotAssaultMap>
   <TSA_WD_AssaultArtillery_InvalidCell>Elige una casilla válida en el mapa.</TSA_WD_AssaultArtillery_InvalidCell>
   <TSA_WD_AssaultArtillery_Inbound>{0} en camino. El proyectil llega en {1} segundos.</TSA_WD_AssaultArtillery_Inbound>
   <TSA_WD_AssaultArtillery_ShellShotDown>Tus proyectiles de apoyo de artillería fueron derribados.</TSA_WD_AssaultArtillery_ShellShotDown>

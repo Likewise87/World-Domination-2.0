@@ -645,7 +645,7 @@
   <!-- EN: Artillery already inbound. Other ready outposts can still fire. -->
   <TSA_WD_AssaultArtillery_StrikeInboundInfo>已有砲擊正在途中。其他已就緒的哨站仍可開火。</TSA_WD_AssaultArtillery_StrikeInboundInfo>
   <!-- EN: Artillery support is only available on hostile settlement assault maps. -->
-  <TSA_WD_AssaultArtillery_NotAssaultMap>砲兵支援僅能在敵對據點的攻堅地圖上使用。</TSA_WD_AssaultArtillery_NotAssaultMap>
+  <TSA_WD_AssaultArtillery_NotAssaultMap>砲兵支援僅能在合格的戰鬥地圖（或受威脅的殖民地）上使用。</TSA_WD_AssaultArtillery_NotAssaultMap>
   <!-- EN: Pick a valid cell on the map. -->
   <TSA_WD_AssaultArtillery_InvalidCell>請選擇地圖上的有效格子。</TSA_WD_AssaultArtillery_InvalidCell>
   <!-- EN: {0} inbound. Shell arrives in {1} seconds. -->

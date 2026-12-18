@@ -72,7 +72,17 @@ namespace TSA_WorldDomination
         }
     }
 
-    /// <summary>Assault-map artillery support: outpost query, shell unlock tiers, targeter, issue (CD + enqueue).</summary>
+    /// <summary>Resolved support-fire target for a local combat map (shell flight anchor + range tile).</summary>
+    public sealed class AssaultArtilleryFireContext
+    {
+        public Map Map;
+        public WorldObject Anchor;
+        public int AnchorTile;
+        /// <summary>Outpost hub linked to this defense map; omitted from the battery list.</summary>
+        public WorldObject_WD_Outpost? ExcludedOutpost;
+    }
+
+    /// <summary>Map artillery support: outpost query, shell unlock tiers, targeter, issue (CD + enqueue).</summary>
     [StaticConstructorOnStartup]
     public static class WD_AssaultArtillerySupport
     {
@@ -93,7 +103,8 @@ namespace TSA_WorldDomination
         public const int MenuRefreshIntervalTicks = 600;
 
         private static AssaultArtilleryMenuData? cachedMenu;
-        private static int cachedMenuSettlementId = -1;
+        private static int cachedMenuAnchorId = -1;
+        private static int cachedMenuAnchorTile = -1;
         private static int cachedMenuTick = int.MinValue;
         private static bool cachedCanOpen;
 
@@ -124,31 +135,126 @@ namespace TSA_WorldDomination
         {
             cachedMenuTick = int.MinValue;
             cachedMenu = null;
-            cachedMenuSettlementId = -1;
+            cachedMenuAnchorId = -1;
+            cachedMenuAnchorTile = -1;
             cachedCanOpen = false;
         }
 
-        /// <summary>Throttled menu for GUI. Force rebuild when <paramref name="force"/> (dialog open) or after invalidate.</summary>
-        public static AssaultArtilleryMenuData GetAssaultArtilleryMenuCached(Settlement? settlement, bool force = false)
+        /// <summary>
+        /// Resolve whether <paramref name="map"/> can receive WD mortar support fire.
+        /// Anchor tile is always the fight map tile (trench arm ≠ hub).
+        /// </summary>
+        public static bool TryResolveFireContext(Map? map, out AssaultArtilleryFireContext ctx)
         {
-            if (settlement == null)
+            ctx = null!;
+            if (map == null || map.Disposed) return false;
+            MapParent? parent = map.Parent;
+            if (parent == null || parent.Destroyed) return false;
+
+            int tile = map.Tile.tileId;
+
+            // 1) Hostile WD settlement assault (player attacking them).
+            if (parent is Settlement settlement
+                && settlement.Faction != null
+                && Faction.OfPlayer != null
+                && WorldActions_Utils.IsWdHostileTargetFaction(settlement.Faction)
+                && settlement.Faction.HostileTo(Faction.OfPlayer))
+            {
+                ctx = new AssaultArtilleryFireContext
+                {
+                    Map = map,
+                    Anchor = settlement,
+                    AnchorTile = tile
+                };
+                return true;
+            }
+
+            // 2) Outpost hub / trench defense site.
+            WD_MapComponent_OutpostDefense? defense = map.GetComponent<WD_MapComponent_OutpostDefense>();
+            if (defense != null)
+            {
+                ctx = new AssaultArtilleryFireContext
+                {
+                    Map = map,
+                    Anchor = parent,
+                    AnchorTile = tile,
+                    ExcludedOutpost = defense.LinkedOutpost
+                };
+                return true;
+            }
+
+            // 3) Caravan / trader / bridge Ambush, camp clash, colony trench Fight.
+            WD_MapComponent_CaravanClash? clash = map.GetComponent<WD_MapComponent_CaravanClash>();
+            if (clash != null && clash.EncounterActive && !clash.PlayerHasWon)
+            {
+                ctx = new AssaultArtilleryFireContext
+                {
+                    Map = map,
+                    Anchor = parent,
+                    AnchorTile = tile
+                };
+                return true;
+            }
+
+            // 4) Drop-pod crash survival map.
+            if (parent is WorldObject_WD_DropPodCrashSite)
+            {
+                ctx = new AssaultArtilleryFireContext
+                {
+                    Map = map,
+                    Anchor = parent,
+                    AnchorTile = tile
+                };
+                return true;
+            }
+
+            // 5) Player colony home during any hostile active threat.
+            if (parent is Settlement home
+                && home.Faction != null
+                && home.Faction.IsPlayer
+                && GenHostility.AnyHostileActiveThreatToPlayer(map, true))
+            {
+                ctx = new AssaultArtilleryFireContext
+                {
+                    Map = map,
+                    Anchor = home,
+                    AnchorTile = tile
+                };
+                return true;
+            }
+
+            return false;
+        }
+
+        /// <summary>True when the map has a support-fire context (combat map or threatened colony).</summary>
+        public static bool IsEligibleAssaultMap(Map map) => TryResolveFireContext(map, out _);
+
+        /// <summary>Throttled menu for GUI. Force rebuild when <paramref name="force"/> (dialog open) or after invalidate.</summary>
+        public static AssaultArtilleryMenuData GetAssaultArtilleryMenuCached(
+            AssaultArtilleryFireContext? ctx,
+            bool force = false)
+        {
+            if (ctx?.Anchor == null)
             {
                 InvalidateMenuCache();
                 return new AssaultArtilleryMenuData();
             }
 
             int tick = Find.TickManager?.TicksGame ?? 0;
-            int settlementId = settlement.ID;
+            int anchorId = ctx.Anchor.ID;
+            int anchorTile = ctx.AnchorTile;
             int delta = tick - cachedMenuTick;
             if (!force
                 && cachedMenu != null
-                && cachedMenuSettlementId == settlementId
+                && cachedMenuAnchorId == anchorId
+                && cachedMenuAnchorTile == anchorTile
                 && delta >= 0
                 && delta < MenuRefreshIntervalTicks)
                 return cachedMenu;
 
-            cachedMenu = BuildAssaultArtilleryMenu(settlement);
-            cachedMenuSettlementId = settlementId;
+            cachedMenu = BuildAssaultArtilleryMenu(ctx);
+            cachedMenuAnchorId = anchorId;
+            cachedMenuAnchorTile = anchorTile;
             cachedMenuTick = tick;
             cachedCanOpen = cachedMenu.HasSelectableOutpost
                 || cachedMenu.Disabled.Count > 0
@@ -156,16 +262,9 @@ namespace TSA_WorldDomination
             return cachedMenu;
         }
 
-        public static bool IsEligibleAssaultMap(Map map)
-        {
-            if (map?.Parent is not Settlement settlement) return false;
-            if (settlement.Faction == null || Faction.OfPlayer == null) return false;
-            if (!WorldActions_Utils.IsWdHostileTargetFaction(settlement.Faction)) return false;
-            return settlement.Faction.HostileTo(Faction.OfPlayer);
-        }
-
-        public static Settlement? GetAssaultedSettlement(Map? map) =>
-            map?.Parent as Settlement;
+        /// <summary>Prefer <see cref="GetAssaultArtilleryMenuCached(AssaultArtilleryFireContext,bool)"/> for GUI.</summary>
+        public static AssaultArtilleryMenuData GetAssaultArtilleryMenu(AssaultArtilleryFireContext ctx) =>
+            BuildAssaultArtilleryMenu(ctx);
 
         /// <summary>Antigrain fires a single shell; all other assault shells use <see cref="ShellCount"/>.</summary>
         public static int GetVolleyShellCount(ThingDef? shellDef)
@@ -205,19 +304,18 @@ namespace TSA_WorldDomination
             return best;
         }
 
-        /// <summary>Prefer <see cref="GetAssaultArtilleryMenuCached"/> for GUI; this always rebuilds.</summary>
-        public static AssaultArtilleryMenuData GetAssaultArtilleryMenu(Settlement? settlement) =>
-            BuildAssaultArtilleryMenu(settlement);
-
-        private static AssaultArtilleryMenuData BuildAssaultArtilleryMenu(Settlement? settlement)
+        private static AssaultArtilleryMenuData BuildAssaultArtilleryMenu(AssaultArtilleryFireContext? ctx)
         {
             var data = new AssaultArtilleryMenuData();
-            if (settlement == null) return data;
+            if (ctx?.Anchor == null) return data;
+
+            int targetTile = ctx.AnchorTile;
+            WorldObject_WD_Outpost? excluded = ctx.ExcludedOutpost;
 
             if (IsUnlimitedMode)
             {
                 float ghostDist = 0f;
-                WorldObject? ghostOrigin = ResolveGhostRelayOrigin(settlement, out ghostDist);
+                WorldObject? ghostOrigin = ResolveGhostRelayOrigin(targetTile, out ghostDist);
                 var ghost = new AssaultArtilleryOutpostEntry
                 {
                     IsGhostRelay = true,
@@ -231,7 +329,6 @@ namespace TSA_WorldDomination
             }
 
             var manager = Find.World?.GetComponent<WorldComponent_SpreadManager>();
-            int targetTile = settlement.Tile;
             var inRange = new List<(WorldObject_WD_Outpost op, float dist)>();
 
             IReadOnlyList<WorldObject_WD_Outpost> playerOutposts = WdPlayerOutpostCache.PlayerOutposts;
@@ -239,11 +336,14 @@ namespace TSA_WorldDomination
             {
                 WorldObject_WD_Outpost outpost = playerOutposts[i];
                 if (outpost == null || outpost.Destroyed || !outpost.IsMortarOutpost) continue;
+                // Omit the fight's own mortar battery (same tile and/or linked defense outpost).
+                if (outpost.Tile.tileId == targetTile) continue;
+                if (excluded != null && ReferenceEquals(outpost, excluded)) continue;
 
                 float range = MortarFireUtils.GetPlayerMortarMaxRangeTiles(outpost);
                 float dist = manager != null
-                    ? WorldActions_Utils.GetDistance(outpost.Tile, targetTile, manager)
-                    : Find.WorldGrid.ApproxDistanceInTiles(outpost.Tile, targetTile);
+                    ? WorldActions_Utils.GetDistance(outpost.Tile.tileId, targetTile, manager)
+                    : Find.WorldGrid.ApproxDistanceInTiles(outpost.Tile.tileId, targetTile);
                 if (dist > range) continue;
                 inRange.Add((outpost, dist));
             }
@@ -600,16 +700,15 @@ namespace TSA_WorldDomination
 
         public static bool CanOpenDialog(Map map)
         {
-            if (!IsEligibleAssaultMap(map)) return false;
-            Settlement? settlement = GetAssaultedSettlement(map);
-            GetAssaultArtilleryMenuCached(settlement);
+            if (!TryResolveFireContext(map, out AssaultArtilleryFireContext ctx)) return false;
+            GetAssaultArtilleryMenuCached(ctx);
             return cachedCanOpen;
         }
 
         public static bool CanIssueStrike(Map map, AssaultArtilleryOutpostEntry? support, out string denyReason)
         {
             denyReason = string.Empty;
-            if (!IsEligibleAssaultMap(map))
+            if (!TryResolveFireContext(map, out _))
             {
                 denyReason = "TSA_WD_AssaultArtillery_NotAssaultMap".Translate();
                 return false;
@@ -646,8 +745,8 @@ namespace TSA_WorldDomination
                 existing.Close();
                 return;
             }
-            Settlement? settlement = GetAssaultedSettlement(map);
-            GetAssaultArtilleryMenuCached(settlement, force: true);
+            if (!TryResolveFireContext(map, out AssaultArtilleryFireContext ctx)) return;
+            GetAssaultArtilleryMenuCached(ctx, force: true);
             Find.WindowStack?.Add(new Dialog_WdAssaultArtillery(map));
         }
 
@@ -697,12 +796,11 @@ namespace TSA_WorldDomination
                 return false;
             }
 
-            Settlement? settlement = GetAssaultedSettlement(map);
-            if (settlement == null) return false;
+            if (!TryResolveFireContext(map, out AssaultArtilleryFireContext ctx)) return false;
 
             WorldObject? origin;
             if (support.IsGhostRelay)
-                origin = ResolveGhostRelayOrigin(settlement, out _);
+                origin = ResolveGhostRelayOrigin(ctx.AnchorTile, out _);
             else
                 origin = support.Outpost;
 
@@ -721,7 +819,7 @@ namespace TSA_WorldDomination
 
             WorldObject_Traveler? shell = WorldActions_Traveler.SpawnAssaultArtilleryShell(
                 origin,
-                settlement,
+                ctx.Anchor,
                 aimCell,
                 shellDef,
                 support.ScatterRadius);
@@ -747,12 +845,11 @@ namespace TSA_WorldDomination
         public static void ExecuteAssaultArtilleryArrival(WorldObject_Traveler traveler)
         {
             if (traveler == null || !traveler.assaultArtillerySupport) return;
-            if (traveler.targetObject is not Settlement settlement) return;
 
             ThingDef? shellDef = DefDatabase<ThingDef>.GetNamedSilentFail(traveler.assaultShellDefName);
             if (shellDef == null) return;
 
-            Map? map = settlement.Map;
+            Map? map = ResolveStrikeMap(traveler);
             if (map == null) return;
 
             WD_MapComponent_AssaultArtillery? tracker = WD_MapComponent_AssaultArtillery.GetOrAdd(map);
@@ -773,35 +870,57 @@ namespace TSA_WorldDomination
         public static void NotifyAssaultShellRemoved(WorldObject_Traveler traveler)
         {
             if (traveler == null || !traveler.assaultArtillerySupport) return;
-            if (traveler.targetObject is not Settlement settlement) return;
 
-            WD_MapComponent_AssaultArtillery? tracker = settlement.Map?.GetComponent<WD_MapComponent_AssaultArtillery>();
+            Map? map = ResolveStrikeMap(traveler);
+            WD_MapComponent_AssaultArtillery? tracker = map?.GetComponent<WD_MapComponent_AssaultArtillery>();
             if (tracker == null || !tracker.ClearInboundShell(traveler.ID)) return;
-
-            if (settlement.Map == null) return;
 
             Messages.Message(
                 "TSA_WD_AssaultArtillery_ShellShotDown".Translate(),
                 MessageTypeDefOf.ThreatBig);
         }
 
-        /// <summary>Nearest player colony or WD outpost to the assault target (ghost relay origin).</summary>
-        public static WorldObject? ResolveGhostRelayOrigin(Settlement assaultTarget, out float distanceTiles)
+        /// <summary>
+        /// Prefer the shell's MapParent target map; fall back to any loaded map on the aim tile
+        /// (Ambush teardown races).
+        /// </summary>
+        private static Map? ResolveStrikeMap(WorldObject_Traveler traveler)
+        {
+            if (traveler.targetObject is MapParent mp && !mp.Destroyed && mp.HasMap)
+                return mp.Map;
+
+            int tileId = traveler.targetObject != null
+                ? traveler.targetObject.Tile.tileId
+                : -1;
+            if (tileId < 0) return null;
+
+            var maps = Current.Game?.Maps;
+            if (maps == null) return null;
+            for (int i = 0; i < maps.Count; i++)
+            {
+                Map m = maps[i];
+                if (m != null && !m.Disposed && m.Tile.tileId == tileId)
+                    return m;
+            }
+            return null;
+        }
+
+        /// <summary>Nearest player colony or WD outpost to the fight tile (ghost relay origin).</summary>
+        public static WorldObject? ResolveGhostRelayOrigin(int targetTile, out float distanceTiles)
         {
             distanceTiles = 0f;
-            if (assaultTarget == null) return null;
+            if (targetTile < 0) return null;
 
-            int targetTile = assaultTarget.Tile;
             var manager = Find.World?.GetComponent<WorldComponent_SpreadManager>();
             WorldObject? nearest = null;
             float bestDist = float.MaxValue;
 
             void Consider(WorldObject? wo)
             {
-                if (wo == null || wo.Destroyed || wo.Tile < 0) return;
+                if (wo == null || wo.Destroyed || wo.Tile.tileId < 0) return;
                 float dist = manager != null
-                    ? WorldActions_Utils.GetDistance(wo.Tile, targetTile, manager)
-                    : Find.WorldGrid.ApproxDistanceInTiles(wo.Tile, targetTile);
+                    ? WorldActions_Utils.GetDistance(wo.Tile.tileId, targetTile, manager)
+                    : Find.WorldGrid.ApproxDistanceInTiles(wo.Tile.tileId, targetTile);
                 if (dist < bestDist)
                 {
                     bestDist = dist;

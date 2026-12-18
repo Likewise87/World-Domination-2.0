@@ -659,15 +659,15 @@ namespace TSA_WorldDomination
             return traveler;
         }
 
-        /// <summary>World-map shell for assault-map artillery support; on arrival triggers local map impacts, not strength damage.</summary>
+        /// <summary>World-map shell for map artillery support; on arrival triggers local map impacts, not strength damage.</summary>
         public static WorldObject_Traveler? SpawnAssaultArtilleryShell(
             WorldObject origin,
-            Settlement settlement,
+            WorldObject target,
             IntVec3 aimCell,
             ThingDef shellDef,
             int scatterRadius)
         {
-            if (origin == null || settlement == null || shellDef == null) return null;
+            if (origin == null || target == null || shellDef == null) return null;
 
             float damage;
             if (origin is WorldObject_WD_Outpost outpost)
@@ -680,10 +680,10 @@ namespace TSA_WorldDomination
 
             WorldObject_Traveler? traveler = SpawnMortarTraveler(
                 origin,
-                settlement,
+                target,
                 damage,
                 guaranteedHit: true,
-                aimTileIdOverride: settlement.Tile,
+                aimTileIdOverride: target.Tile.tileId,
                 playFireSound: false);
             if (traveler == null) return null;
 

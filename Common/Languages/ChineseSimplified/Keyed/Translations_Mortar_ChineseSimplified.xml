@@ -361,7 +361,7 @@
   <TSA_WD_AssaultArtillery_NoSupport>没有处于射程内且可开火的迫击炮据点。</TSA_WD_AssaultArtillery_NoSupport>
   <TSA_WD_AssaultArtillery_StrikePending>已有炮弹正在飞来。</TSA_WD_AssaultArtillery_StrikePending>
   <TSA_WD_AssaultArtillery_StrikeInboundInfo>已有炮火在途。其他就绪前哨站仍可开火。</TSA_WD_AssaultArtillery_StrikeInboundInfo>
-  <TSA_WD_AssaultArtillery_NotAssaultMap>炮火支援仅可在敌对定居点突击地图中使用。</TSA_WD_AssaultArtillery_NotAssaultMap>
+  <TSA_WD_AssaultArtillery_NotAssaultMap>炮火支援仅可在合格的战斗地图（或受威胁的殖民地）中使用。</TSA_WD_AssaultArtillery_NotAssaultMap>
   <TSA_WD_AssaultArtillery_InvalidCell>请在地图上选择有效格子。</TSA_WD_AssaultArtillery_InvalidCell>
   <TSA_WD_AssaultArtillery_Inbound>{0} 来袭。炮弹 {1} 秒后到达。</TSA_WD_AssaultArtillery_Inbound>
   <TSA_WD_AssaultArtillery_ShellShotDown>你的炮火支援炮弹被击落。</TSA_WD_AssaultArtillery_ShellShotDown>

@@ -1,3 +1,4 @@
+using RimWorld;
 using RimWorld.Planet;
 using Verse;
 
@@ -31,19 +32,22 @@ namespace TSA_WorldDomination
             && (HasFortificationAt(tileId) || WorldComponent_WdTrenches.HasExclusiveTrenchAt(tileId));
 
         /// <summary>
-        /// Water stays invalid for new settlements / quests even when WD bridges make the tile passable for travel.
+        /// Mimics vanilla <see cref="BiomeDef.canBuildBase"/>: Ocean/Lake (and bridged ocean that
+        /// stays Ocean) stay invalid even when WD bridges clear <see cref="World.Impassable"/>.
+        /// Sea Ice keeps <c>WaterCovered</c> but allows bases — do not use raw WaterCovered here.
         /// </summary>
         public static bool IsWaterBlockedForNewOccupant(int tileId)
         {
             if (tileId < 0) return false;
             WorldGrid grid = Find.WorldGrid;
             if (grid == null || !grid.InBounds(tileId)) return false;
-            return grid[tileId].WaterCovered;
+            BiomeDef biome = grid[tileId].PrimaryBiome;
+            return biome != null && !biome.canBuildBase;
         }
 
         /// <summary>
-        /// Empty-tile pick for new world objects: no existing WorldObject, no WD fort/trench, no water
-        /// (including bridged water).
+        /// Empty-tile pick for new world objects: no existing WorldObject, no WD fort/trench,
+        /// biome must allow a base (bridged Ocean still fails).
         /// </summary>
         public static bool AllowsNewWorldObjectAt(PlanetTile tile)
         {

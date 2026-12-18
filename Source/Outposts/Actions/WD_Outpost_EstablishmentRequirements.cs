@@ -550,8 +550,8 @@ namespace TSA_WorldDomination
         }
 
         /// <summary>
-        /// True if the tile is valid land for founding. Ocean/lake (including WD bridged water) is rejected;
-        /// bridged tiles stay <see cref="Tile.WaterCovered"/>.
+        /// True if the biome allows a base (vanilla <see cref="BiomeDef.canBuildBase"/>).
+        /// Rejects Ocean/Lake including WD-bridged ocean; allows Sea Ice and other land biomes.
         /// </summary>
         public static bool IsLandTileForEstablishment(int tile, out string reason)
         {
@@ -561,7 +561,7 @@ namespace TSA_WorldDomination
                 reason = "Invalid tile.";
                 return false;
             }
-            if (Find.WorldGrid[tile].WaterCovered)
+            if (WorldActions_Fortifications.IsWaterBlockedForNewOccupant(tile))
             {
                 reason = "TSA_WD_Establish_NeedLand".Translate();
                 return false;

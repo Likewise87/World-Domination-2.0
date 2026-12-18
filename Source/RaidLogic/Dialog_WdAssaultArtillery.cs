@@ -55,10 +55,12 @@ namespace TSA_WorldDomination
             preventCameraMotion = false;
             optionalTitle = null;
 
-            Settlement? settlement = WD_AssaultArtillerySupport.GetAssaultedSettlement(map);
-            AssaultArtilleryMenuData menu = WD_AssaultArtillerySupport.GetAssaultArtilleryMenuCached(settlement, force: true);
-            ApplySelectionKey(menu.FirstSelectable);
-            RefreshShellCache(ResolveSelected(menu));
+            if (WD_AssaultArtillerySupport.TryResolveFireContext(map, out AssaultArtilleryFireContext ctx))
+            {
+                AssaultArtilleryMenuData menu = WD_AssaultArtillerySupport.GetAssaultArtilleryMenuCached(ctx, force: true);
+                ApplySelectionKey(menu.FirstSelectable);
+                RefreshShellCache(ResolveSelected(menu));
+            }
         }
 
         public override void DoWindowContents(Rect inRect)
@@ -69,8 +71,13 @@ namespace TSA_WorldDomination
                 return;
             }
 
-            Settlement? settlement = WD_AssaultArtillerySupport.GetAssaultedSettlement(map);
-            AssaultArtilleryMenuData menu = WD_AssaultArtillerySupport.GetAssaultArtilleryMenuCached(settlement);
+            if (!WD_AssaultArtillerySupport.TryResolveFireContext(map, out AssaultArtilleryFireContext ctx))
+            {
+                Close();
+                return;
+            }
+
+            AssaultArtilleryMenuData menu = WD_AssaultArtillerySupport.GetAssaultArtilleryMenuCached(ctx);
             AssaultArtilleryOutpostEntry? selected = ResolveSelected(menu);
             if (selected == null && menu.FirstSelectable != null)
             {

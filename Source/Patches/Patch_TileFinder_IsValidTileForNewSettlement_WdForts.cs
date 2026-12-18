@@ -5,8 +5,8 @@ using Verse;
 namespace TSA_WorldDomination
 {
     /// <summary>
-    /// Quests, FastTileFinder, and NPC expand treat WD forts / exclusive trenches / any water
-    /// (including bridged) as invalid settlement tiles.
+    /// Quests, FastTileFinder, and NPC expand treat WD forts / exclusive trenches / no-base biomes
+    /// (Ocean/Lake incl. bridged ocean; not Sea Ice) as invalid settlement tiles.
     /// </summary>
     [HarmonyPatch(typeof(TileFinder), nameof(TileFinder.IsValidTileForNewSettlement))]
     public static class Patch_TileFinder_IsValidTileForNewSettlement_WdForts

@@ -6,7 +6,7 @@ using Verse;
 
 namespace TSA_WorldDomination
 {
-    /// <summary>Draggable WD float button on hostile settlement assault maps → artillery support dialog.</summary>
+    /// <summary>Draggable WD float button on eligible combat maps → artillery support dialog.</summary>
     [StaticConstructorOnStartup]
     [HarmonyPatch(typeof(MapInterface), nameof(MapInterface.MapInterfaceOnGUI_BeforeMainTabs))]
     public static class Patch_AssaultArtilleryFloatButton
