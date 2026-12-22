@@ -130,6 +130,14 @@ is kept and scribed for the **player only**.
 Explore radius = Awareness; clear LOS = `Awareness × intelLosFrac`. Current sight is per-tile observer
 counts (`losCount` / `awarenessCount`) built from one tile list per player-view observer.
 Reveal via daily observers, travelers, scouts, caravans (scout Awareness), drop pods (2× land Awareness).
+Odyssey space-start landing sight is a synthetic **surface** disk: project the orbit gravship map tile
+with `WorldGrid.Surface.GetClosestTile_NewTemp`, never flood or sight from the orbit `PlanetTile`
+(`WorldGrid.TilesCount` is surface-only; orbit `tileId`s are a separate index space). That start disk
+uses LOS = Awareness = landing reach + 3 (no `intelLosFrac` split).
+Odyssey Gravship in-flight sight is also a synthetic **surface** disk: take the geometric closest
+surface hex under the traveling icon `Gravship.DrawPos`. Do **not** flood or sight from `Gravship.Tile`
+(launch tile stays put; orbit `tileId`s are a separate index space) and do **not** use
+`GetClosestTile_NewTemp` for that icon center.
 Progressive dirty queues — do not rebuild full-planet verts every discovery. Observer-structure
 dirty re-floods only the observers that moved, resized or vanished; a full disk rebuild happens
 only on view switch / tile-count change — never on icon `InvalidateFowDrawCache` or Discover

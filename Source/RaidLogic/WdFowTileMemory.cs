@@ -43,7 +43,13 @@ namespace TSA_WorldDomination
         private int diskRefreshStamp;
         /// <summary>Synthetic observer id for establish-radius FoW preview (kept alive across SyncObserverDisks).</summary>
         public const int EstablishPreviewDiskObserverId = -7100142;
+        /// <summary>Synthetic observer id for Odyssey space-start landing sight (kept alive across SyncObserverDisks).</summary>
+        public const int OdysseyStartLandingDiskObserverId = -7100143;
+        /// <summary>Synthetic observer id for in-flight player Gravship sight (kept alive across SyncObserverDisks).</summary>
+        public const int OdysseyGravshipFlightDiskObserverId = -7100144;
         private int establishPreviewDiskId = int.MinValue;
+        private int odysseyStartLandingDiskId = int.MinValue;
+        private int odysseyGravshipFlightDiskId = int.MinValue;
         private int visibleFactionId = int.MinValue;
         /// <summary>Bumped when LOS disks must refresh (observer move / radius change). Not tied to discovery Version.</summary>
         private int visibleStructureEpoch;
@@ -96,6 +102,8 @@ namespace TSA_WorldDomination
                 RecycleDisk(kv.Value);
             disksByObserverId.Clear();
             establishPreviewDiskId = int.MinValue;
+            odysseyStartLandingDiskId = int.MinValue;
+            odysseyGravshipFlightDiskId = int.MinValue;
         }
 
         private void RecycleDisk(ObserverDisk disk)
@@ -466,6 +474,8 @@ namespace TSA_WorldDomination
             visibleFactionId = viewId;
             visibleForceFullReconcile = false;
             changed |= SyncObserverDisks(intel, view, explored);
+            intel.ApplyOdysseyStartLandingDiskIfNeeded();
+            intel.ApplyOdysseyGravshipFlightDiskIfNeeded();
             visibleCacheEpoch = epoch;
 
             if (changed)
@@ -534,8 +544,10 @@ namespace TSA_WorldDomination
             for (int i = 0; i < staleDiskIds.Count; i++)
             {
                 int id = staleDiskIds[i];
-                // Keep establish-radius preview disk until ClearEstablishPreviewDisk.
-                if (id == establishPreviewDiskId && establishPreviewDiskId != int.MinValue)
+                // Keep synthetic preview / Odyssey start / gravship flight disks until their owners clear them.
+                if ((id == establishPreviewDiskId && establishPreviewDiskId != int.MinValue)
+                    || (id == odysseyStartLandingDiskId && odysseyStartLandingDiskId != int.MinValue)
+                    || (id == odysseyGravshipFlightDiskId && odysseyGravshipFlightDiskId != int.MinValue))
                 {
                     if (disksByObserverId.TryGetValue(id, out ObserverDisk keep))
                         keep.seenStamp = stamp;
@@ -584,6 +596,137 @@ namespace TSA_WorldDomination
             if (establishPreviewDiskId == int.MinValue) return;
             int id = establishPreviewDiskId;
             establishPreviewDiskId = int.MinValue;
+            if (!disksByObserverId.TryGetValue(id, out ObserverDisk disk))
+                return;
+            Faction player = Faction.OfPlayerSilentFail;
+            BitArray explored = player != null ? GetExplored(player.loadID) : null;
+            RemoveDiskCounts(disk, explored);
+            disksByObserverId.Remove(id);
+            RecycleDisk(disk);
+            MarkVisibleStructureDirty();
+            RequestIncrementalMeshUpdate();
+        }
+
+        /// <summary>
+        /// Live player sight disk for Odyssey space-start landing pick. LOS equals Awareness so the
+        /// landing ring stays currently visible. Gate is tracking, not player FoW draw.
+        /// Explored memory stays after clear; LOS clear tiles release when the disk is removed.
+        /// </summary>
+        public void SetOdysseyStartLandingDisk(PlanetTile center, float radius)
+        {
+            if (!center.Valid || radius <= 0f)
+            {
+                ClearOdysseyStartLandingDisk();
+                return;
+            }
+            Faction player = Faction.OfPlayerSilentFail;
+            if (player == null || !WorldComponent_SettlementIntel.IsTracking()) return;
+
+            EnsureTilesCount();
+            BitArray explored = GetExplored(player.loadID);
+            if (explored == null) return;
+
+            int hopCap = OdysseyStartLandingHopCap(radius);
+            if (odysseyStartLandingDiskId != int.MinValue
+                && disksByObserverId.TryGetValue(odysseyStartLandingDiskId, out ObserverDisk existing)
+                && existing.tileId == center.tileId
+                && Mathf.Abs(existing.awareness - radius) < DiskRadiusEpsilon
+                && Mathf.Abs(existing.los - radius) < DiskRadiusEpsilon)
+            {
+                RevealTilesInRadius(player, center, radius, hopCap);
+                return;
+            }
+
+            ClearOdysseyStartLandingDisk();
+
+            ObserverDisk disk = diskPool.Count > 0 ? diskPool.Pop() : new ObserverDisk();
+            disk.tileId = center.tileId;
+            disk.awareness = radius;
+            disk.los = radius;
+            disk.seenStamp = diskRefreshStamp;
+            // Sight counts only exist while FoW draw is active; explore still runs either way.
+            ObserverDisk countDisk = (losCount != null && awarenessCount != null) ? disk : null;
+            FloodDisk(center, radius, radius, countDisk, explored, player.loadID, hopCap);
+            odysseyStartLandingDiskId = OdysseyStartLandingDiskObserverId;
+            disksByObserverId[odysseyStartLandingDiskId] = disk;
+            MarkVisibleStructureDirty();
+            RequestIncrementalMeshUpdate();
+        }
+
+        public void ClearOdysseyStartLandingDisk()
+        {
+            if (odysseyStartLandingDiskId == int.MinValue) return;
+            int id = odysseyStartLandingDiskId;
+            odysseyStartLandingDiskId = int.MinValue;
+            if (!disksByObserverId.TryGetValue(id, out ObserverDisk disk))
+                return;
+            Faction player = Faction.OfPlayerSilentFail;
+            BitArray explored = player != null ? GetExplored(player.loadID) : null;
+            RemoveDiskCounts(disk, explored);
+            disksByObserverId.Remove(id);
+            RecycleDisk(disk);
+            MarkVisibleStructureDirty();
+            RequestIncrementalMeshUpdate();
+        }
+
+        /// <summary>Hop window that covers <paramref name="radius"/> without clipping at the observer 64 cap.</summary>
+        public static int OdysseyStartLandingHopCap(float radius)
+        {
+            int needed = Mathf.Max(
+                WorldMapRadiusVisual.GetHopDrawRadius(radius),
+                Mathf.CeilToInt(radius) + 2);
+            return Mathf.Max(MaxRevealHopRadius, needed);
+        }
+
+        /// <summary>
+        /// Live player sight disk under the traveling Gravship icon. Awareness / LOS use the normal two-ring
+        /// split. Gate is tracking, not player FoW draw. Explored memory stays after clear.
+        /// </summary>
+        public void SetOdysseyGravshipFlightDisk(PlanetTile center, float awarenessRadius, float losRadius)
+        {
+            if (!center.Valid || awarenessRadius <= 0f)
+            {
+                ClearOdysseyGravshipFlightDisk();
+                return;
+            }
+            Faction player = Faction.OfPlayerSilentFail;
+            if (player == null || !WorldComponent_SettlementIntel.IsTracking()) return;
+
+            EnsureTilesCount();
+            BitArray explored = GetExplored(player.loadID);
+            if (explored == null) return;
+
+            float los = Mathf.Max(0f, losRadius);
+            if (odysseyGravshipFlightDiskId != int.MinValue
+                && disksByObserverId.TryGetValue(odysseyGravshipFlightDiskId, out ObserverDisk existing)
+                && existing.tileId == center.tileId
+                && Mathf.Abs(existing.awareness - awarenessRadius) < DiskRadiusEpsilon
+                && Mathf.Abs(existing.los - los) < DiskRadiusEpsilon)
+            {
+                RevealTilesInRadius(player, center, awarenessRadius);
+                return;
+            }
+
+            ClearOdysseyGravshipFlightDisk();
+
+            ObserverDisk disk = diskPool.Count > 0 ? diskPool.Pop() : new ObserverDisk();
+            disk.tileId = center.tileId;
+            disk.awareness = awarenessRadius;
+            disk.los = los;
+            disk.seenStamp = diskRefreshStamp;
+            ObserverDisk countDisk = (losCount != null && awarenessCount != null) ? disk : null;
+            FloodDisk(center, awarenessRadius, los, countDisk, explored, player.loadID);
+            odysseyGravshipFlightDiskId = OdysseyGravshipFlightDiskObserverId;
+            disksByObserverId[odysseyGravshipFlightDiskId] = disk;
+            MarkVisibleStructureDirty();
+            RequestIncrementalMeshUpdate();
+        }
+
+        public void ClearOdysseyGravshipFlightDisk()
+        {
+            if (odysseyGravshipFlightDiskId == int.MinValue) return;
+            int id = odysseyGravshipFlightDiskId;
+            odysseyGravshipFlightDiskId = int.MinValue;
             if (!disksByObserverId.TryGetValue(id, out ObserverDisk disk))
                 return;
             Faction player = Faction.OfPlayerSilentFail;
@@ -644,6 +787,11 @@ namespace TSA_WorldDomination
         /// </summary>
         public void RevealTilesInRadius(Faction faction, PlanetTile center, float awarenessRadius)
         {
+            RevealTilesInRadius(faction, center, awarenessRadius, MaxRevealHopRadius);
+        }
+
+        public void RevealTilesInRadius(Faction faction, PlanetTile center, float awarenessRadius, int hopCap)
+        {
             if (faction == null || !center.Valid || awarenessRadius <= 0f) return;
             if (!TracksExploredFor(faction)) return;
             if (!WorldComponent_SettlementIntel.IsTracking()) return;
@@ -658,7 +806,7 @@ namespace TSA_WorldDomination
                 revealMemo.Clear();
             revealMemo[key] = awarenessRadius;
 
-            FloodDisk(center, awarenessRadius, 0f, null, explored, faction.loadID);
+            FloodDisk(center, awarenessRadius, 0f, null, explored, faction.loadID, hopCap);
             RequestIncrementalMeshUpdate();
         }
 
@@ -680,7 +828,8 @@ namespace TSA_WorldDomination
             float clearRadius,
             ObserverDisk disk,
             BitArray explored,
-            int factionLoadId)
+            int factionLoadId,
+            int hopCap = -1)
         {
             WorldGrid grid = Find.WorldGrid;
             if (grid == null || !center.Valid) return;
@@ -700,9 +849,9 @@ namespace TSA_WorldDomination
             int stamp = ++floodStampCounter;
 
             float hopBasis = Mathf.Max(exploreRadius, clearRadius);
-            int hopWindow = Mathf.Min(
-                Mathf.Max(WorldMapRadiusVisual.GetHopDrawRadius(hopBasis), Mathf.CeilToInt(hopBasis) + 2),
-                MaxRevealHopRadius);
+            int hopWindow = Mathf.Max(WorldMapRadiusVisual.GetHopDrawRadius(hopBasis), Mathf.CeilToInt(hopBasis) + 2);
+            int cap = hopCap > 0 ? hopCap : MaxRevealHopRadius;
+            hopWindow = Mathf.Min(hopWindow, cap);
 
             Faction view = WdFowDraw.EffectiveViewFaction;
             bool viewMatches = view != null && view.loadID == factionLoadId;

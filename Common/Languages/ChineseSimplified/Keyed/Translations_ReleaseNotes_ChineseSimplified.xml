@@ -1,6 +1,15 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <LanguageData>
   <!-- 世界霸权版本更新说明 -->
+  <TSA_WD_Update_2_3_85_Title>重力飞船视野</TSA_WD_Update_2_3_85_Title>
+  <TSA_WD_Update_2_3_85_Body><![CDATA[
+<size=16><b>2.3.85 - 重力飞船视野</b></size>\n
+<color=#00FFFFFF>发布日期：2026年12月22日</color>\n
+------------------------------\n
+!!!改动仅适用于 1.7 版本!!!\n
+• 使用重力飞船开局时，开启战争迷雾后，飞船下方的行星地表地块现在会被揭示。\n
+• 驾驶重力飞船在世界地图上移动时，现在拥有与 Vehicles Framework 其他空中载具相同的视野。\n
+]]></TSA_WD_Update_2_3_85_Body>
   <TSA_WD_Update_2_3_84_Title>小更新。石块选用</TSA_WD_Update_2_3_84_Title>
   <TSA_WD_Update_2_3_84_Body><![CDATA[
 <size=16><b>2.3.84 - 小更新。石块选用</b></size>\n

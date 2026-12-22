@@ -1,6 +1,15 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <LanguageData>
   <!-- World Domination release notes -->
+  <TSA_WD_Update_2_3_85_Title>Gravship line of sight</TSA_WD_Update_2_3_85_Title>
+  <TSA_WD_Update_2_3_85_Body><![CDATA[
+<size=16><b>2.3.85 - Gravship line of sight</b></size>\n
+<color=#00FFFFFF>Release date: December 22nd 2026</color>\n
+------------------------------\n
+!!!Changes apply to the 1.7 version only!!!\n
+• When using the gravship start, the tiles underneath on the planet surface are now revealed when playing with fog of war.\n
+• When traversing the world map with the gravship, it now has line of sight like other aerial vehicles from Vehicles Framework.\n
+]]></TSA_WD_Update_2_3_85_Body>
   <TSA_WD_Update_2_3_84_Title>Tiny update. Stone to use picker</TSA_WD_Update_2_3_84_Title>
   <TSA_WD_Update_2_3_84_Body><![CDATA[
 <size=16><b>2.3.84 - Tiny update. Stone to use picker</b></size>\n

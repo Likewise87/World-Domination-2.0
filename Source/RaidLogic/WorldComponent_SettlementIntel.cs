@@ -108,6 +108,18 @@ namespace TSA_WorldDomination
         /// <summary>Player explored tiles + session visible bits for tile FoW.</summary>
         public readonly WdFowTileMemory TileFow = new WdFowTileMemory();
         private bool tileFowSeeded;
+        /// <summary>Odyssey space-start landing disk: surface center under the orbit gravship.</summary>
+        private PlanetTile odysseyStartCenter = PlanetTile.Invalid;
+        private float odysseyStartRadius;
+        private int odysseyStartRefreshTick = -99999;
+        private const int OdysseyStartLandingRefreshTicks = 60;
+        private const float OdysseyStartLandingPadTiles = 3f;
+        /// <summary>In-flight Gravship: last geometric surface hex under the icon.</summary>
+        private PlanetTile odysseyFlightCenter = PlanetTile.Invalid;
+        private float odysseyFlightAwareness;
+        private float odysseyFlightLos;
+        private int odysseyFlightRefreshTick = -99999;
+        private readonly List<PlanetTile> gravshipFlightNeighborScratch = new List<PlanetTile>(8);
 
         // Scribe working lists (instance fields). ExposeData runs once per mode; locals from LoadingVars
         // are gone by PostLoadInit, so rebuilding from null wiped knownSites / travelers every load.
@@ -231,7 +243,12 @@ namespace TSA_WorldDomination
         {
             if (Current.ProgramState != ProgramState.Playing) return;
             WdFowDraw.ClearIfGateOff();
-            if (!IsTracking()) return;
+            if (!IsTracking())
+            {
+                ClearOdysseyStartLandingFow();
+                ClearOdysseyGravshipFlightFow();
+                return;
+            }
 
             var manager = Manager;
             var stage = WdEscalation.GetCachedStage(manager);
@@ -246,6 +263,12 @@ namespace TSA_WorldDomination
             {
                 SeedAllFactionTileExploration();
                 tileFowSeeded = true;
+            }
+
+            if (tileFowSeeded)
+            {
+                TickOdysseyStartLandingFow();
+                TickOdysseyGravshipFlightFow();
             }
 
             if (Find.TickManager.TicksGame % 60000 == 250)
@@ -1067,6 +1090,10 @@ namespace TSA_WorldDomination
             if (faction == null || target == null || target.Destroyed) return false;
             if (TileFow.TryGetViewAwareness(faction, target.Tile.tileId, out bool inAwareness))
                 return inAwareness;
+            if (faction.IsPlayer && IsInOdysseyStartLandingSight(target))
+                return true;
+            if (faction.IsPlayer && IsInOdysseyGravshipFlightSight(target))
+                return true;
 
             int tick = Find.TickManager?.TicksGame ?? 0;
             int frame = Time.frameCount;
@@ -2187,6 +2214,8 @@ namespace TSA_WorldDomination
             var observers = new List<WorldObject>(64);
             CollectFowObservers(player, Manager, observers);
             TileFow.SeedFactionFromObservers(player, observers);
+            TickOdysseyStartLandingFow(forceRefresh: true);
+            TickOdysseyGravshipFlightFow(forceRefresh: true);
         }
 
         /// <summary>Reveal terrain tiles around a traveler for its faction (tile FoW memory).</summary>
@@ -2337,6 +2366,8 @@ namespace TSA_WorldDomination
         {
             EnsureTravelerTrackId(traveler);
             RevealTilesFromTraveler(traveler);
+            TrySpotTravelerFromOdysseyStart(traveler);
+            TrySpotTravelerFromOdysseyGravshipFlight(traveler);
 
             WorldGrid grid = Find.WorldGrid;
             if (grid == null) return;
@@ -2994,6 +3025,9 @@ namespace TSA_WorldDomination
                 if (WorldObject_Traveler.IsShellMission(t.mission)) continue;
                 TryDiscoverSiteFromObserver(t, t.Faction, site, grid);
             }
+
+            TryDiscoverSiteFromOdysseyStart(site, grid);
+            TryDiscoverSiteFromOdysseyGravshipFlight(site, grid);
         }
 
         /// <summary>
@@ -3106,6 +3140,598 @@ namespace TSA_WorldDomination
             }
             score = any ? bestEdge : 100f;
             return true;
+        }
+
+        /// <summary>
+        /// Odyssey space start: while the player has no surface colony and a gravship on a non-surface map,
+        /// treat the landing disk (eligible reach + 3) as currently visible player FoW.
+        /// </summary>
+        private void TickOdysseyStartLandingFow(bool forceRefresh = false)
+        {
+            if (!IsTracking())
+            {
+                ClearOdysseyStartLandingFow();
+                return;
+            }
+            if (!ModsConfig.OdysseyActive)
+            {
+                ClearOdysseyStartLandingFow();
+                return;
+            }
+            if (InfluenceUtils.GetPlayerColony() != null)
+            {
+                ClearOdysseyStartLandingFow();
+                return;
+            }
+
+            int tick = Find.TickManager?.TicksGame ?? 0;
+            if (!forceRefresh
+                && odysseyStartCenter.Valid
+                && tick - odysseyStartRefreshTick < OdysseyStartLandingRefreshTicks)
+            {
+                ApplyOdysseyStartLandingDiskIfNeeded();
+                return;
+            }
+            odysseyStartRefreshTick = tick;
+
+            if (!TryResolveOdysseyStartLandingSight(out PlanetTile center, out float radius))
+            {
+                ClearOdysseyStartLandingFow();
+                return;
+            }
+
+            odysseyStartCenter = center;
+            odysseyStartRadius = radius;
+            ApplyOdysseyStartLandingDiskIfNeeded();
+            SpotOdysseyStartLandingDisk();
+        }
+
+        /// <summary>Re-apply the start disk after a visible-cache rebuild wiped synthetic disks.</summary>
+        internal void ApplyOdysseyStartLandingDiskIfNeeded()
+        {
+            if (!odysseyStartCenter.Valid || odysseyStartRadius <= 0f) return;
+            if (!IsTracking() || InfluenceUtils.GetPlayerColony() != null) return;
+            TileFow.SetOdysseyStartLandingDisk(odysseyStartCenter, odysseyStartRadius);
+        }
+
+        private void ClearOdysseyStartLandingFow()
+        {
+            if (!odysseyStartCenter.Valid && odysseyStartRadius <= 0f)
+            {
+                TileFow.ClearOdysseyStartLandingDisk();
+                return;
+            }
+            odysseyStartCenter = PlanetTile.Invalid;
+            odysseyStartRadius = 0f;
+            TileFow.ClearOdysseyStartLandingDisk();
+        }
+
+        private static bool TryResolveOdysseyStartLandingSight(out PlanetTile center, out float radius)
+        {
+            center = PlanetTile.Invalid;
+            radius = 0f;
+            if (!ModsConfig.OdysseyActive) return false;
+            WorldGrid grid = Find.WorldGrid;
+            PlanetLayer surface = grid?.Surface;
+            if (surface == null) return false;
+
+            List<Map> maps = Find.Maps;
+            if (maps == null) return false;
+            Building_GravEngine engine = null;
+            Map engineMap = null;
+            for (int i = 0; i < maps.Count; i++)
+            {
+                Map map = maps[i];
+                if (map == null) continue;
+                if (PlanetSurfaceWorldActions.IsPlanetSurfaceTileForWorldActions(map.Tile)) continue;
+                Building_GravEngine found = GravshipUtility.GetPlayerGravEngine_NewTemp(map);
+                if (found == null) continue;
+                engine = found;
+                engineMap = map;
+                break;
+            }
+            if (engine == null || engineMap == null) return false;
+
+            center = surface.GetClosestTile_NewTemp(engineMap.Tile);
+            if (!center.Valid) return false;
+
+            float factor = surface.Def?.rangeDistanceFactor ?? 1f;
+            if (factor <= 0f) factor = 1f;
+            int thrusterRange = Mathf.FloorToInt(engine.MaxLaunchDistance / factor);
+            int fuelRange = GravshipUtility.MaxDistForFuel(
+                engine.TotalFuel, engineMap.Tile.Layer, surface, 10f, engine.FuelUseageFactor);
+            int reach = thrusterRange;
+            if (fuelRange < reach) reach = fuelRange;
+            if (reach <= 0) return false;
+            radius = reach + OdysseyStartLandingPadTiles;
+            return true;
+        }
+
+        private bool OdysseyStartLandingActive =>
+            odysseyStartCenter.Valid && odysseyStartRadius > 0f && InfluenceUtils.GetPlayerColony() == null;
+
+        private bool IsInOdysseyStartLandingSight(WorldObject target)
+        {
+            if (!OdysseyStartLandingActive || target == null || target.Destroyed) return false;
+            if (!PlanetSurfaceWorldActions.IsPlanetSurfaceTileForWorldActions(target.Tile)) return false;
+            WorldGrid grid = Find.WorldGrid;
+            if (grid == null) return false;
+            int d = TileDistance(grid, odysseyStartCenter.tileId, target.Tile.tileId);
+            return d <= 1 || d <= odysseyStartRadius;
+        }
+
+        private bool IsSurfaceTileInOdysseyStartDisk(PlanetTile tile, WorldGrid grid)
+        {
+            if (!OdysseyStartLandingActive || grid == null || !tile.Valid) return false;
+            if (!PlanetSurfaceWorldActions.IsPlanetSurfaceTileForWorldActions(tile)) return false;
+            int d = TileDistance(grid, odysseyStartCenter.tileId, tile.tileId);
+            return d <= 1 || d <= odysseyStartRadius;
+        }
+
+        /// <summary>Discover anything in the start disk (LOS = Awareness for this observer).</summary>
+        private void SpotOdysseyStartLandingDisk()
+        {
+            if (!OdysseyStartLandingActive) return;
+            Faction player = Faction.OfPlayerSilentFail;
+            if (player == null) return;
+            WorldGrid grid = Find.WorldGrid;
+            if (grid == null) return;
+
+            HashSet<int> knownSiteIds = GetOrCreateKnownSiteSet(player);
+            DailyWorldSnapshot snap = Manager?.CurrentDailySnapshot;
+
+            if (snap?.SettlementsByFaction != null)
+            {
+                foreach (var kv in snap.SettlementsByFaction)
+                {
+                    if (kv.Key == player) continue;
+                    var list = kv.Value;
+                    if (list == null) continue;
+                    for (int i = 0; i < list.Count; i++)
+                    {
+                        Settlement other = list[i];
+                        if (other == null || other.Destroyed) continue;
+                        if (knownSiteIds.Contains(other.ID)) continue;
+                        if (!IsSurfaceTileInOdysseyStartDisk(other.Tile, grid)) continue;
+                        Discover(player, other);
+                    }
+                }
+            }
+            else
+            {
+                List<Settlement> settlements = Find.WorldObjects?.Settlements;
+                if (settlements != null)
+                {
+                    for (int i = 0; i < settlements.Count; i++)
+                    {
+                        Settlement other = settlements[i];
+                        if (other == null || other.Destroyed || other.Faction == player) continue;
+                        if (knownSiteIds.Contains(other.ID)) continue;
+                        if (!IsSurfaceTileInOdysseyStartDisk(other.Tile, grid)) continue;
+                        Discover(player, other);
+                    }
+                }
+            }
+
+            IReadOnlyList<WorldObject_WD_Outpost> outposts = WdPlayerOutpostCache.PlayerOutposts;
+            for (int i = 0; i < outposts.Count; i++)
+            {
+                WorldObject_WD_Outpost o = outposts[i];
+                if (o == null || o.Destroyed || o.Faction == player) continue;
+                if (knownSiteIds.Contains(o.ID)) continue;
+                if (!IsSurfaceTileInOdysseyStartDisk(o.Tile, grid)) continue;
+                Discover(player, o);
+            }
+
+            IReadOnlyList<WorldObject_AT_Turret> ats = WorldObject_AT_Turret.LiveTurrets;
+            for (int i = 0; i < ats.Count; i++)
+            {
+                WorldObject_AT_Turret at = ats[i];
+                if (at == null || at.Destroyed || at.Faction == player) continue;
+                if (knownSiteIds.Contains(at.ID)) continue;
+                if (!IsSurfaceTileInOdysseyStartDisk(at.Tile, grid)) continue;
+                Discover(player, at);
+            }
+
+            IReadOnlyList<WorldObject_WD_PlayerWatchTower> playerTowers = WorldObject_WD_PlayerWatchTower.LiveTowers;
+            for (int i = 0; i < playerTowers.Count; i++)
+            {
+                WorldObject_WD_PlayerWatchTower wt = playerTowers[i];
+                if (wt == null || wt.Destroyed || wt.Faction == player) continue;
+                if (knownSiteIds.Contains(wt.ID)) continue;
+                if (!IsSurfaceTileInOdysseyStartDisk(wt.Tile, grid)) continue;
+                Discover(player, wt);
+            }
+
+            var registry = WorldComponent_AdvancedBuildings.Get();
+            if (registry != null)
+            {
+                IReadOnlyList<WorldObject_WD_AdvancedBuilding> buildings = registry.All;
+                for (int i = 0; i < buildings.Count; i++)
+                {
+                    var b = buildings[i];
+                    if (b == null || b.Destroyed || b.Faction == player) continue;
+                    if (knownSiteIds.Contains(b.ID)) continue;
+                    if (!IsSurfaceTileInOdysseyStartDisk(b.Tile, grid)) continue;
+                    Discover(player, b);
+                }
+            }
+
+            IReadOnlyList<WorldObject_WdSettlementRuin> ruins = WorldObject_WdSettlementRuin.LiveRuins;
+            for (int i = 0; i < ruins.Count; i++)
+            {
+                WorldObject_WdSettlementRuin ruin = ruins[i];
+                if (ruin == null || ruin.Destroyed) continue;
+                if (ruin.Faction != null && ruin.Faction == player) continue;
+                if (knownSiteIds.Contains(ruin.ID)) continue;
+                if (!IsSurfaceTileInOdysseyStartDisk(ruin.Tile, grid)) continue;
+                Discover(player, ruin);
+            }
+
+            HashSet<int> knownTravelerIds = GetOrCreateKnownTravelerSet(player);
+            IReadOnlyList<WorldObject_Traveler> travelers = WorldObject_Traveler.LiveTravelers;
+            for (int i = 0; i < travelers.Count; i++)
+            {
+                WorldObject_Traveler t = travelers[i];
+                if (t == null || t.Destroyed || t.Faction == player) continue;
+                if (WorldObject_Traveler.IsShellMission(t.mission)) continue;
+                if (t.intelTrackId > 0 && knownTravelerIds.Contains(t.intelTrackId)) continue;
+                if (!IsSurfaceTileInOdysseyStartDisk(t.Tile, grid)) continue;
+                DiscoverTraveler(player, t);
+            }
+        }
+
+        private void TrySpotTravelerFromOdysseyStart(WorldObject_Traveler traveler)
+        {
+            if (traveler == null || traveler.Destroyed) return;
+            if (WorldObject_Traveler.IsShellMission(traveler.mission)) return;
+            Faction player = Faction.OfPlayerSilentFail;
+            if (player == null || traveler.Faction == player) return;
+            if (!OdysseyStartLandingActive) return;
+            EnsureTravelerTrackId(traveler);
+            HashSet<int> known = GetOrCreateKnownTravelerSet(player);
+            if (traveler.intelTrackId > 0 && known.Contains(traveler.intelTrackId)) return;
+            WorldGrid grid = Find.WorldGrid;
+            if (!IsSurfaceTileInOdysseyStartDisk(traveler.Tile, grid)) return;
+            DiscoverTraveler(player, traveler);
+        }
+
+        private void TryDiscoverSiteFromOdysseyStart(WorldObject site, WorldGrid grid)
+        {
+            if (site == null || site.Destroyed) return;
+            Faction player = Faction.OfPlayerSilentFail;
+            if (player == null) return;
+            if (site.Faction != null && site.Faction == player) return;
+            if (!OdysseyStartLandingActive) return;
+            if (GetOrCreateKnownSiteSet(player).Contains(site.ID)) return;
+            if (!IsSurfaceTileInOdysseyStartDisk(site.Tile, grid)) return;
+            Discover(player, site);
+        }
+
+        /// <summary>
+        /// In-flight player Gravship: VF-style FoW sight under the traveling world-map icon.
+        /// Center is the geometric surface hex under <see cref="Gravship.DrawPos"/>, not <c>Gravship.Tile</c>.
+        /// </summary>
+        private void TickOdysseyGravshipFlightFow(bool forceRefresh = false)
+        {
+            if (!IsTracking() || !ModsConfig.OdysseyActive)
+            {
+                ClearOdysseyGravshipFlightFow();
+                return;
+            }
+
+            Gravship ship = Find.CurrentGravship;
+            if (ship == null || ship.Destroyed || !ship.Spawned)
+            {
+                ClearOdysseyGravshipFlightFow();
+                return;
+            }
+
+            if (!TryResolveGravshipFlightCenter(ship, out PlanetTile center))
+            {
+                ClearOdysseyGravshipFlightFow();
+                return;
+            }
+
+            float awareness = GetGravshipFlightAwareness();
+            if (awareness <= 0f)
+            {
+                ClearOdysseyGravshipFlightFow();
+                return;
+            }
+            float los = awareness * GetLosFrac();
+
+            int tick = Find.TickManager?.TicksGame ?? 0;
+            bool tileChanged = !odysseyFlightCenter.Valid || odysseyFlightCenter.tileId != center.tileId;
+            bool radiusChanged = Mathf.Abs(odysseyFlightAwareness - awareness) >= 0.05f
+                || Mathf.Abs(odysseyFlightLos - los) >= 0.05f;
+            bool forcePaint = forceRefresh
+                || tick - odysseyFlightRefreshTick >= AirborneFowForcePaintIntervalTicks;
+            if (!tileChanged && !radiusChanged && !forcePaint)
+            {
+                ApplyOdysseyGravshipFlightDiskIfNeeded();
+                return;
+            }
+
+            odysseyFlightCenter = center;
+            odysseyFlightAwareness = awareness;
+            odysseyFlightLos = los;
+            odysseyFlightRefreshTick = tick;
+            ApplyOdysseyGravshipFlightDiskIfNeeded();
+            SpotOdysseyGravshipFlightDisk();
+        }
+
+        internal void ApplyOdysseyGravshipFlightDiskIfNeeded()
+        {
+            if (!odysseyFlightCenter.Valid || odysseyFlightAwareness <= 0f) return;
+            if (!IsTracking() || !ModsConfig.OdysseyActive) return;
+            Gravship ship = Find.CurrentGravship;
+            if (ship == null || ship.Destroyed || !ship.Spawned) return;
+            TileFow.SetOdysseyGravshipFlightDisk(odysseyFlightCenter, odysseyFlightAwareness, odysseyFlightLos);
+        }
+
+        private void ClearOdysseyGravshipFlightFow()
+        {
+            if (!odysseyFlightCenter.Valid && odysseyFlightAwareness <= 0f)
+            {
+                TileFow.ClearOdysseyGravshipFlightDisk();
+                return;
+            }
+            odysseyFlightCenter = PlanetTile.Invalid;
+            odysseyFlightAwareness = 0f;
+            odysseyFlightLos = 0f;
+            TileFow.ClearOdysseyGravshipFlightDisk();
+        }
+
+        private static float GetGravshipFlightAwareness()
+        {
+            float scoutMax = WorldDominationMod.settings?.intelScoutMaxLos
+                ?? WorldDominationSettings.DefIntelScoutMaxLos;
+            return scoutMax * 2f;
+        }
+
+        private bool TryResolveGravshipFlightCenter(Gravship ship, out PlanetTile center)
+        {
+            center = PlanetTile.Invalid;
+            if (ship == null) return false;
+            WorldGrid grid = Find.WorldGrid;
+            PlanetLayer surface = grid?.Surface;
+            if (surface == null || surface.TilesCount <= 0) return false;
+
+            Vector3 drawPos = ship.DrawPos;
+            if (drawPos.sqrMagnitude < 1e-8f) return false;
+            Vector3 dir = drawPos.normalized;
+
+            int seed = -1;
+            if (odysseyFlightCenter.Valid
+                && PlanetSurfaceWorldActions.IsPlanetSurfaceTileForWorldActions(odysseyFlightCenter))
+            {
+                seed = odysseyFlightCenter.tileId;
+            }
+            else if (ship.destinationTile.Valid
+                && ship.destinationTile.Layer != null
+                && ReferenceEquals(ship.destinationTile.Layer, surface))
+            {
+                seed = ship.destinationTile.tileId;
+            }
+            else if (ship.Tile.Valid && ship.Tile.Layer != null && ReferenceEquals(ship.Tile.Layer, surface))
+            {
+                seed = ship.Tile.tileId;
+            }
+            else
+            {
+                seed = 0;
+            }
+
+            if (seed < 0 || seed >= surface.TilesCount) return false;
+
+            int cur = seed;
+            float curDot = SurfaceDirDot(surface, cur, dir);
+            int guard = surface.TilesCount;
+            while (guard-- > 0)
+            {
+                gravshipFlightNeighborScratch.Clear();
+                surface.GetTileNeighbors(cur, gravshipFlightNeighborScratch);
+                int best = cur;
+                float bestDot = curDot;
+                for (int i = 0; i < gravshipFlightNeighborScratch.Count; i++)
+                {
+                    PlanetTile n = gravshipFlightNeighborScratch[i];
+                    if (!n.Valid) continue;
+                    if (n.Layer != null && !ReferenceEquals(n.Layer, surface)) continue;
+                    int nid = n.tileId;
+                    if (nid < 0 || nid >= surface.TilesCount) continue;
+                    float dot = SurfaceDirDot(surface, nid, dir);
+                    if (dot > bestDot)
+                    {
+                        bestDot = dot;
+                        best = nid;
+                    }
+                }
+                if (best == cur) break;
+                cur = best;
+                curDot = bestDot;
+            }
+
+            center = new PlanetTile(cur, surface);
+            return center.Valid;
+        }
+
+        private static float SurfaceDirDot(PlanetLayer surface, int tileId, Vector3 dir)
+        {
+            Vector3 c = surface.GetTileCenter(tileId);
+            if (c.sqrMagnitude < 1e-8f) return -2f;
+            return Vector3.Dot(c.normalized, dir);
+        }
+
+        private bool OdysseyGravshipFlightActive =>
+            odysseyFlightCenter.Valid && odysseyFlightAwareness > 0f;
+
+        private bool IsInOdysseyGravshipFlightSight(WorldObject target)
+        {
+            if (!OdysseyGravshipFlightActive || target == null || target.Destroyed) return false;
+            if (!PlanetSurfaceWorldActions.IsPlanetSurfaceTileForWorldActions(target.Tile)) return false;
+            WorldGrid grid = Find.WorldGrid;
+            if (grid == null) return false;
+            int d = TileDistance(grid, odysseyFlightCenter.tileId, target.Tile.tileId);
+            return d <= 1 || d <= odysseyFlightAwareness;
+        }
+
+        private bool FlightDiscoverRange(WorldObject target, out float range)
+        {
+            range = 0f;
+            if (target == null) return false;
+            range = CanSpotAtAwarenessRange(target) ? odysseyFlightAwareness : odysseyFlightLos;
+            return range > 0f;
+        }
+
+        private bool IsTargetInOdysseyGravshipFlightDiscover(WorldObject target, WorldGrid grid)
+        {
+            if (!OdysseyGravshipFlightActive || target == null || target.Destroyed || grid == null) return false;
+            if (!PlanetSurfaceWorldActions.IsPlanetSurfaceTileForWorldActions(target.Tile)) return false;
+            if (!FlightDiscoverRange(target, out float range)) return false;
+            int d = TileDistance(grid, odysseyFlightCenter.tileId, target.Tile.tileId);
+            return d <= 1 || d <= range;
+        }
+
+        /// <summary>Discover from the flight disk: LOS anything; Awareness for T3+ sites and T2+ travelers.</summary>
+        private void SpotOdysseyGravshipFlightDisk()
+        {
+            if (!OdysseyGravshipFlightActive) return;
+            Faction player = Faction.OfPlayerSilentFail;
+            if (player == null) return;
+            WorldGrid grid = Find.WorldGrid;
+            if (grid == null) return;
+
+            HashSet<int> knownSiteIds = GetOrCreateKnownSiteSet(player);
+            DailyWorldSnapshot snap = Manager?.CurrentDailySnapshot;
+
+            if (snap?.SettlementsByFaction != null)
+            {
+                foreach (var kv in snap.SettlementsByFaction)
+                {
+                    if (kv.Key == player) continue;
+                    var list = kv.Value;
+                    if (list == null) continue;
+                    for (int i = 0; i < list.Count; i++)
+                    {
+                        Settlement other = list[i];
+                        if (other == null || other.Destroyed) continue;
+                        if (knownSiteIds.Contains(other.ID)) continue;
+                        if (!IsTargetInOdysseyGravshipFlightDiscover(other, grid)) continue;
+                        Discover(player, other);
+                    }
+                }
+            }
+            else
+            {
+                List<Settlement> settlements = Find.WorldObjects?.Settlements;
+                if (settlements != null)
+                {
+                    for (int i = 0; i < settlements.Count; i++)
+                    {
+                        Settlement other = settlements[i];
+                        if (other == null || other.Destroyed || other.Faction == player) continue;
+                        if (knownSiteIds.Contains(other.ID)) continue;
+                        if (!IsTargetInOdysseyGravshipFlightDiscover(other, grid)) continue;
+                        Discover(player, other);
+                    }
+                }
+            }
+
+            IReadOnlyList<WorldObject_WD_Outpost> outposts = WdPlayerOutpostCache.PlayerOutposts;
+            for (int i = 0; i < outposts.Count; i++)
+            {
+                WorldObject_WD_Outpost o = outposts[i];
+                if (o == null || o.Destroyed || o.Faction == player) continue;
+                if (knownSiteIds.Contains(o.ID)) continue;
+                if (!IsTargetInOdysseyGravshipFlightDiscover(o, grid)) continue;
+                Discover(player, o);
+            }
+
+            IReadOnlyList<WorldObject_AT_Turret> ats = WorldObject_AT_Turret.LiveTurrets;
+            for (int i = 0; i < ats.Count; i++)
+            {
+                WorldObject_AT_Turret at = ats[i];
+                if (at == null || at.Destroyed || at.Faction == player) continue;
+                if (knownSiteIds.Contains(at.ID)) continue;
+                if (!IsTargetInOdysseyGravshipFlightDiscover(at, grid)) continue;
+                Discover(player, at);
+            }
+
+            IReadOnlyList<WorldObject_WD_PlayerWatchTower> playerTowers = WorldObject_WD_PlayerWatchTower.LiveTowers;
+            for (int i = 0; i < playerTowers.Count; i++)
+            {
+                WorldObject_WD_PlayerWatchTower wt = playerTowers[i];
+                if (wt == null || wt.Destroyed || wt.Faction == player) continue;
+                if (knownSiteIds.Contains(wt.ID)) continue;
+                if (!IsTargetInOdysseyGravshipFlightDiscover(wt, grid)) continue;
+                Discover(player, wt);
+            }
+
+            var registry = WorldComponent_AdvancedBuildings.Get();
+            if (registry != null)
+            {
+                IReadOnlyList<WorldObject_WD_AdvancedBuilding> buildings = registry.All;
+                for (int i = 0; i < buildings.Count; i++)
+                {
+                    var b = buildings[i];
+                    if (b == null || b.Destroyed || b.Faction == player) continue;
+                    if (knownSiteIds.Contains(b.ID)) continue;
+                    if (!IsTargetInOdysseyGravshipFlightDiscover(b, grid)) continue;
+                    Discover(player, b);
+                }
+            }
+
+            IReadOnlyList<WorldObject_WdSettlementRuin> ruins = WorldObject_WdSettlementRuin.LiveRuins;
+            for (int i = 0; i < ruins.Count; i++)
+            {
+                WorldObject_WdSettlementRuin ruin = ruins[i];
+                if (ruin == null || ruin.Destroyed) continue;
+                if (ruin.Faction != null && ruin.Faction == player) continue;
+                if (knownSiteIds.Contains(ruin.ID)) continue;
+                if (!IsTargetInOdysseyGravshipFlightDiscover(ruin, grid)) continue;
+                Discover(player, ruin);
+            }
+
+            HashSet<int> knownTravelerIds = GetOrCreateKnownTravelerSet(player);
+            IReadOnlyList<WorldObject_Traveler> travelers = WorldObject_Traveler.LiveTravelers;
+            for (int i = 0; i < travelers.Count; i++)
+            {
+                WorldObject_Traveler t = travelers[i];
+                if (t == null || t.Destroyed || t.Faction == player) continue;
+                if (WorldObject_Traveler.IsShellMission(t.mission)) continue;
+                if (t.intelTrackId > 0 && knownTravelerIds.Contains(t.intelTrackId)) continue;
+                if (!IsTargetInOdysseyGravshipFlightDiscover(t, grid)) continue;
+                DiscoverTraveler(player, t);
+            }
+        }
+
+        private void TrySpotTravelerFromOdysseyGravshipFlight(WorldObject_Traveler traveler)
+        {
+            if (traveler == null || traveler.Destroyed) return;
+            if (WorldObject_Traveler.IsShellMission(traveler.mission)) return;
+            Faction player = Faction.OfPlayerSilentFail;
+            if (player == null || traveler.Faction == player) return;
+            if (!OdysseyGravshipFlightActive) return;
+            EnsureTravelerTrackId(traveler);
+            HashSet<int> known = GetOrCreateKnownTravelerSet(player);
+            if (traveler.intelTrackId > 0 && known.Contains(traveler.intelTrackId)) return;
+            WorldGrid grid = Find.WorldGrid;
+            if (!IsTargetInOdysseyGravshipFlightDiscover(traveler, grid)) return;
+            DiscoverTraveler(player, traveler);
+        }
+
+        private void TryDiscoverSiteFromOdysseyGravshipFlight(WorldObject site, WorldGrid grid)
+        {
+            if (site == null || site.Destroyed) return;
+            Faction player = Faction.OfPlayerSilentFail;
+            if (player == null) return;
+            if (site.Faction != null && site.Faction == player) return;
+            if (!OdysseyGravshipFlightActive) return;
+            if (GetOrCreateKnownSiteSet(player).Contains(site.ID)) return;
+            if (!IsTargetInOdysseyGravshipFlightDiscover(site, grid)) return;
+            Discover(player, site);
         }
 
         private void PruneDestroyed()
