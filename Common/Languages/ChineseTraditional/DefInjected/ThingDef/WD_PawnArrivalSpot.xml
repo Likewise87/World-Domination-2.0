@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <!-- EN: WD Pawn Arrival Spot -->
+  <TSA_WD_PawnArrivalSpot.label>WD人員到達點</TSA_WD_PawnArrivalSpot.label>
+  <!-- EN: Designates where World Domination drop pods with no prisoners land at your colony. Only one can exist per map. If none is placed, those drops use the usual drop location. -->
+  <TSA_WD_PawnArrivalSpot.description>指定不含囚犯的 World Domination 空投艙在殖民地的著陸位置。每張地圖只能有一個。若未放置，這些空投會使用一般著陸位置。</TSA_WD_PawnArrivalSpot.description>
+</LanguageData>

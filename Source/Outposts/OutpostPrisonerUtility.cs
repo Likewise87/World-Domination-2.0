@@ -124,6 +124,11 @@ namespace TSA_WorldDomination
                     continue;
                 }
 
+                // Wound while gear is still worn so armor can reduce the hits, then strip.
+                WD_OutpostDefenseSkirmishUtility.ApplySkirmishInjuries(pawn);
+                if (pawn.Destroyed)
+                    continue;
+
                 OutpostDefenseLootUtility.StripAndBankCaptiveGear(pawn, outpost);
                 if (!outpost.TryCaptureAsPrisoner(pawn))
                 {
@@ -132,8 +137,6 @@ namespace TSA_WorldDomination
                     continue;
                 }
 
-                // Battle captives: multiple wounds (armor ignored) so they look fought, not fresh.
-                WD_OutpostDefenseSkirmishUtility.ApplySkirmishInjuries(pawn);
                 outpost.NotePrisonerMaybeNeedsHealing(pawn);
                 captured++;
             }

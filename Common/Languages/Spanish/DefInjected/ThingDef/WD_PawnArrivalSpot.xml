@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<LanguageData>
+  <TSA_WD_PawnArrivalSpot.label>Punto de llegada de peones WD</TSA_WD_PawnArrivalSpot.label>
+  <TSA_WD_PawnArrivalSpot.description>Marca dónde aterrizan en tu colonia las cápsulas de World Domination sin prisioneros. Solo puede haber uno por mapa. Si no hay ninguno, esas cápsulas usan el punto de caída habitual.</TSA_WD_PawnArrivalSpot.description>
+</LanguageData>

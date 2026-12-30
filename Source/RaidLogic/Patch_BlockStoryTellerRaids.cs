@@ -8,8 +8,9 @@ namespace TSA_WorldDomination
 {
     /// <summary>
     /// Blocks or redirects random storyteller <see cref="IncidentWorker_RaidEnemy"/> per Allegiances Storyteller column.
-    /// Faction is often null until <c>TryResolveRaidFaction</c>; gate pre-set factions in Prefix and
-    /// after resolve in Postfix. Quest/scripted/WD/clash fires are exempt.
+    /// Vanilla picks only Storyteller-allowed factions via <c>FactionCanBeGroupSource</c>.
+    /// Pre-set blocked factions are still gated in Prefix / TryResolveRaidFaction Postfix.
+    /// Quest/scripted/WD/clash fires are exempt.
     /// </summary>
     [HarmonyPatch(typeof(IncidentWorker_RaidEnemy), "TryExecuteWorker")]
     public static class Patch_RaidEnemy_AdjustPoints
@@ -175,10 +176,10 @@ namespace TSA_WorldDomination
                 return true;
             }
 
-            // Null faction: vanilla resolves inside TryExecuteWorker — gated in TryResolveRaidFaction Postfix.
+            // Null faction: vanilla picks only Storyteller-allowed sources via FactionCanBeGroupSource.
             if (parms.faction == null)
             {
-                LogRaidDecision("Noticed Storyteller raid attempt without faction. Deferred gate until resolve", parms);
+                LogRaidDecision("Noticed Storyteller raid attempt without faction. Vanilla pick uses allowed factions only", parms);
                 return true;
             }
 
@@ -199,7 +200,24 @@ namespace TSA_WorldDomination
     }
 
     /// <summary>
-    /// After vanilla picks a raid faction, drop or swap if Allegiances Storyteller blocks it.
+    /// Storyteller RaidEnemy may only source factions whose Configure Scope Storyteller column is on.
+    /// Hidden factions stay allowed (<see cref="WorldActions_Utils.IsStorytellerRaidAllowed"/>).
+    /// </summary>
+    [HarmonyPatch(typeof(IncidentWorker_RaidEnemy), nameof(IncidentWorker_RaidEnemy.FactionCanBeGroupSource))]
+    public static class Patch_RaidEnemy_FactionCanBeGroupSource_StorytellerGate
+    {
+        [HarmonyPostfix]
+        public static void Postfix(Faction f, IncidentParms parms, ref bool __result)
+        {
+            if (!__result) return;
+            if (Patch_RaidEnemy_AdjustPoints.IsExemptFromStorytellerRaidGate(parms)) return;
+            if (WorldActions_Utils.IsStorytellerRaidAllowed(f)) return;
+            __result = false;
+        }
+    }
+
+    /// <summary>
+    /// Pre-set raid faction: drop or swap if Allegiances Storyteller blocks it.
     /// </summary>
     [HarmonyPatch(typeof(IncidentWorker_RaidEnemy), "TryResolveRaidFaction")]
     public static class Patch_RaidEnemy_TryResolveRaidFaction_StorytellerGate

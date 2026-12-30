@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <!-- EN: WD Prisoner Delivery Spot -->
+  <TSA_WD_PrisonerDeliverySpot.label>WD囚犯送達點</TSA_WD_PrisonerDeliverySpot.label>
+  <!-- EN: Designates where prisoner caravans, and drop pods that include prisoners, arrive at your colony. Only one can exist per map. If none is placed, those arrivals use the usual colony entry. -->
+  <TSA_WD_PrisonerDeliverySpot.description>指定囚犯商隊以及含有囚犯的空投艙在殖民地的到達位置。每張地圖只能有一個。若未放置，這些到達會使用殖民地的一般入口。</TSA_WD_PrisonerDeliverySpot.description>
+</LanguageData>

@@ -44,7 +44,7 @@ A hostile raid traveler can target a WD outpost if player-outpost raids are enab
 1. Review attacker strength, outpost offense and defense, nearby allied support, and available occupants.
 2. Choose automatic resolution to use WD's strategic battle model.
 3. Choose manual defense to deploy eligible occupants on a temporary map.
-4. After the result, surviving strength, injuries, captives, cooldowns, and ownership are handled according to the selected defense path.
+4. After the result, surviving strength, injuries, captives, cooldowns, and ownership are handled according to the selected defense path. Automatic resolution injures pawns with armor-respecting cuts, stabs, and bruises; Combat Extended uses CE armor values.
 
 Automatic resolution makes ally strength especially important because all eligible abstract support is included in the combat totals. Manual defense rewards direct tactical control but exposes real deployed pawns to map combat.
 

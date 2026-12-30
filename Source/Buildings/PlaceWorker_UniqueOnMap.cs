@@ -5,7 +5,7 @@ namespace TSA_WorldDomination
 {
     /// <summary>
     /// One-per-map plus clear standable ground (no edifices / impassable / unsupported terrain).
-    /// Used by the outpost delivery spot so InstantBuild (WorkToBuild 0) still rejects walls and water.
+    /// Used by WD arrival / delivery spots so InstantBuild (WorkToBuild 0) still rejects walls and water.
     /// </summary>
     public class PlaceWorker_UniqueOnMap : PlaceWorker
     {
@@ -15,7 +15,7 @@ namespace TSA_WorldDomination
                 return true;
 
             if (HasAny(map, def) || HasAny(map, def.blueprintDef) || HasAny(map, def.frameDef))
-                return new AcceptanceReport("TSA_WD_DeliverySpot_AlreadyExists".Translate());
+                return new AcceptanceReport(AlreadyExistsMessage(def));
 
             TerrainAffordanceDef need = def.terrainAffordanceNeeded;
             CellRect rect = GenAdj.OccupiedRect(loc, rot, def.Size);
@@ -40,6 +40,13 @@ namespace TSA_WorldDomination
             }
 
             return true;
+        }
+
+        private static string AlreadyExistsMessage(ThingDef def)
+        {
+            if (def == WD_BuildingDefOf.TSA_WD_OutpostDeliverySpot)
+                return "TSA_WD_DeliverySpot_AlreadyExists".Translate();
+            return "TSA_WD_UniqueSpot_AlreadyExists".Translate(def.LabelCap);
         }
 
         private static bool HasAny(Map map, ThingDef? def)

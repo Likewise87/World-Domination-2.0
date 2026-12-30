@@ -38,7 +38,7 @@ namespace TSA_WorldDomination
         private static readonly List<PawnRosterTraitDegreeRow> cachedAllRows = new List<PawnRosterTraitDegreeRow>();
         private static int cachedTotalHumanlikes;
         private static int cachedSnapshotTick = -99999;
-        private static int cachedSnapshotPawnCount = -1;
+        private static bool snapshotBuilt;
 
         public static PawnRosterTraitFilterMode Mode
         {
@@ -185,29 +185,16 @@ namespace TSA_WorldDomination
         public static void EnsureSnapshot(bool force = false)
         {
             int now = Find.TickManager?.TicksGame ?? 0;
-            int pawnCount = CountHumanlikesQuick();
+            int delta = now - cachedSnapshotTick;
             if (!force
-                && cachedAllRows.Count > 0
-                && pawnCount == cachedSnapshotPawnCount
-                && now - cachedSnapshotTick < SnapshotRefreshTicks)
+                && snapshotBuilt
+                && delta >= 0
+                && delta < SnapshotRefreshTicks)
                 return;
 
             cachedSnapshotTick = now;
-            cachedSnapshotPawnCount = pawnCount;
+            snapshotBuilt = true;
             RebuildSnapshot();
-        }
-
-        private static int CountHumanlikesQuick()
-        {
-            int n = 0;
-            var seen = new HashSet<string>();
-            ForEachPlayerHumanlike(p =>
-            {
-                string id = p.ThingID;
-                if (id.NullOrEmpty() || !seen.Add(id)) return;
-                n++;
-            });
-            return n;
         }
 
         private static void RebuildSnapshot()

@@ -1,6 +1,17 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <LanguageData>
   <!-- World Domination release notes -->
+  <TSA_WD_Update_2_3_86_Title>Misc QOL and fixes</TSA_WD_Update_2_3_86_Title>
+  <TSA_WD_Update_2_3_86_Body><![CDATA[
+<size=16><b>2.3.86 - Misc QOL and fixes</b></size>\n
+<color=#00FFFFFF>Release date: December 30th 2026</color>\n
+------------------------------\n
+!!!Changes apply to the 1.7 version only!!!\n
+• New WD spots to place on your colony. WD pawn drop pods arrive at the Pawn Arrival Spot. If a prisoner is part of a walking caravan or drop, the whole group arrives at the Prisoner Delivery Spot. If those spots are not placed, arrivals keep the usual location.\n
+• Auto-resolve wounds now respect armor in vanilla and Combat Extended, with more mixed cuts, stabs, and bruises.\n
+• Slight performance fix. Trait and hediff roster filters, plus the reinforcements alert, no longer rebuild on every draw.\n
+• Storyteller raids now pick only factions with Storyteller turned on in Configure Scope instead of retrying until an eligible faction was picked by chance.\n
+]]></TSA_WD_Update_2_3_86_Body>
   <TSA_WD_Update_2_3_85_Title>Gravship line of sight</TSA_WD_Update_2_3_85_Title>
   <TSA_WD_Update_2_3_85_Body><![CDATA[
 <size=16><b>2.3.85 - Gravship line of sight</b></size>\n

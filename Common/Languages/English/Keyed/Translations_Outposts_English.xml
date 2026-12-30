@@ -612,6 +612,7 @@
   <TSA_WD_OutpostDelivery_Letter>Delivery from {0}:</TSA_WD_OutpostDelivery_Letter>
   <TSA_WD_OutpostDelivery_LetterLabel>Goods received from {0}</TSA_WD_OutpostDelivery_LetterLabel>
   <TSA_WD_DeliverySpot_AlreadyExists>Only one WD Outpost Delivery Spot is allowed per map.</TSA_WD_DeliverySpot_AlreadyExists>
+  <TSA_WD_UniqueSpot_AlreadyExists>Only one {0} is allowed per map.</TSA_WD_UniqueSpot_AlreadyExists>
   <TSA_WD_RemotePowerSpot_NeedColonyHome>Place this on your colony home map only.</TSA_WD_RemotePowerSpot_NeedColonyHome>
   <TSA_WD_RemotePowerSpot_NeedOutpostPower>Remote power spots require outpost electricity (unavailable in Medieval mode or when outpost power is disabled).</TSA_WD_RemotePowerSpot_NeedOutpostPower>
   <TSA_WD_RemotePowerSpot_GizmoShare>Remote power share</TSA_WD_RemotePowerSpot_GizmoShare>

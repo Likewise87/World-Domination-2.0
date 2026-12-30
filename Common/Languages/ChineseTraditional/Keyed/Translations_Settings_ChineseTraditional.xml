@@ -1018,7 +1018,7 @@
   <!-- EN: Swap Storyteller Raids to valid Faction -->
   <TSA_WD_StorytellerBlockedRaid_Swap>將故事敘述者突襲轉給有效派系</TSA_WD_StorytellerBlockedRaid_Swap>
   <!-- EN: When the storyteller picks a faction with Storyteller off in this list: drop the raid, or redirect it to another listed faction that has Storyteller on and can source a vanilla raid. Hidden factions not shown here (mechanoids, insectoids) keep normal storyteller behavior and are never used as swap targets. If no valid listed faction exists, the raid is dropped. -->
-  <TSA_WD_StorytellerBlockedRaid_Tooltip>當故事敘述者選中此清單中「故事敘述者」為關閉的派系時：捨棄該突襲，或改派給清單中另一個「故事敘述者」為開啟且能發動原版突襲的派系。未列在此處的隱藏派系（機械族、蟲族）維持一般故事敘述者行為，且永遠不會被選為轉派目標。若清單中沒有有效派系，突襲會被捨棄。</TSA_WD_StorytellerBlockedRaid_Tooltip>
+  <TSA_WD_StorytellerBlockedRaid_Tooltip>故事敘述者突襲只會挑選此清單中「故事敘述者」為開啟的派系。若突襲已帶有「故事敘述者」為關閉的派系：捨棄該突襲，或改派給清單中另一個「故事敘述者」為開啟且能發動原版突襲的派系。未列在此處的隱藏派系（機械族、蟲族）維持一般故事敘述者行為，且永遠不會被選為轉派目標。若清單中沒有有效派系，突襲會被捨棄。</TSA_WD_StorytellerBlockedRaid_Tooltip>
   <!-- EN: Hidden faction. Cannot participate in WD. -->
   <TSA_WD_FactionExclude_Hidden>隱藏派系。無法參與WD。</TSA_WD_FactionExclude_Hidden>
   <!-- EN: Off by default. Enable WD Actions to include this non-humanlike faction (advanced). -->

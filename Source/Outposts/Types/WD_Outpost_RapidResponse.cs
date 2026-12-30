@@ -313,7 +313,7 @@ namespace TSA_WorldDomination
         public static void DropPawnsViaDropPods(IReadOnlyList<Pawn> pawns, Map map)
         {
             if (pawns == null || pawns.Count == 0 || map == null) return;
-            IntVec3 dropCell = FindDropCell(map);
+            IntVec3 dropCell = FindDropCell(map, pawns);
             var things = new List<Thing>(pawns.Count);
             for (int i = 0; i < pawns.Count; i++)
             {
@@ -326,12 +326,21 @@ namespace TSA_WorldDomination
             CameraJumper.TryJump(new GlobalTargetInfo(dropCell, map));
         }
 
-        private static IntVec3 FindDropCell(Map map)
+        private static IntVec3 FindDropCell(Map map, IReadOnlyList<Pawn> pawns)
         {
             var bridgeClash = map.GetComponent<WD_MapComponent_CaravanClash>();
             if (bridgeClash != null && bridgeClash.IsBridgeClash
                 && GenStep_WD_BridgeClash.TryFindStandableNear(map, GenStep_WD_BridgeClash.WestSpawnCell(map), out IntVec3 bridgeCell))
                 return bridgeCell;
+
+            if (ColonyArrivalSpotUtility.IsColonyHomeMap(map))
+            {
+                Building? spot = ColonyArrivalSpotUtility.DropHasColonyPrisoner(pawns)
+                    ? ColonyArrivalSpotUtility.FindPrisonerDeliverySpot(map)
+                    : ColonyArrivalSpotUtility.FindPawnArrivalSpot(map);
+                if (spot != null)
+                    return spot.Position;
+            }
 
             IntVec3 cell;
             if (CellFinderLoose.TryGetRandomCellWith(c => c.InBounds(map) && c.Standable(map) && !c.Fogged(map), map, 1000, out cell))

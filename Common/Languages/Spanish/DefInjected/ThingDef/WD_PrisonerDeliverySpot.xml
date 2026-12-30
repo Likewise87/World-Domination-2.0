@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<LanguageData>
+  <TSA_WD_PrisonerDeliverySpot.label>Punto de entrega de prisioneros WD</TSA_WD_PrisonerDeliverySpot.label>
+  <TSA_WD_PrisonerDeliverySpot.description>Marca dónde llegan a tu colonia las caravanas de prisioneros y las cápsulas que incluyen prisioneros. Solo puede haber uno por mapa. Si no hay ninguno, esas llegadas usan la entrada habitual de la colonia.</TSA_WD_PrisonerDeliverySpot.description>
+</LanguageData>

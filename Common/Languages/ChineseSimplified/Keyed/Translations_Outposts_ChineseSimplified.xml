@@ -2352,6 +2352,7 @@
   <TSA_WD_ColonyBuildDesc>从殖民地建造道路、路障或尖刺陷阱，并在开启战争迷雾时派出虚拟侦察队。进度使用殖民地建造技能。建造与侦察从殖民地实力池支付。每个殖民地同时只能有一支侦察。</TSA_WD_ColonyBuildDesc>
   <TSA_WD_Conquest_AllyGiftBlockedAlliedToConquered>无法将此定居点交给该派系，因为他们与该定居点原属派系结盟。</TSA_WD_Conquest_AllyGiftBlockedAlliedToConquered>
   <TSA_WD_DeliverySpot_AlreadyExists>每张地图只允许一个 WD 前哨交付点。</TSA_WD_DeliverySpot_AlreadyExists>
+  <TSA_WD_UniqueSpot_AlreadyExists>每张地图只允许一个{0}。</TSA_WD_UniqueSpot_AlreadyExists>
   <TSA_WD_RemotePowerSpot_NeedColonyHome>只能建在你的殖民地主地图上。</TSA_WD_RemotePowerSpot_NeedColonyHome>
   <TSA_WD_RemotePowerSpot_NeedOutpostPower>远程电力接入点需要前哨电力（中世纪模式或关闭前哨电力时不可用）。</TSA_WD_RemotePowerSpot_NeedOutpostPower>
   <TSA_WD_RemotePowerSpot_GizmoShare>远程电力份额</TSA_WD_RemotePowerSpot_GizmoShare>

@@ -1178,6 +1178,8 @@
   <TSA_WD_OutpostDelivery_LetterLabel>收到來自{0}的物品</TSA_WD_OutpostDelivery_LetterLabel>
   <!-- EN: Only one WD Outpost Delivery Spot is allowed per map. -->
   <TSA_WD_DeliverySpot_AlreadyExists>每張地圖只能有一個WD哨站配送點。</TSA_WD_DeliverySpot_AlreadyExists>
+  <!-- EN: Only one {0} is allowed per map. -->
+  <TSA_WD_UniqueSpot_AlreadyExists>每張地圖只能有一個{0}。</TSA_WD_UniqueSpot_AlreadyExists>
   <TSA_WD_RemotePowerSpot_NeedColonyHome>只能建在你的殖民地主地圖上。</TSA_WD_RemotePowerSpot_NeedColonyHome>
   <!-- EN: Remote power spots require outpost electricity (unavailable in Medieval mode or when outpost power is disabled). -->
   <TSA_WD_RemotePowerSpot_NeedOutpostPower>遠程電力接入點需要哨站電力（中世紀模式或關閉哨站電力時不可用）。</TSA_WD_RemotePowerSpot_NeedOutpostPower>

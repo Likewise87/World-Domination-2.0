@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<LanguageData>
+  <TSA_WD_PrisonerDeliverySpot.label>WD囚犯送达点</TSA_WD_PrisonerDeliverySpot.label>
+  <TSA_WD_PrisonerDeliverySpot.description>指定囚犯商队以及含有囚犯的空投舱在殖民地的到达位置。每张地图只能有一个。若未放置，这些到达将使用殖民地的常规入口。</TSA_WD_PrisonerDeliverySpot.description>
+</LanguageData>

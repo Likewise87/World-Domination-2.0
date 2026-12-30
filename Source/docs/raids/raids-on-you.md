@@ -37,7 +37,7 @@ The Threat display uses attack-capable offensive strength, including eligible su
 
 WD raid travelers can also target player outposts. When an attack reaches an outpost, choose the available defense path:
 
-- **Automatic defense:** WD resolves the battle using abstract strength. The outpost's offensive and defensive strength, attacker strength, and eligible allied support feed directly into the simulation.
+- **Automatic defense:** WD resolves the battle using abstract strength. The outpost's offensive and defensive strength, attacker strength, and eligible allied support feed directly into the simulation. Surviving occupants can take armor-respecting cuts, stabs, and bruises; Combat Extended uses CE armor values.
 - **Manual defense:** WD generates a temporary defense map. You deploy eligible outpost occupants and fight the raid as a normal map encounter.
 
 Allies matter in both paths, but they are especially direct and visible in automatic resolution because their abstract strength enters the simulated totals. On a manual map, actual deployed forces and map combat determine the outcome.
@@ -46,7 +46,7 @@ Use the outpost's statistics and ally-radius display before choosing. A strong a
 
 ## Storyteller raids
 
-By default, WD blocks storyteller raids from factions with **WD Actions** enabled. Those factions pressure the player through world actions and raid travelers instead of appearing without a strategic origin. When the storyteller would pick a blocked faction, Configure Scope can either cancel that `RaidEnemy` attempt (default: **Drop invalid Storyteller Raids**) or redirect it to another **listed** faction whose Storyteller column is on (**Swap Storyteller Raids to valid Faction**). If no valid swap exists, the raid is dropped. Hidden factions not shown in Configure Scope (mechanoids, insectoids) keep normal storyteller behavior and are never used as swap targets.
+By default, WD blocks storyteller raids from factions with **WD Actions** enabled. Those factions pressure the player through world actions and raid travelers instead of appearing without a strategic origin. Vanilla `RaidEnemy` faction picks only consider factions whose Configure Scope Storyteller column is on. If a raid already has a blocked faction, Configure Scope can either cancel that attempt (default: **Drop invalid Storyteller Raids**) or redirect it to another **listed** faction whose Storyteller column is on (**Swap Storyteller Raids to valid Faction**). If no valid swap exists, the raid is dropped. Hidden factions not shown in Configure Scope (mechanoids, insectoids) keep normal storyteller behavior and are never used as swap targets.
 
 Factions with **WD Actions** off allow storyteller raids by default and are also excluded as WD combat/AI targets (raids, mortar, Launch Attack, ToO/maraud, fortify/road pressure). Configure per faction in **World Setup → WD Faction scope and Allegiances** (Storyteller column), or from mod Settings in-game. Manhunter packs and mech clusters use other incident workers and are not gated by this column.
 

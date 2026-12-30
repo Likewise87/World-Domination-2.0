@@ -15,30 +15,91 @@ namespace TSA_WorldDomination
         public const float OccupantInjuryFraction = 0.2f;
         public const float DefenderStrengthLossFraction = 0.15f;
 
-        /// <summary>Light bruise/cut used by AA pod wounds (single hit, 8-18 severity). High armor pen so plated apparel does not eat the hit.</summary>
+        private const string CePackageId = "CETeam.CombatExtended";
+        private const float VanillaSharpArmorPenetration = 0.28f;
+        private const float VanillaBluntArmorPenetration = 0.18f;
+        private const float CeSharpArmorPenetrationMm = 6f;
+        private const float CeBluntArmorPenetrationMpa = 16f;
+
+        /// <summary>Armor-aware AA pod wound (single hit, 8-18 severity).</summary>
         public static void ApplyBruiseOrCut(Pawn pawn)
         {
             if (pawn == null || pawn.Dead || pawn.Destroyed) return;
-            ApplyBruiseOrCut(pawn, Rand.Range(8f, 18f));
+            int injuriesBefore = CountInjuries(pawn);
+            ApplyVirtualHit(pawn, Rand.Range(8f, 18f), floorBruise: false);
+            ApplyWoundFloorIfNeeded(pawn, injuriesBefore);
         }
 
-        private static void ApplyBruiseOrCut(Pawn pawn, float amount)
-        {
-            DamageDef dmgDef = Rand.Bool ? DamageDefOf.Blunt : DamageDefOf.Cut;
-            // armorPenetration 1 = full pen vs typical apparel so virtual/AA wounds remain visible.
-            pawn.TakeDamage(new DamageInfo(dmgDef, Mathf.Max(1f, amount), armorPenetration: 1f));
-        }
-
-        /// <summary>Skirmish / auto-resolve captive wounds: 2-4 hits, each 8-18 severity with ±25% variance.</summary>
+        /// <summary>Skirmish / auto-resolve captive wounds: 4-12 mixed hits of 8-18 severity with ±25% variance. Armor is the mitigation.</summary>
         public static void ApplySkirmishInjuries(Pawn pawn)
         {
             if (pawn == null || pawn.Dead || pawn.Destroyed) return;
-            int hits = Rand.RangeInclusive(2, 4);
+            int injuriesBefore = CountInjuries(pawn);
+            int hits = Rand.RangeInclusive(4, 12);
             for (int i = 0; i < hits; i++)
             {
+                if (pawn.Dead || pawn.Destroyed) return;
                 float amount = Rand.Range(8f, 18f) * Rand.Range(0.75f, 1.25f);
-                ApplyBruiseOrCut(pawn, amount);
+                ApplyVirtualHit(pawn, amount, floorBruise: false);
             }
+            ApplyWoundFloorIfNeeded(pawn, injuriesBefore);
+        }
+
+        private static void ApplyWoundFloorIfNeeded(Pawn pawn, int injuriesBefore)
+        {
+            if (pawn == null || pawn.Dead || pawn.Destroyed) return;
+            if (CountInjuries(pawn) > injuriesBefore) return;
+            ApplyVirtualHit(pawn, Rand.Range(3f, 5f), floorBruise: true);
+        }
+
+        private static void ApplyVirtualHit(Pawn pawn, float amount, bool floorBruise)
+        {
+            DamageDef dmgDef = floorBruise ? DamageDefOf.Blunt : PickVirtualDamageDef();
+            bool ce = ModsConfig.IsActive(CePackageId);
+            float armorPenetration = floorBruise
+                ? 0f
+                : ResolveArmorPenetration(dmgDef, ce);
+
+            Thing? instigator = ce ? pawn : null;
+            ThingDef? weapon = ce ? pawn.equipment?.Primary?.def : null;
+            // Leave hitPart unset so vanilla coverage can still hit eyes, noses, and digits.
+            var dinfo = new DamageInfo(
+                dmgDef,
+                Mathf.Max(1f, amount),
+                armorPenetration,
+                instigator: instigator,
+                weapon: weapon,
+                instigatorGuilty: false);
+            pawn.TakeDamage(dinfo);
+        }
+
+        private static DamageDef PickVirtualDamageDef()
+        {
+            float roll = Rand.Value;
+            if (roll < 0.34f) return DamageDefOf.Cut;
+            if (roll < 0.67f) return DamageDefOf.Stab;
+            return DamageDefOf.Blunt;
+        }
+
+        private static float ResolveArmorPenetration(DamageDef dmgDef, bool ce)
+        {
+            bool blunt = dmgDef == DamageDefOf.Blunt;
+            if (ce)
+                return blunt ? CeBluntArmorPenetrationMpa : CeSharpArmorPenetrationMm;
+            return blunt ? VanillaBluntArmorPenetration : VanillaSharpArmorPenetration;
+        }
+
+        private static int CountInjuries(Pawn pawn)
+        {
+            int count = 0;
+            List<Hediff>? hediffs = pawn.health?.hediffSet?.hediffs;
+            if (hediffs == null) return 0;
+            for (int i = 0; i < hediffs.Count; i++)
+            {
+                if (hediffs[i] is Hediff_Injury)
+                    count++;
+            }
+            return count;
         }
 
         public static void BeginSkirmishFollowUp(

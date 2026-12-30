@@ -1,6 +1,17 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <LanguageData>
   <!-- Notas de versión de Dominación Mundial -->
+  <TSA_WD_Update_2_3_86_Title>Mejoras varias y correcciones</TSA_WD_Update_2_3_86_Title>
+  <TSA_WD_Update_2_3_86_Body><![CDATA[
+<size=16><b>2.3.86 - Mejoras varias y correcciones</b></size>\n
+<color=#00FFFFFF>Fecha de lanzamiento: 30 de diciembre de 2026</color>\n
+------------------------------\n
+!!!Los cambios aplican solo a la versión 1.7!!!\n
+• Nuevos puntos WD para colocar en tu colonia. Las capsulas de peones WD llegan al Punto de llegada de peones. Si hay un prisionero en una caravana a pie o en una capsula, todo el grupo llega al Punto de entrega de prisioneros. Si no hay esos puntos, las llegadas usan el lugar habitual.\n
+• Las heridas de resolucion automatica ahora respetan la armadura en vanilla y Combat Extended, con mas cortes, punaladas y moretones mixtos.\n
+• Pequena correccion de rendimiento. Los filtros de rasgos y heridas de la lista de peones, y la alerta de refuerzos, ya no se reconstruyen en cada dibujado.\n
+• Las incursiones del narrador ahora eligen solo facciones con Narrador activado en Configurar alcance, en vez de reintentar hasta que una faccion elegible salga por azar.\n
+]]></TSA_WD_Update_2_3_86_Body>
   <TSA_WD_Update_2_3_85_Title>Linea de vision de la nave gravitatoria</TSA_WD_Update_2_3_85_Title>
   <TSA_WD_Update_2_3_85_Body><![CDATA[
 <size=16><b>2.3.85 - Linea de vision de la nave gravitatoria</b></size>\n

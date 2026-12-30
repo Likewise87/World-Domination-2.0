@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<LanguageData>
+  <TSA_WD_PawnArrivalSpot.label>WD人员到达点</TSA_WD_PawnArrivalSpot.label>
+  <TSA_WD_PawnArrivalSpot.description>指定不含囚犯的 World Domination 空投舱在殖民地的着陆位置。每张地图只能有一个。若未放置，这些空投将使用常规着陆位置。</TSA_WD_PawnArrivalSpot.description>
+</LanguageData>

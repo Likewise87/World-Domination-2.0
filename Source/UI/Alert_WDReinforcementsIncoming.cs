@@ -9,6 +9,8 @@ namespace TSA_WorldDomination
     public class Alert_WDReinforcementsIncoming : Alert
     {
         private readonly List<GlobalTargetInfo> targets = new List<GlobalTargetInfo>();
+        private string? cachedCountdown;
+        private string? cachedLabel;
 
         public Alert_WDReinforcementsIncoming()
         {
@@ -18,8 +20,13 @@ namespace TSA_WorldDomination
         public override string GetLabel()
         {
             MapComponent_ReinforcementTimer timer = FindActiveTimer(out _);
-            if (timer == null) return "TSA_WD_ReinforcementsIncoming_Label".Translate("?");
-            return "TSA_WD_ReinforcementsIncoming_Label".Translate(timer.GetCountdownTimeString());
+            string countdown = timer == null ? "?" : timer.GetCountdownTimeString();
+            if (cachedLabel != null && cachedCountdown == countdown)
+                return cachedLabel;
+
+            cachedCountdown = countdown;
+            cachedLabel = "TSA_WD_ReinforcementsIncoming_Label".Translate(countdown);
+            return cachedLabel;
         }
 
         public override TaggedString GetExplanation()

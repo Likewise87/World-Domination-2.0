@@ -2352,6 +2352,7 @@
   <TSA_WD_ColonyBuildDesc>Construye carreteras, bloqueos o trampas desde tu colonia, y lanza exploradores virtuales si la niebla de guerra está activa. El progreso usa la Construcción de la colonia. Construcciones y exploradores pagan desde la reserva de fuerza de la colonia. Un explorador activo por colonia.</TSA_WD_ColonyBuildDesc>
   <TSA_WD_Conquest_AllyGiftBlockedAlliedToConquered>No se puede entregar este asentamiento a esta facción porque está aliada con la facción a la que pertenecía.</TSA_WD_Conquest_AllyGiftBlockedAlliedToConquered>
   <TSA_WD_DeliverySpot_AlreadyExists>Solo se permite un punto de entrega de avanzadilla WD por mapa.</TSA_WD_DeliverySpot_AlreadyExists>
+  <TSA_WD_UniqueSpot_AlreadyExists>Solo se permite un {0} por mapa.</TSA_WD_UniqueSpot_AlreadyExists>
   <TSA_WD_RemotePowerSpot_NeedColonyHome>Coloca esto solo en el mapa de tu colonia principal.</TSA_WD_RemotePowerSpot_NeedColonyHome>
   <TSA_WD_RemotePowerSpot_NeedOutpostPower>Los puntos de energia remota requieren electricidad de avanzadillas (no disponible en modo medieval o si la energia de avanzadillas esta desactivada).</TSA_WD_RemotePowerSpot_NeedOutpostPower>
   <TSA_WD_RemotePowerSpot_GizmoShare>Cuota de energia remota</TSA_WD_RemotePowerSpot_GizmoShare>

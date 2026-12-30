@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Patch>
+  <!--
+    Virtual WD wounds pass explicit CE mm/MPa armor penetration and an instigator so
+    Combat Extended applies apparel. If a sharp hit deflects with no CE projectile or
+    melee verb, CE uses DamageDef.defaultArmorPenetration when it is > 0; otherwise it
+    logs a warning and falls back to blunt AP 50. Cut/Stab/Blunt ship with no default,
+    so this CE-only patch supplies a mixed-fight blunt fallback.
+    Vanilla AP is unchanged: WD always passes armorPenetration explicitly.
+  -->
+  <Operation Class="PatchOperationFindMod">
+    <mods>
+      <li>Combat Extended</li>
+    </mods>
+    <match Class="PatchOperationSequence">
+      <operations>
+        <li Class="PatchOperationConditional">
+          <xpath>Defs/DamageDef[defName="Cut"]/defaultArmorPenetration</xpath>
+          <match Class="PatchOperationReplace">
+            <xpath>Defs/DamageDef[defName="Cut"]/defaultArmorPenetration</xpath>
+            <value>
+              <defaultArmorPenetration>16</defaultArmorPenetration>
+            </value>
+          </match>
+          <nomatch Class="PatchOperationAdd">
+            <xpath>Defs/DamageDef[defName="Cut"]</xpath>
+            <value>
+              <defaultArmorPenetration>16</defaultArmorPenetration>
+            </value>
+          </nomatch>
+        </li>
+        <li Class="PatchOperationConditional">
+          <xpath>Defs/DamageDef[defName="Stab"]/defaultArmorPenetration</xpath>
+          <match Class="PatchOperationReplace">
+            <xpath>Defs/DamageDef[defName="Stab"]/defaultArmorPenetration</xpath>
+            <value>
+              <defaultArmorPenetration>16</defaultArmorPenetration>
+            </value>
+          </match>
+          <nomatch Class="PatchOperationAdd">
+            <xpath>Defs/DamageDef[defName="Stab"]</xpath>
+            <value>
+              <defaultArmorPenetration>16</defaultArmorPenetration>
+            </value>
+          </nomatch>
+        </li>
+        <li Class="PatchOperationConditional">
+          <xpath>Defs/DamageDef[defName="Blunt"]/defaultArmorPenetration</xpath>
+          <match Class="PatchOperationReplace">
+            <xpath>Defs/DamageDef[defName="Blunt"]/defaultArmorPenetration</xpath>
+            <value>
+              <defaultArmorPenetration>16</defaultArmorPenetration>
+            </value>
+          </match>
+          <nomatch Class="PatchOperationAdd">
+            <xpath>Defs/DamageDef[defName="Blunt"]</xpath>
+            <value>
+              <defaultArmorPenetration>16</defaultArmorPenetration>
+            </value>
+          </nomatch>
+        </li>
+      </operations>
+    </match>
+  </Operation>
+</Patch>
