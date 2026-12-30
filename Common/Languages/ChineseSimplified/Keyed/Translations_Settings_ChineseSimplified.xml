@@ -445,7 +445,7 @@
   <TSA_WD_Threat_StorytellerMovedHint>在游戏中管理按派系的叙事者袭击以及派系外交与关系。打开 WD 主标签页，然后点击该窗口右上角附近的“配置范围”。</TSA_WD_Threat_StorytellerMovedHint>
   <TSA_WD_AllegianceMatrixInGameOnly>「允许的外交变化」仅可在进行游戏时打开(主菜单中不可用)。</TSA_WD_AllegianceMatrixInGameOnly>
   <TSA_WD_Outpost_MaxTravelStrengthLoss>最大行进实力损失</TSA_WD_Outpost_MaxTravelStrengthLoss>
-  <TSA_WD_Outpost_MaxTravelStrengthLossTooltip>行进者(袭击、扩张、修路)在行进中可损失的最大出发实力百分比。会保留剩余的初始实力,不会仅因损耗而消失。</TSA_WD_Outpost_MaxTravelStrengthLossTooltip>
+  <TSA_WD_Outpost_MaxTravelStrengthLossTooltip>行进者(袭击、扩张、修路)因行进损耗可损失的最大出发实力百分比。仅损耗不会使其消失。陷阱、火炮、冲突和其他外部伤害仍可将实力降至该剩余下限以下。</TSA_WD_Outpost_MaxTravelStrengthLossTooltip>
   <TSA_WD_Caravans_AttritionRestGate>中/后期行进损耗休整</TSA_WD_Caravans_AttritionRestGate>
   <TSA_WD_Caravans_AttritionRestGateTooltip>中期或后期升级生效时(或设为始终),步行行进者因损耗降至休整下限时会停下,恢复至恢复比例后再继续。预估与袭击门槛按至少该下限计算。简单难度预设为从不。</TSA_WD_Caravans_AttritionRestGateTooltip>
   <TSA_WD_Caravans_AttritionRestMinRatio>损耗休整实力下限</TSA_WD_Caravans_AttritionRestMinRatio>

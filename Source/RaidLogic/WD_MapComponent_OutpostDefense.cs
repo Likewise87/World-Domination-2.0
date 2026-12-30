@@ -13,6 +13,10 @@ namespace TSA_WorldDomination
         private Faction enemyFaction;
         private float travelerStrength;
         private float initialStrength;
+        private float savedAttritionStrengthFloor = -1f;
+        private bool savedAttritionStrengthFloorCombatLowered;
+        private int latchedSpawnedEnemyCombatants;
+        private int latchedRemainingEnemyCombatants;
         private int spawnTick;
         private TravelerMission savedMission = TravelerMission.Raid;
         private RaidOrderOutcome raidOrderOutcome = RaidOrderOutcome.PlayerOutpostConquestMenu;
@@ -372,6 +376,11 @@ namespace TSA_WorldDomination
             enemyFaction = traveler.Faction;
             travelerStrength = traveler.travelerStrength;
             initialStrength = traveler.initialStrength > 0f ? traveler.initialStrength : traveler.travelerStrength;
+            traveler.EnsureAttritionStrengthFloor();
+            savedAttritionStrengthFloor = traveler.attritionStrengthFloor;
+            savedAttritionStrengthFloorCombatLowered = traveler.attritionStrengthFloorCombatLowered;
+            latchedSpawnedEnemyCombatants = 0;
+            latchedRemainingEnemyCombatants = 0;
             spawnTick = traveler.spawnTick;
             savedMission = traveler.mission;
             raidOrderOutcome = traveler.raidOrderOutcome;
@@ -450,6 +459,7 @@ namespace TSA_WorldDomination
             LaunchPendingRaidIfDue();
             if (Find.TickManager.TicksGame % 60 == 0)
             {
+                LatchEnemyCombatants();
                 if (aerialLeaveInProgress
                     && !PlayerForceStillFightingForFlee()
                     && !WD_TempEncounterAerialLeaveUtility.AnyEscapedSurvivorsStillOnThisMap(map)
@@ -574,6 +584,16 @@ namespace TSA_WorldDomination
 
         private bool RaidThreatStillActive()
             => GenHostility.AnyHostileActiveThreatToPlayer(map, true);
+
+        /// <summary>Latch spawned vs remaining raid combatants while the defense map is live.</summary>
+        private void LatchEnemyCombatants()
+        {
+            int remaining = TravelerMapFightSurvivorUtility.CountOutpostRaidCombatants(map);
+            if (remaining > latchedSpawnedEnemyCombatants)
+                latchedSpawnedEnemyCombatants = remaining;
+            if (latchedSpawnedEnemyCombatants > 0)
+                latchedRemainingEnemyCombatants = remaining;
+        }
 
         /// <summary>
         /// Incoming / opening drop pods still count as an unresolved raid (not a victory condition).
@@ -1146,6 +1166,11 @@ namespace TSA_WorldDomination
         {
             WorldObject_Traveler traveler = RecreateTransientTraveler();
             if (traveler == null) return;
+            float restoredStrength = TravelerMapFightSurvivorUtility.ScaleStoredStrength(
+                traveler.travelerStrength, latchedRemainingEnemyCombatants, latchedSpawnedEnemyCombatants);
+            traveler.ApplyExternalStrength(restoredStrength);
+            if (traveler.travelerStrength <= 0.01f)
+                return;
             if (map != null && map.Tile.Valid)
                 traveler.Tile = map.Tile;
             HashSet<WorldObject> skipAllyVirtualLoss = BuildRealSupportSkipSet();
@@ -1301,6 +1326,7 @@ namespace TSA_WorldDomination
             traveler.SetFaction(enemyFaction);
             traveler.travelerStrength = travelerStrength;
             traveler.initialStrength = initialStrength > 0f ? initialStrength : travelerStrength;
+            traveler.RestoreAttritionFloor(savedAttritionStrengthFloor, savedAttritionStrengthFloorCombatLowered);
             traveler.spawnTick = spawnTick > 0 ? spawnTick : Find.TickManager.TicksGame;
             traveler.mission = savedMission;
             traveler.originObject = savedOrigin;
@@ -1381,6 +1407,10 @@ namespace TSA_WorldDomination
             Scribe_References.Look(ref enemyFaction, "enemyFaction");
             Scribe_Values.Look(ref travelerStrength, "travelerStrength", 0f);
             Scribe_Values.Look(ref initialStrength, "initialStrength", 0f);
+            Scribe_Values.Look(ref savedAttritionStrengthFloor, "savedAttritionStrengthFloor", -1f);
+            Scribe_Values.Look(ref savedAttritionStrengthFloorCombatLowered, "savedAttritionStrengthFloorCombatLowered", false);
+            Scribe_Values.Look(ref latchedSpawnedEnemyCombatants, "latchedSpawnedEnemyCombatants", 0);
+            Scribe_Values.Look(ref latchedRemainingEnemyCombatants, "latchedRemainingEnemyCombatants", 0);
             Scribe_Values.Look(ref spawnTick, "spawnTick", 0);
             Scribe_Values.Look(ref savedMission, "savedMission", TravelerMission.Raid);
             Scribe_Values.Look(ref raidOrderOutcome, "raidOrderOutcome", RaidOrderOutcome.PlayerOutpostConquestMenu);

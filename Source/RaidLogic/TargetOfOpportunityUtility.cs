@@ -141,7 +141,7 @@ namespace TSA_WorldDomination
             if (candidateRatio < seth.minRaidRatio) return false;
 
             // Accept: apply post-win tax, then retarget.
-            traveler.travelerStrength = projected;
+            traveler.ApplyExternalStrength(projected);
 
             // Transport pods are one-shot: maraud continuations walk on land.
             if (traveler.mission == TravelerMission.RaidDropPod)

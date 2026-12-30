@@ -1043,8 +1043,8 @@
   <TSA_WD_AllegianceMatrixInGameOnly>允許的外交更改只能在遊戲進行中開啟（無法從主選單開啟）。</TSA_WD_AllegianceMatrixInGameOnly>
   <!-- EN: Max. travel strength loss -->
   <TSA_WD_Outpost_MaxTravelStrengthLoss>最大移動戰力損失</TSA_WD_Outpost_MaxTravelStrengthLoss>
-  <!-- EN: Maximum percentage of departure strength that travelers (raids, expansion, road builders) can lose during travel. They keep the remaining share of initial strength and never expire from attrition alone. -->
-  <TSA_WD_Outpost_MaxTravelStrengthLossTooltip>旅行者（突襲、擴張、修路隊）在移動中最多可損失的出發戰力百分比。他們會保留其餘比例的初始戰力，且不會只因耗損而消失。</TSA_WD_Outpost_MaxTravelStrengthLossTooltip>
+  <!-- EN: Maximum percentage of departure strength that travelers (raids, expansion, road builders) can lose from travel attrition. Attrition alone never expires them. Traps, artillery, clashes, and other external damage can still drop strength below that remaining floor. -->
+  <TSA_WD_Outpost_MaxTravelStrengthLossTooltip>旅行者（突襲、擴張、修路隊）因移動耗損最多可損失的出發戰力百分比。僅耗損不會使其消失。陷阱、火砲、衝突和其他外部傷害仍可將戰力降至該剩餘下限以下。</TSA_WD_Outpost_MaxTravelStrengthLossTooltip>
   <!-- EN: Mid/Late attrition rest -->
   <TSA_WD_Caravans_AttritionRestGate>中期/後期耗損休整</TSA_WD_Caravans_AttritionRestGate>
   <!-- EN: When Mid or Late escalation is active (or Always), walking travelers that hit the rest strength floor from attrition stop, regenerate toward the resume ratio, then resume. Forecasts and raid gates assume at least this floor. Easy difficulty presets set this to Never. -->

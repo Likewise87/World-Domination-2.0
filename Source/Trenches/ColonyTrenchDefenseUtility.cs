@@ -190,6 +190,14 @@ namespace TSA_WorldDomination
                     traveler,
                     MessageTypeDefOf.NeutralEvent);
 
+                traveler.ApplyExternalStrength(traveler.travelerStrength * (1f - outcome.attLossPct));
+                if (traveler.travelerStrength <= 0.01f)
+                {
+                    traveler.suppressDestroyedWorldFx = true;
+                    traveler.Destroy();
+                    return true;
+                }
+
                 ResumeTravelerTowardHub(traveler);
             }
 

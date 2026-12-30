@@ -446,6 +446,8 @@ namespace TSA_WorldDomination
         private Faction pendingSkirmishEnemyFaction;
         private float pendingSkirmishTravelerStrength;
         private float pendingSkirmishInitialStrength;
+        private float pendingSkirmishAttritionStrengthFloor = -1f;
+        private bool pendingSkirmishAttritionStrengthFloorCombatLowered;
         private int pendingSkirmishSpawnTick;
         private TravelerMission pendingSkirmishMission = TravelerMission.Raid;
         private RaidOrderOutcome pendingSkirmishRaidOrderOutcome = RaidOrderOutcome.PlayerOutpostConquestMenu;
@@ -974,6 +976,9 @@ namespace TSA_WorldDomination
             pendingSkirmishEnemyFaction = traveler.Faction;
             pendingSkirmishTravelerStrength = traveler.travelerStrength;
             pendingSkirmishInitialStrength = traveler.initialStrength > 0f ? traveler.initialStrength : traveler.travelerStrength;
+            traveler.EnsureAttritionStrengthFloor();
+            pendingSkirmishAttritionStrengthFloor = traveler.attritionStrengthFloor;
+            pendingSkirmishAttritionStrengthFloorCombatLowered = traveler.attritionStrengthFloorCombatLowered;
             pendingSkirmishSpawnTick = traveler.spawnTick > 0 ? traveler.spawnTick : Find.TickManager.TicksGame;
             pendingSkirmishMission = traveler.mission;
             pendingSkirmishRaidOrderOutcome = traveler.raidOrderOutcome;
@@ -1013,6 +1018,9 @@ namespace TSA_WorldDomination
             traveler.initialStrength = pendingSkirmishInitialStrength > 0f
                 ? pendingSkirmishInitialStrength
                 : pendingSkirmishTravelerStrength;
+            traveler.RestoreAttritionFloor(
+                pendingSkirmishAttritionStrengthFloor,
+                pendingSkirmishAttritionStrengthFloorCombatLowered);
             traveler.spawnTick = pendingSkirmishSpawnTick > 0 ? pendingSkirmishSpawnTick : Find.TickManager.TicksGame;
             traveler.mission = pendingSkirmishMission;
             traveler.originObject = pendingSkirmishOrigin;
@@ -1048,6 +1056,8 @@ namespace TSA_WorldDomination
             pendingSkirmishEnemyFaction = null;
             pendingSkirmishTravelerStrength = 0f;
             pendingSkirmishInitialStrength = 0f;
+            pendingSkirmishAttritionStrengthFloor = -1f;
+            pendingSkirmishAttritionStrengthFloorCombatLowered = false;
             pendingSkirmishSpawnTick = 0;
             pendingSkirmishMission = TravelerMission.Raid;
             pendingSkirmishRaidOrderOutcome = RaidOrderOutcome.PlayerOutpostConquestMenu;
@@ -3661,6 +3671,8 @@ namespace TSA_WorldDomination
             Scribe_References.Look(ref pendingSkirmishEnemyFaction, "pendingSkirmishEnemyFaction");
             Scribe_Values.Look(ref pendingSkirmishTravelerStrength, "pendingSkirmishTravelerStrength", 0f);
             Scribe_Values.Look(ref pendingSkirmishInitialStrength, "pendingSkirmishInitialStrength", 0f);
+            Scribe_Values.Look(ref pendingSkirmishAttritionStrengthFloor, "pendingSkirmishAttritionStrengthFloor", -1f);
+            Scribe_Values.Look(ref pendingSkirmishAttritionStrengthFloorCombatLowered, "pendingSkirmishAttritionStrengthFloorCombatLowered", false);
             Scribe_Values.Look(ref pendingSkirmishSpawnTick, "pendingSkirmishSpawnTick", 0);
             Scribe_Values.Look(ref pendingSkirmishMission, "pendingSkirmishMission", TravelerMission.Raid);
             Scribe_Values.Look(ref pendingSkirmishRaidOrderOutcome, "pendingSkirmishRaidOrderOutcome", RaidOrderOutcome.PlayerOutpostConquestMenu);

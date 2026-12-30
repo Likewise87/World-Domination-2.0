@@ -54,6 +54,7 @@ Ground travel gradually removes strength. The longer and harder the journey, the
 - A long construction mission can be vulnerable before completing its project.
 - Roads can shorten exposure to attrition.
 - Water-capable routing can connect otherwise separated land areas, but entering water carries its own movement difficulty.
+- Travel attrition stops at the remaining-strength floor. Traps, artillery, clashes, and other external hits can go below that floor and lower it. Attrition never heals strength back up.
 
 Inspect both departure strength and current strength when evaluating an inbound threat.
 
@@ -78,7 +79,7 @@ Mortar and AT hits remove strength from the target. Anti-air can intercept eligi
 Rapid Response outposts offer a different defense. They dispatch an intercept traveler against selected hostile mission types within range. This can destroy or weaken a raid before it reaches a colony or outpost.
 
 ??? note "Advanced"
-    Default ground travel loss is 1% of departure strength per hour. Cumulative travel loss is capped at 60% of departure strength.
+    Default ground travel loss is 1% of departure strength per hour. Cumulative travel loss is capped at 60% of departure strength. Combat, traps, pollution, and artillery can still reduce strength below that remaining floor.
 
     The default movement difficulty for entering a water-covered tile is 4.
 

@@ -657,6 +657,12 @@ namespace TSA_WorldDomination
             {
                 WDVerbose.Msg($"RaidArrival(Outpost) skirmish follow-up at {skirmishOutpost.LabelCap}: att={effectiveAttAgg:F0} def={finalDefAgg:F0} ratio={ratio:F2} winChance={winChance:P0}");
                 traveler.suppressDestroyedWorldFx = true;
+                traveler.ApplyExternalStrength(traveler.travelerStrength * (1f - attLossPct));
+                if (traveler.travelerStrength <= 0.01f)
+                {
+                    traveler.Destroy();
+                    return;
+                }
                 WD_OutpostDefenseSkirmishUtility.BeginSkirmishFollowUp(traveler, skirmishOutpost, manager);
                 return;
             }

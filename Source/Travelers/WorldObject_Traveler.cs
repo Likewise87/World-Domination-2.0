@@ -44,6 +44,13 @@ namespace TSA_WorldDomination
         public float travelerStrength;
         public float initialStrength;
         public float projectedArrivalStrength;
+        /// <summary>
+        /// Live travel-attrition floor. Unset (-1) until spawn/load rebuild.
+        /// External damage may drop <see cref="travelerStrength"/> below this; attrition never raises strength.
+        /// </summary>
+        public float attritionStrengthFloor = -1f;
+        /// <summary>True after external damage lowered <see cref="attritionStrengthFloor"/> below the settings floor.</summary>
+        public bool attritionStrengthFloorCombatLowered;
         /// <summary>Mid/Late attrition rest: stopped to regenerate toward <see cref="initialStrength"/>.</summary>
         public bool attritionResting;
         /// <summary>Destination tile id while resting (-1 if unset).</summary>
@@ -763,6 +770,7 @@ namespace TSA_WorldDomination
 
             // --- SURGICAL: Capture Initial Strength if not set yet ---
             if (initialStrength <= 0) initialStrength = travelerStrength;
+            EnsureAttritionStrengthFloor();
 
             // projectedArrivalStrength is locked in exactly once by WD_PathFollower.StartPath,
             // using initialStrength × efficiency derived from the real launch-time path ticks.
@@ -776,6 +784,75 @@ namespace TSA_WorldDomination
         {
             if (pather == null || !pather.moving) return 0f;
             return pather.GetRemainingTravelTicks();
+        }
+
+        /// <summary>Settings-derived attrition floor for the current Early / Mid-Late rest gate.</summary>
+        public float GetSettingsAttritionFloor()
+        {
+            if (initialStrength <= 0f) return 0f;
+            var seth = WorldDominationMod.settings;
+            if (seth == null)
+                return initialStrength * 0.4f;
+            var manager = Find.World?.GetComponent<WorldComponent_SpreadManager>();
+            if (TravelerAttritionRest.IsFeatureActive(seth, manager))
+                return TravelerAttritionRest.RestThresholdStrength(this, seth);
+            return initialStrength * (1f - Mathf.Clamp01(seth.maxTravelPercentageStrengthLoss));
+        }
+
+        /// <summary>Rebuild or refresh the live attrition floor. Never raises <see cref="travelerStrength"/>.</summary>
+        public void EnsureAttritionStrengthFloor()
+        {
+            if (initialStrength <= 0f && travelerStrength > 0f)
+                initialStrength = travelerStrength;
+
+            float settingsFloor = GetSettingsAttritionFloor();
+            if (attritionStrengthFloor < 0f)
+            {
+                attritionStrengthFloor = settingsFloor;
+                if (travelerStrength + 0.01f < settingsFloor)
+                {
+                    attritionStrengthFloor = Mathf.Max(0f, travelerStrength);
+                    attritionStrengthFloorCombatLowered = true;
+                }
+                return;
+            }
+
+            if (!attritionStrengthFloorCombatLowered)
+                attritionStrengthFloor = settingsFloor;
+        }
+
+        /// <summary>
+        /// Apply external strength damage (traps, artillery, clashes, taxes). May go below the travel floor
+        /// and then lowers that floor to the surviving strength.
+        /// </summary>
+        public void ApplyExternalStrength(float after)
+        {
+            EnsureAttritionStrengthFloor();
+            travelerStrength = Mathf.Max(0f, after);
+            if (travelerStrength + 0.01f < attritionStrengthFloor)
+            {
+                attritionStrengthFloor = travelerStrength;
+                attritionStrengthFloorCombatLowered = true;
+            }
+        }
+
+        /// <summary>Copy a stored live floor onto a respawned traveler, then lower it if restored strength is below it.</summary>
+        public void RestoreAttritionFloor(float storedFloor, bool combatLowered)
+        {
+            attritionStrengthFloor = storedFloor;
+            attritionStrengthFloorCombatLowered = combatLowered;
+            EnsureAttritionStrengthFloor();
+            if (travelerStrength + 0.01f < attritionStrengthFloor)
+            {
+                attritionStrengthFloor = travelerStrength;
+                attritionStrengthFloorCombatLowered = true;
+            }
+        }
+
+        private void ClampAttritionToLiveFloor(float before, float liveFloor)
+        {
+            if (before + 0.01f >= liveFloor && travelerStrength < liveFloor)
+                travelerStrength = liveFloor;
         }
 
         public override string GetInspectString()
@@ -1054,6 +1131,8 @@ namespace TSA_WorldDomination
                     float before = travelerStrength;
                     travelerStrength = Mathf.Max(0f, travelerStrength * (1f - intervalRate));
 
+                    EnsureAttritionStrengthFloor();
+                    float liveFloor = attritionStrengthFloor;
                     bool restActive = TravelerAttritionRest.IsFeatureActive(seth, manager);
                     if (restActive && initialStrength > 0f)
                     {
@@ -1069,12 +1148,16 @@ namespace TSA_WorldDomination
                                 TravelerAttritionRest.BeginRest(this);
                             }
                         }
-                        // Already below threshold from combat/traps/pollution: no upward floor; keep decaying.
+                        else
+                        {
+                            // Already below rest threshold: attrition may not raise strength.
+                            // Combat-lowered floors still clamp further travel loss.
+                            ClampAttritionToLiveFloor(before, liveFloor);
+                        }
                     }
                     else
                     {
-                        float strengthFloor = initialStrength * (1f - Mathf.Clamp01(seth.maxTravelPercentageStrengthLoss));
-                        travelerStrength = Mathf.Max(travelerStrength, strengthFloor);
+                        ClampAttritionToLiveFloor(before, liveFloor);
                     }
 
                     bool shouldExpire = travelerStrength <= 0.01f;
@@ -1546,6 +1629,8 @@ namespace TSA_WorldDomination
             Scribe_Values.Look(ref travelerStrength, "travelerStrength");
             Scribe_Values.Look(ref initialStrength, "initialStrength");
             Scribe_Values.Look(ref projectedArrivalStrength, "projectedArrivalStrength");
+            Scribe_Values.Look(ref attritionStrengthFloor, "attritionStrengthFloor", -1f);
+            Scribe_Values.Look(ref attritionStrengthFloorCombatLowered, "attritionStrengthFloorCombatLowered", false);
             Scribe_Collections.Look(ref trenchResolvedOwnerIds, "trenchResolvedOwnerIds", LookMode.Value);
             if (Scribe.mode == LoadSaveMode.PostLoadInit && trenchResolvedOwnerIds == null)
                 trenchResolvedOwnerIds = new List<int>();
@@ -1695,6 +1780,7 @@ namespace TSA_WorldDomination
                         contributionFactors[keys[i]] = vals[i];
                 scribeContribKeys = null;
                 scribeContribVals = null;
+                EnsureAttritionStrengthFloor();
             }
         }
 

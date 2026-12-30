@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using RimWorld;
 using RimWorld.Planet;
+using UnityEngine;
 using Verse;
 
 namespace TSA_WorldDomination
@@ -46,6 +47,10 @@ namespace TSA_WorldDomination
             return n;
         }
         private float savedInitialStrength;
+        private float savedAttritionStrengthFloor = -1f;
+        private bool savedAttritionStrengthFloorCombatLowered;
+        private int latchedSpawnedEnemyCombatants;
+        private int latchedRemainingEnemyCombatants;
         private bool savedPackUpRequiresRefound;
         private string savedPackUpOriginLabel;
         private int savedMassRelocationDestTile = -1;
@@ -402,6 +407,11 @@ namespace TSA_WorldDomination
             this.travelerDef = traveler.def;
             this.enemyFaction = traveler.Faction;
             this.travelerStrength = traveler.travelerStrength;
+            traveler.EnsureAttritionStrengthFloor();
+            this.savedAttritionStrengthFloor = traveler.attritionStrengthFloor;
+            this.savedAttritionStrengthFloorCombatLowered = traveler.attritionStrengthFloorCombatLowered;
+            this.latchedSpawnedEnemyCombatants = 0;
+            this.latchedRemainingEnemyCombatants = 0;
             savedTrenchResolvedOwnerIds.Clear();
             if (traveler.trenchResolvedOwnerIds != null)
                 savedTrenchResolvedOwnerIds.AddRange(traveler.trenchResolvedOwnerIds);
@@ -471,6 +481,7 @@ namespace TSA_WorldDomination
 
             if (Find.TickManager.TicksGame % 60 == 0)
             {
+                LatchEnemyCombatants();
                 // Launch started; ground force wiped mid-skyfaller — latch flee once craft is off-map.
                 if (aerialLeaveInProgress
                     && !PlayerForceStillFightingForFlee()
@@ -530,6 +541,7 @@ namespace TSA_WorldDomination
                 if (AnyPlayerClashSurvivorsEscaped() || aerialLeaveInProgress)
                     return;
 
+                LatchEnemyCombatants();
                 RespawnNewTraveler(fled: false);
                 ReturnInterceptRrPawnsIfTempMap();
                 ExecuteAllDownedPlayerPawns();
@@ -641,6 +653,7 @@ namespace TSA_WorldDomination
             if (!encounterActive) return;
 
             WDVerbose.Msg($"[TSA WD] Aerial/shuttle flee Phase A for {travelerLabel}.");
+            LatchEnemyCombatants();
             RespawnNewTraveler(fled: true);
             playerFled = true;
             ReturnInterceptRrPawnsIfTempMap();
@@ -708,6 +721,16 @@ namespace TSA_WorldDomination
             return false;
         }
 
+        /// <summary>Latch spawned vs remaining enemy combatants while the clash map is live.</summary>
+        private void LatchEnemyCombatants()
+        {
+            int remaining = TravelerMapFightSurvivorUtility.CountClashEnemyCombatants(map, enemyFaction);
+            if (remaining > latchedSpawnedEnemyCombatants)
+                latchedSpawnedEnemyCombatants = remaining;
+            if (latchedSpawnedEnemyCombatants > 0)
+                latchedRemainingEnemyCombatants = remaining;
+        }
+
         private void ExecuteAllDownedPlayerPawns()
         {
             var allPawns = map.mapPawns.AllPawnsSpawned;
@@ -766,8 +789,16 @@ namespace TSA_WorldDomination
             WorldObject_Traveler newTraveler = (WorldObject_Traveler)WorldObjectMaker.MakeWorldObject(travelerDef);
             newTraveler.Tile = map.Tile;
             newTraveler.SetFaction(enemyFaction);
-            newTraveler.travelerStrength = this.travelerStrength;
+            float restoredStrength = TravelerMapFightSurvivorUtility.ScaleStoredStrength(
+                this.travelerStrength, latchedRemainingEnemyCombatants, latchedSpawnedEnemyCombatants);
+            if (restoredStrength <= 0.01f)
+            {
+                encounterActive = false;
+                return;
+            }
+            newTraveler.travelerStrength = restoredStrength;
             newTraveler.initialStrength = this.savedInitialStrength > 0f ? this.savedInitialStrength : this.travelerStrength;
+            newTraveler.RestoreAttritionFloor(savedAttritionStrengthFloor, savedAttritionStrengthFloorCombatLowered);
             newTraveler.mission = savedMission;
             newTraveler.originObject = savedOrigin;
             newTraveler.targetObject = savedTarget;
@@ -968,6 +999,10 @@ namespace TSA_WorldDomination
             Scribe_Defs.Look(ref travelerDef, "travelerDef");
             Scribe_References.Look(ref enemyFaction, "enemyFaction");
             Scribe_Values.Look(ref travelerStrength, "travelerStrength");
+            Scribe_Values.Look(ref savedAttritionStrengthFloor, "savedAttritionStrengthFloor", -1f);
+            Scribe_Values.Look(ref savedAttritionStrengthFloorCombatLowered, "savedAttritionStrengthFloorCombatLowered", false);
+            Scribe_Values.Look(ref latchedSpawnedEnemyCombatants, "latchedSpawnedEnemyCombatants", 0);
+            Scribe_Values.Look(ref latchedRemainingEnemyCombatants, "latchedRemainingEnemyCombatants", 0);
             Scribe_Values.Look(ref destinationTileId, "destinationTile", -1);
             Scribe_Values.Look(ref travelerLabel, "travelerLabel");
             Scribe_Values.Look(ref encounterActive, "encounterActive");

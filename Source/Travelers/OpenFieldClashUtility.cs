@@ -173,7 +173,7 @@ namespace TSA_WorldDomination
             LogArtilleryTurretClash(result, traveler, turret, manager);
             if (result.attackerWon)
             {
-                traveler.travelerStrength = result.attAfter;
+                traveler.ApplyExternalStrength(result.attAfter);
                 AdvancedBuildingCombatUtility.DestroyBuilding(turret, traveler, log: !result.ok);
                 if (traveler.travelerStrength <= 0.01f && !traveler.Destroyed)
                 {
@@ -322,7 +322,7 @@ namespace TSA_WorldDomination
         {
             if (result.attackerWon)
             {
-                attacker.travelerStrength = result.attAfter;
+                attacker.ApplyExternalStrength(result.attAfter);
                 SettlementCaravanLootUtility.TrySeizeBeforeDestroy(defender, attacker.Faction);
                 WorldActions_Traveler.TryAwardTraderInterceptLoot(attacker, defender);
                 WorldActions_Traveler.StampOriginInterceptedIfApplicable(defender);
@@ -342,7 +342,7 @@ namespace TSA_WorldDomination
             }
             else
             {
-                defender.travelerStrength = result.defAfter;
+                defender.ApplyExternalStrength(result.defAfter);
                 SettlementCaravanLootUtility.TrySeizeBeforeDestroy(attacker, defender.Faction);
                 WorldActions_Traveler.TryAwardTraderInterceptLoot(defender, attacker);
                 WorldActions_Traveler.StampOriginInterceptedIfApplicable(attacker);
@@ -370,7 +370,7 @@ namespace TSA_WorldDomination
         {
             if (result.attackerWon)
             {
-                traveler.travelerStrength = result.attAfter;
+                traveler.ApplyExternalStrength(result.attAfter);
                 DestroyAtTurretIfLive(turret, traveler);
                 if (traveler.travelerStrength <= 0.01f && !traveler.Destroyed)
                 {
@@ -415,7 +415,7 @@ namespace TSA_WorldDomination
             if (travelerWon)
             {
                 float remnant = travelerWasAttacker ? result.attAfter : result.defAfter;
-                traveler.travelerStrength = remnant;
+                traveler.ApplyExternalStrength(remnant);
                 if (!caravan.Destroyed)
                     caravan.Destroy();
                 if (traveler.travelerStrength <= 0.01f && !traveler.Destroyed)

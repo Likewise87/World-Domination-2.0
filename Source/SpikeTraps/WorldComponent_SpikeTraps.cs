@@ -224,7 +224,7 @@ namespace TSA_WorldDomination
             damage = Mathf.Max(0f, damage);
             if (damage <= 0f) return;
 
-            traveler.travelerStrength = Mathf.Max(0f, traveler.travelerStrength - damage);
+            traveler.ApplyExternalStrength(Mathf.Max(0f, traveler.travelerStrength - damage));
             traveler.spikeTrapsTriggered++;
             TravelerAttritionRest.NotifyHostileFire(traveler);
 

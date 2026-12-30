@@ -567,7 +567,7 @@ namespace TSA_WorldDomination
         {
             if (target == null || target.Destroyed) return;
             float before = target.travelerStrength;
-            target.travelerStrength = Mathf.Max(0f, before - shellPotency);
+            target.ApplyExternalStrength(Mathf.Max(0f, before - shellPotency));
             TravelerAttritionRest.NotifyHostileFire(target);
             float after = target.travelerStrength;
             bool wiped = after <= 0.01f;
@@ -929,7 +929,7 @@ namespace TSA_WorldDomination
 
             float shellPotency = Mathf.Max(0f, traveler.mortarDamage);
             float before = hitPod.travelerStrength;
-            hitPod.travelerStrength = Mathf.Max(0f, before - shellPotency);
+            hitPod.ApplyExternalStrength(Mathf.Max(0f, before - shellPotency));
             TravelerAttritionRest.NotifyHostileFire(hitPod);
             float after = hitPod.travelerStrength;
             bool wiped = after <= 0.01f;
@@ -1042,7 +1042,7 @@ namespace TSA_WorldDomination
 
             // Put unhit back before any Destroy path.
             rapidPod.carriedPawns = unhit;
-            rapidPod.travelerStrength = unhit.Count;
+            rapidPod.ApplyExternalStrength(unhit.Count);
             if (unhit.Count > 0)
                 rapidPod.initialStrength = Mathf.Max(rapidPod.initialStrength, unhit.Count);
 

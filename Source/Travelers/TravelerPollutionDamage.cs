@@ -95,7 +95,7 @@ namespace TSA_WorldDomination
             float damage = s.GetPollutionExitDamage(pollution01);
             if (damage <= 0f) return;
 
-            traveler.travelerStrength = Mathf.Max(0f, traveler.travelerStrength - damage);
+            traveler.ApplyExternalStrength(Mathf.Max(0f, traveler.travelerStrength - damage));
 
             TrySendPlayerWarning(traveler, damage);
 
