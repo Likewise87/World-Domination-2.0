@@ -347,7 +347,7 @@ var s = WorldDominationMod.settings;
             if (!SettingsUI.DrawCollapsibleHeader(l, "TSA_WD_GiftsAndPurchases_SettingsHeader".Translate(), ref giftsAndPurchasesExpanded, SettingsUI.SectionHeaderColor))
                 return;
 
-            s.settlementGiftGoodwillDivisor = SettingsUI.LabeledSlider(l, "TSA_WD_GiftSettlement_GoodwillDivisor".Translate(), s.settlementGiftGoodwillDivisor, 10f, 200f,
+            s.settlementGiftGoodwillDivisor = SettingsUI.LabeledSlider(l, "TSA_WD_GiftSettlement_GoodwillDivisor".Translate(), s.settlementGiftGoodwillDivisor, 10f, 400f,
                 "TSA_WD_GiftSettlement_GoodwillDivisorTip".Translate(), 1f, SliderFormat.Fixed0, WorldDominationSettings.DefSettlementGiftGoodwillDivisor);
             s.settlementGiftMinSilver = SettingsUI.LabeledSlider(l, "TSA_WD_GiftSettlement_MinSilverSetting".Translate(), s.settlementGiftMinSilver, 100f, 10000f,
                 "TSA_WD_GiftSettlement_MinSilverSettingTip".Translate(), 50f, SliderFormat.Fixed0, WorldDominationSettings.DefSettlementGiftMinSilver);

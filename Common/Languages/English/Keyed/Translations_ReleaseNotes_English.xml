@@ -1,6 +1,16 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <LanguageData>
   <!-- World Domination release notes -->
+  <TSA_WD_Update_2_3_87_Title>Misc</TSA_WD_Update_2_3_87_Title>
+  <TSA_WD_Update_2_3_87_Body><![CDATA[
+<size=16><b>2.3.87 - Misc</b></size>\n
+<color=#00FFFFFF>Release date: December 31st 2026</color>\n
+------------------------------\n
+!!!Changes apply to the 1.7 version only!!!\n
+• A bug was fixed where drivers who joined an ongoing outpost defense from the outside per vehicle could have gotten deleted when the fight finished.\n
+• Concrete Blocks from the mod "Fortifications - Industrial" are now respected as valid stone blocks for WD building projects.\n
+• Goodwill from gifting NPC factions through WD mechanisms has been nerfed to be more in line with vanilla gifting.\n
+]]></TSA_WD_Update_2_3_87_Body>
   <TSA_WD_Update_2_3_86_Title>Misc QOL and fixes</TSA_WD_Update_2_3_86_Title>
   <TSA_WD_Update_2_3_86_Body><![CDATA[
 <size=16><b>2.3.86 - Misc QOL and fixes</b></size>\n

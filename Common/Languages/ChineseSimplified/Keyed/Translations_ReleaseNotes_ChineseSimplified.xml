@@ -1,6 +1,16 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <LanguageData>
   <!-- 世界霸权版本更新说明 -->
+  <TSA_WD_Update_2_3_87_Title>杂项</TSA_WD_Update_2_3_87_Title>
+  <TSA_WD_Update_2_3_87_Body><![CDATA[
+<size=16><b>2.3.87 - 杂项</b></size>\n
+<color=#00FFFFFF>发布日期：2026年12月31日</color>\n
+------------------------------\n
+!!!改动仅适用于 1.7 版本!!!\n
+• 修复了外部载具加入正在进行的据点防御时，驾驶员在战斗结束后可能被删除的问题。\n
+• “Fortifications - Industrial”模组的混凝土块现在可作为 WD 建设项目的有效石块使用。\n
+• 通过 WD 机制向 NPC 派系送礼获得的友好度已下调，使其更接近原版送礼。\n
+]]></TSA_WD_Update_2_3_87_Body>
   <TSA_WD_Update_2_3_86_Title>多项体验优化与修正</TSA_WD_Update_2_3_86_Title>
   <TSA_WD_Update_2_3_86_Body><![CDATA[
 <size=16><b>2.3.86 - 多项体验优化与修正</b></size>\n

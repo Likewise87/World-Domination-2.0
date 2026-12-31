@@ -217,7 +217,7 @@ namespace TSA_WorldDomination
             return amount - remaining;
         }
 
-        /// <summary>Total stone-block defs (defName starting with Blocks) in Stock.</summary>
+        /// <summary>Total stone-block defs accepted by <see cref="ColonyWorldBuildMaterials.IsStoneBlockDef"/> in Stock.</summary>
         public int GetStoredStoneBlocksCount()
         {
             List<ThingDefCountClass> rows = Stock;

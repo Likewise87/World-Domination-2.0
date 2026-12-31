@@ -124,7 +124,7 @@ namespace TSA_WorldDomination
         private float DrawMeterBox(float x, float y, float width)
         {
             const float boxPad = Outpost_Dialog_UI.OutcomeBoxPad;
-            float innerH = BoxLineH + MeterGap + MeterH + MeterGap + BoxLineH;
+            float innerH = BoxLineH + MeterGap + MeterH + MeterGap + BoxLineH + BoxLineH;
             float boxH = boxPad * 2f + innerH;
             Widgets.DrawBox(new Rect(x, y, width, boxH));
 
@@ -151,6 +151,13 @@ namespace TSA_WorldDomination
             string offeredText = "TSA_WD_GiftSettlement_Offered".Translate(
                 SettlementBuyUtility.RoundSilver(GoodsMarketValue).ToString("F2"));
             LabelAnchored(new Rect(ix, cy, iw, BoxLineH), offeredText, TextAnchor.MiddleLeft);
+            cy += BoxLineH;
+
+            int expectedGoodwill = SettlementGiftUtility.ExpectedGoodwillFromSellValue(
+                settlement.Faction, GoodsMarketValue);
+            string goodwillText = "TSA_WD_GiftSettlement_ExpectedGoodwill".Translate(
+                (expectedGoodwill >= 0 ? "+" : "") + expectedGoodwill.ToString());
+            LabelAnchored(new Rect(ix, cy, iw, BoxLineH), goodwillText, TextAnchor.MiddleLeft);
             return y + boxH;
         }
 

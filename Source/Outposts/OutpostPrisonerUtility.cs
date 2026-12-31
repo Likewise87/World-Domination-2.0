@@ -43,7 +43,10 @@ namespace TSA_WorldDomination
             return playerFaction != null && pawn.HostileTo(playerFaction);
         }
 
-        public static int HarvestCaptivesFromDefenseMap(WorldObject_WD_Outpost outpost, Map map)
+        public static int HarvestCaptivesFromDefenseMap(
+            WorldObject_WD_Outpost outpost,
+            Map map,
+            IReadOnlyList<Pawn> extraCandidates = null)
         {
             if (outpost == null || outpost.Destroyed || !outpost.TakePrisoners || map?.mapPawns == null) return 0;
             Faction player = Faction.OfPlayer;
@@ -56,6 +59,20 @@ namespace TSA_WorldDomination
                 Pawn pawn = all[i];
                 if (IsManualDefenseCapturable(pawn, player))
                     toCapture.Add(pawn);
+            }
+
+            if (extraCandidates != null)
+            {
+                var listed = new HashSet<Pawn>(toCapture);
+                for (int i = 0; i < extraCandidates.Count; i++)
+                {
+                    Pawn pawn = extraCandidates[i];
+                    if (pawn == null || pawn.Destroyed || pawn.Dead) continue;
+                    if (pawn.Spawned) continue;
+                    if (!listed.Add(pawn)) continue;
+                    if (IsManualDefenseCapturable(pawn, player))
+                        toCapture.Add(pawn);
+                }
             }
 
             int captured = 0;

@@ -61,6 +61,11 @@ namespace TSA_WorldDomination
         private bool playerFled;
         private List<Pawn> interceptRrPawns = new List<Pawn>();
         private WorldObject interceptRrOrigin;
+        /// <summary>
+        /// Crew/cargo collected off remaining player VF hulls before teardown empties them.
+        /// Transient: filled at resolve, not scribed.
+        /// </summary>
+        private List<Pawn> vfTeardownCollectedAboard;
 
         public WD_MapComponent_OutpostDefense(Map map) : base(map) { }
 
@@ -313,6 +318,7 @@ namespace TSA_WorldDomination
             if (resolved) return;
             resolved = true;
             encounterActive = false;
+            CollectAndEmptyRemainingPlayerVfHullsOnDefenseMap();
             ReturnInterceptRrPawns();
             ReturnExtraPlayerPawnsAsCaravan(includeDowned: true);
             // Borrowed primary pawns: return as caravan body rather than AddPawn to a dying outpost.
@@ -724,6 +730,8 @@ namespace TSA_WorldDomination
 
             Log.Warning($"[TSA WD] Aborting outpost defense encounter ({reason}) for {outpost?.Label ?? "unknown"} — restoring defenders without destroying outpost.");
 
+            CollectAndEmptyRemainingPlayerVfHullsOnDefenseMap();
+            AbsorbExtraPlayerForceIntoOutpost();
             ReturnBorrowedStoredTransportByHome();
             ReturnBorrowedMechanoidsByHome();
             ReturnBorrowedPawnsByHome();
@@ -741,6 +749,7 @@ namespace TSA_WorldDomination
 
             Log.Warning($"[TSA WD] Outpost defense raid failed to form for {outpost?.Label ?? "unknown"} ({reason}); aborting without victory.");
 
+            CollectAndEmptyRemainingPlayerVfHullsOnDefenseMap();
             ReturnInterceptRrPawns();
             AbsorbExtraPlayerForceIntoOutpost();
             AbortEncounterRestoreDefenders(reason);
@@ -809,7 +818,9 @@ namespace TSA_WorldDomination
             encounterActive = false;
 
             string outpostLabel = outpost?.LabelCap ?? "Outpost";
-            // Return borrowed defenders first so they are off the map before we scan for extras.
+            // Empty remaining player VF hulls while they are still spawned, then return borrowed
+            // defenders so extras scan sees spawned crew and empty hulls.
+            CollectAndEmptyRemainingPlayerVfHullsOnDefenseMap();
             ReturnBorrowedStoredTransportByHome();
             ReturnBorrowedMechanoidsByHome();
             int returned = ReturnBorrowedPawnsByHome();
@@ -818,7 +829,7 @@ namespace TSA_WorldDomination
             AbsorbExtraPlayerForceIntoOutpost();
             int captivesTaken = 0;
             if (outpost != null && !outpost.Destroyed)
-                captivesTaken = OutpostPrisonerUtility.HarvestCaptivesFromDefenseMap(outpost, map);
+                captivesTaken = OutpostPrisonerUtility.HarvestCaptivesFromDefenseMap(outpost, map, vfTeardownCollectedAboard);
 
             int lootStored = 0;
             if (outpost != null && !outpost.Destroyed && map != null)
@@ -852,6 +863,7 @@ namespace TSA_WorldDomination
             encounterActive = false;
 
             string outpostLabel = outpost?.LabelCap ?? "Outpost";
+            CollectAndEmptyRemainingPlayerVfHullsOnDefenseMap();
             ReturnInterceptRrPawns();
             ReturnExtraPlayerPawnsAsCaravan(includeDowned: false);
             KillRemainingBorrowedPawns();
@@ -912,11 +924,79 @@ namespace TSA_WorldDomination
             }
         }
 
+        /// <summary>
+        /// Collect aboard crew/cargo, then empty every remaining spawned player VF hull on this
+        /// defense map. Must run before borrowed hull DeSpawn, Kill, or MakeCaravan.
+        /// Skips destroyed, escaped, and departing aerial hulls.
+        /// </summary>
+        private void CollectAndEmptyRemainingPlayerVfHullsOnDefenseMap()
+        {
+            if (map?.mapPawns?.AllPawnsSpawned == null) return;
+
+            vfTeardownCollectedAboard ??= new List<Pawn>();
+            var seen = new HashSet<Pawn>();
+            for (int i = 0; i < vfTeardownCollectedAboard.Count; i++)
+            {
+                Pawn already = vfTeardownCollectedAboard[i];
+                if (already != null)
+                    seen.Add(already);
+            }
+
+            IReadOnlyList<Pawn> spawned = map.mapPawns.AllPawnsSpawned;
+            var hulls = new List<Pawn>();
+            for (int i = 0; i < spawned.Count; i++)
+            {
+                Pawn pawn = spawned[i];
+                if (pawn == null || pawn.Destroyed || pawn.Dead) continue;
+                if (pawn.Faction != Faction.OfPlayer) continue;
+                if (!VehicleFrameworkOutpostDissolveCompat.IsVehicleFrameworkVehiclePawn(pawn)) continue;
+                if (ShouldSkipVfHullOnDefenseTeardown(pawn)) continue;
+                hulls.Add(pawn);
+            }
+
+            for (int i = 0; i < hulls.Count; i++)
+            {
+                Pawn hull = hulls[i];
+                VehicleFrameworkOutpostDissolveCompat.CollectPawnsAboardVehicleForRoster(
+                    hull, vfTeardownCollectedAboard, seen);
+                VehicleFrameworkOutpostDissolveCompat.EmptyVehiclePawnForTransfer(hull);
+            }
+        }
+
+        /// <summary>
+        /// Disembark-first empty can still leave leftovers unspawned. Append those collected
+        /// occupants so Absorb / ReturnExtra keep their existing faction and borrowed filters.
+        /// </summary>
+        private void AppendUnspawnedVfTeardownOccupants(
+            List<Pawn> dest,
+            HashSet<Pawn> borrowed,
+            bool includeDowned)
+        {
+            if (dest == null || vfTeardownCollectedAboard == null) return;
+            var listed = new HashSet<Pawn>(dest);
+            for (int i = 0; i < vfTeardownCollectedAboard.Count; i++)
+            {
+                Pawn pawn = vfTeardownCollectedAboard[i];
+                if (pawn == null || pawn.Destroyed || pawn.Dead) continue;
+                if (pawn.Spawned) continue;
+                if (!listed.Add(pawn)) continue;
+                if (pawn.Faction != Faction.OfPlayer) continue;
+                if (borrowed != null && borrowed.Contains(pawn)) continue;
+                if (IsInterceptRrTagged(pawn)) continue;
+                if (VehicleFrameworkOutpostDissolveCompat.IsVehicleFrameworkVehiclePawn(pawn)) continue;
+                if (WD_TempEncounterAerialLeaveUtility.IsAliveEscapeeOffMap(pawn, map)) continue;
+                if (!includeDowned && pawn.Downed) continue;
+                dest.Add(pawn);
+            }
+        }
+
         /// <summary>Victory: fold remaining extras + landed Odyssey shuttles + VF hulls into the outpost (not a caravan).</summary>
         private void AbsorbExtraPlayerForceIntoOutpost()
         {
             if (outpost == null || outpost.Destroyed || map == null || map.mapPawns == null)
                 return;
+
+            CollectAndEmptyRemainingPlayerVfHullsOnDefenseMap();
 
             var borrowed = BuildBorrowedSet();
             var vehiclesToStore = new List<Pawn>();
@@ -949,6 +1029,7 @@ namespace TSA_WorldDomination
                 if (WD_TempEncounterAerialLeaveUtility.IsAliveEscapeeOffMap(pawn, map)) continue;
                 toAbsorb.Add(pawn);
             }
+            AppendUnspawnedVfTeardownOccupants(toAbsorb, borrowed, includeDowned: true);
 
             var shuttles = CollectExtraPassengerShuttles(map);
 
@@ -1017,6 +1098,7 @@ namespace TSA_WorldDomination
             if (outpost == null || outpost.Destroyed || map == null || map.mapPawns == null)
                 return 0;
 
+            CollectAndEmptyRemainingPlayerVfHullsOnDefenseMap();
             var borrowed = BuildBorrowedSet();
 
             // Disembark VF crew/cargo before MakeCaravan — boarded pawns are not in AllPawnsSpawned.
@@ -1047,6 +1129,7 @@ namespace TSA_WorldDomination
                 if (!includeDowned && pawn.Downed) continue;
                 toReturn.Add(pawn);
             }
+            AppendUnspawnedVfTeardownOccupants(toReturn, borrowed, includeDowned);
 
             // Odyssey passenger shuttles are buildings, not pawns — salvage before map teardown.
             var shuttles = CollectExtraPassengerShuttles(map);
@@ -1365,6 +1448,7 @@ namespace TSA_WorldDomination
                     resolved = true;
                     encounterActive = false;
                     aerialLeaveInProgress = false;
+                    CollectAndEmptyRemainingPlayerVfHullsOnDefenseMap();
                     ReturnInterceptRrPawns();
                     ReturnExtraPlayerPawnsAsCaravan(includeDowned: false);
                     KillRemainingBorrowedPawns();

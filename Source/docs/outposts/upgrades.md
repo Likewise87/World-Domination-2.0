@@ -4,6 +4,8 @@ Upgrades are permanent improvements built from the **Upgrades** tab. Universal u
 
 Material costs and research requirements can be enabled or disabled in mod settings. When enabled, the outpost must have access to every listed material and the required research must be complete.
 
+Any stone blocks costs accept vanilla stone blocks. If Fortifications Industrial is loaded, concrete (`FT_BlocksConcrete`) also counts. Rebar, prefab, and packed concrete do not.
+
 ## Universal upgrades
 
 | Upgrade | Cost | Research | Effect |

@@ -334,7 +334,7 @@
   <TSA_WD_Buy_OptGiveAlly>让盟友或中立派系在此定居</TSA_WD_Buy_OptGiveAlly>
   <TSA_WD_GiftsAndPurchases_SettingsHeader>礼物与购买</TSA_WD_GiftsAndPurchases_SettingsHeader>
   <TSA_WD_GiftSettlement_GoodwillDivisor>礼物好感银币除数</TSA_WD_GiftSettlement_GoodwillDivisor>
-  <TSA_WD_GiftSettlement_GoodwillDivisorTip>礼物送达时，好感 = 货物原始市场价值 ÷ 此数（不是交易条上的出售价估值）。数值越高，好感越弱。原版为 40。</TSA_WD_GiftSettlement_GoodwillDivisorTip>
+  <TSA_WD_GiftSettlement_GoodwillDivisorTip>礼物送达时，好感使用交易条上的出售价估值和此银币兑好感比率。关系越高，礼物带来的好感越少。数值越高，好感越弱。</TSA_WD_GiftSettlement_GoodwillDivisorTip>
   <TSA_WD_GiftSettlement_MinSilverSetting>最低礼物（银币）</TSA_WD_GiftSettlement_MinSilverSetting>
   <TSA_WD_GiftSettlement_MinSilverSettingTip>送礼商队货物在交易条上（出售价估值）必须达到此银币等价才能确认。</TSA_WD_GiftSettlement_MinSilverSettingTip>
   <TSA_WD_BuySettlement_SettingsHeader>购买定居点</TSA_WD_BuySettlement_SettingsHeader>
@@ -450,12 +450,13 @@
   <TSA_WD_Notify_NegotiateAbortedTooltip>谈判商队被摧毁或交易失败时。含退款状态。</TSA_WD_Notify_NegotiateAbortedTooltip>
 
   <TSA_WD_GiftSettlement_GizmoLabel>送出礼物</TSA_WD_GiftSettlement_GizmoLabel>
-  <TSA_WD_GiftSettlement_GizmoDesc>从最近的殖民地或仓库送出货物礼物。抵达后会提升好感，并按礼物价值增强该定居点所属派系的强度。</TSA_WD_GiftSettlement_GizmoDesc>
+  <TSA_WD_GiftSettlement_GizmoDesc>从最近的殖民地或仓库送出货物礼物。抵达后会按礼物的银币价值提升好感，并按该价值增强该定居点所属派系的强度。</TSA_WD_GiftSettlement_GizmoDesc>
   <TSA_WD_GiftSettlement_Pending>已有一支送礼商队正在前往该定居点。</TSA_WD_GiftSettlement_Pending>
   <TSA_WD_GiftSettlement_DialogTitle>向「{0}」送礼</TSA_WD_GiftSettlement_DialogTitle>
   <TSA_WD_GiftSettlement_PayWithGoods>用实体货物送礼</TSA_WD_GiftSettlement_PayWithGoods>
   <TSA_WD_GiftSettlement_MinSilver>最低礼物：{0} 银</TSA_WD_GiftSettlement_MinSilver>
   <TSA_WD_GiftSettlement_Offered>已提供：{0}</TSA_WD_GiftSettlement_Offered>
+  <TSA_WD_GiftSettlement_ExpectedGoodwill>预期好感：{0}</TSA_WD_GiftSettlement_ExpectedGoodwill>
   <TSA_WD_GiftSettlement_AssignToMin>分配至最低</TSA_WD_GiftSettlement_AssignToMin>
   <TSA_WD_GiftSettlement_AssignToMinTip>先清空当前货物报价，再从未标星物品中按价值从高到低分配，直至达到最低礼物价值。最后一行只取所需数量。已标星物品会被跳过。</TSA_WD_GiftSettlement_AssignToMinTip>
   <TSA_WD_BuySettlement_AssignExpensiveFirst>优先分配高价值</TSA_WD_BuySettlement_AssignExpensiveFirst>

@@ -22,6 +22,8 @@ Choose **Build Road**, then click a destination. Hold Shift while clicking to ad
 | Stone | 30 any stone blocks |
 | Asphalt | 20 steel, 20 chemfuel |
 
+Any stone blocks includes vanilla stone blocks. If Fortifications Industrial is loaded, concrete also counts toward those costs.
+
 ### Road blocks
 
 Road blocks increase movement difficulty on their world tile. Choose a light, normal, or heavy block where available, then place the first block directly on a tile. Add further nodes with Shift. Clear road blocks with the corresponding removal command or **Remove fortifications**.

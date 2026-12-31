@@ -334,7 +334,7 @@
   <TSA_WD_Buy_OptGiveAlly>Dejar que un aliado o facción neutral se asiente aquí</TSA_WD_Buy_OptGiveAlly>
   <TSA_WD_GiftsAndPurchases_SettingsHeader>Regalos y compras</TSA_WD_GiftsAndPurchases_SettingsHeader>
   <TSA_WD_GiftSettlement_GoodwillDivisor>Plata de regalo por punto de buena voluntad</TSA_WD_GiftSettlement_GoodwillDivisor>
-  <TSA_WD_GiftSettlement_GoodwillDivisorTip>Al llegar el regalo, la buena voluntad es el valor de mercado en bruto de los bienes dividido por este número (no la valoración de venta del medidor). Valores más altos = menos buena voluntad. Vanilla usa 40.</TSA_WD_GiftSettlement_GoodwillDivisorTip>
+  <TSA_WD_GiftSettlement_GoodwillDivisorTip>Al llegar el regalo, la buena voluntad usa el valor de venta del medidor y esta tasa de plata por punto. Los regalos dan menos buena voluntad cuando las relaciones ya son altas. Valores más altos = menos buena voluntad.</TSA_WD_GiftSettlement_GoodwillDivisorTip>
   <TSA_WD_GiftSettlement_MinSilverSetting>Regalo mínimo (plata)</TSA_WD_GiftSettlement_MinSilverSetting>
   <TSA_WD_GiftSettlement_MinSilverSettingTip>Los bienes de la caravana de regalos deben alcanzar este equivalente en plata en el medidor (valoración de venta) antes de confirmar.</TSA_WD_GiftSettlement_MinSilverSettingTip>
   <TSA_WD_BuySettlement_SettingsHeader>Comprar asentamiento</TSA_WD_BuySettlement_SettingsHeader>
@@ -450,12 +450,13 @@
   <TSA_WD_Notify_NegotiateAbortedTooltip>Cuando se destruye la caravana de negociación o el trato falla. Incluye el estado del reembolso si aplica.</TSA_WD_Notify_NegotiateAbortedTooltip>
 
   <TSA_WD_GiftSettlement_GizmoLabel>Enviar regalo</TSA_WD_GiftSettlement_GizmoLabel>
-  <TSA_WD_GiftSettlement_GizmoDesc>Envía un regalo de bienes desde tu colonia o almacén más cercano. Al llegar, sube la buena voluntad y la facción del asentamiento gana fuerza por el valor del regalo.</TSA_WD_GiftSettlement_GizmoDesc>
+  <TSA_WD_GiftSettlement_GizmoDesc>Envía un regalo de bienes desde tu colonia o almacén más cercano. Al llegar, la buena voluntad sube según el valor en plata del regalo, y la facción del asentamiento gana fuerza por ese valor.</TSA_WD_GiftSettlement_GizmoDesc>
   <TSA_WD_GiftSettlement_Pending>Ya hay una caravana de regalos en camino a este asentamiento.</TSA_WD_GiftSettlement_Pending>
   <TSA_WD_GiftSettlement_DialogTitle>Regalo a '{0}'</TSA_WD_GiftSettlement_DialogTitle>
   <TSA_WD_GiftSettlement_PayWithGoods>Regalar con bienes físicos</TSA_WD_GiftSettlement_PayWithGoods>
   <TSA_WD_GiftSettlement_MinSilver>Regalo mínimo: {0} plata</TSA_WD_GiftSettlement_MinSilver>
   <TSA_WD_GiftSettlement_Offered>Ofrecido: {0}</TSA_WD_GiftSettlement_Offered>
+  <TSA_WD_GiftSettlement_ExpectedGoodwill>Buena voluntad esperada: {0}</TSA_WD_GiftSettlement_ExpectedGoodwill>
   <TSA_WD_GiftSettlement_AssignToMin>Asignar al mínimo</TSA_WD_GiftSettlement_AssignToMin>
   <TSA_WD_GiftSettlement_AssignToMinTip>Borra las ofertas de bienes actuales y asigna los objetos no marcados más valiosos hasta alcanzar el valor mínimo del regalo. La última fila solo toma las unidades necesarias. Los objetos con estrella se omiten.</TSA_WD_GiftSettlement_AssignToMinTip>
   <TSA_WD_BuySettlement_AssignExpensiveFirst>Asignar caros primero</TSA_WD_BuySettlement_AssignExpensiveFirst>

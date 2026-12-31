@@ -192,7 +192,7 @@ namespace TSA_WorldDomination
             return total;
         }
 
-        /// <summary>Total count of any stored stone-block defs (defName starting with "Blocks"); used by flexible AnyStoneBlocks upgrade costs.</summary>
+        /// <summary>Total count of stored stone-block defs accepted by <see cref="ColonyWorldBuildMaterials.IsStoneBlockDef"/>; used by flexible AnyStoneBlocks upgrade costs.</summary>
         public int GetStoredStoneBlocksCount()
         {
             if (storedItems == null) return 0;

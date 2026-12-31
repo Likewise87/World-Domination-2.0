@@ -386,7 +386,7 @@ namespace TSA_WorldDomination
         private static Thing MakePaymentProbe(ThingDefCountClass row)
             => CreatePaymentProbe(row);
 
-        /// <summary>Probe thing for market value / gift goodwill valuation (caller must Destroy).</summary>
+        /// <summary>Probe thing for sell-price market value (caller must Destroy).</summary>
         public static Thing CreatePaymentProbe(ThingDefCountClass row)
         {
             if (row?.thingDef == null) return null;

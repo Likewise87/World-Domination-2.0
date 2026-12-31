@@ -1057,21 +1057,22 @@ namespace TSA_WorldDomination
 
         /// <summary>
         /// Empty crew + inventory cargo from a map <c>VehiclePawn</c> before absorb / caravan reform.
-        /// Roster-collect → <see cref="TryEjectPawnFromHostingVehicle"/> each, then VF
-        /// <c>DisembarkAll</c> + <c>DisembarkAllFromInventory</c> sweeps (VF keeps seats and cargo separate).
+        /// VF <c>DisembarkAll</c> / <c>DisembarkAllFromInventory</c> first so crew spawn beside the hull.
+        /// <see cref="TryEjectPawnFromHostingVehicle"/> / <c>RemovePawn</c> only for leftovers: that call
+        /// unseats without spawning, and a following <c>DisembarkAll</c> would see empty seats and no-op.
         /// </summary>
         public static void EmptyVehiclePawnForTransfer(Pawn vehiclePawn)
         {
             if (vehiclePawn == null || vehiclePawn.Destroyed) return;
             if (!IsVehicleFrameworkVehiclePawn(vehiclePawn)) return;
 
+            TryDisembarkEveryoneFromVehiclePawn(vehiclePawn);
+
             var aboard = new List<Pawn>();
             var seen = new HashSet<Pawn>();
             CollectPawnsAboardVehicleForRoster(vehiclePawn, aboard, seen);
             for (int i = 0; i < aboard.Count; i++)
                 TryEjectPawnFromHostingVehicle(aboard[i]);
-
-            TryDisembarkEveryoneFromVehiclePawn(vehiclePawn);
         }
 
         /// <summary>

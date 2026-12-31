@@ -15,9 +15,12 @@ namespace TSA_WorldDomination
         public static float MinGiftSilver =>
             Mathf.Max(1f, WorldDominationMod.settings?.settlementGiftMinSilver ?? WorldDominationSettings.DefSettlementGiftMinSilver);
 
-        /// <summary>Raw gift market value ÷ this = goodwill. From settings; Def 40 (vanilla).</summary>
+        /// <summary>Sell-price gift value ÷ this = base goodwill before the high-relations fade. From settings; Def 200.</summary>
         public static float GoodwillDivisor =>
             Mathf.Max(1f, WorldDominationMod.settings?.settlementGiftGoodwillDivisor ?? WorldDominationSettings.DefSettlementGiftGoodwillDivisor);
+
+        private const float GiftGoodwillCurveHigh = 200f;
+        private const float GiftGoodwillFactorAtHigh = 0.25f;
 
         public static bool CanShowGiftGizmo(Settlement settlement, out string disabledReason)
         {
@@ -219,32 +222,33 @@ namespace TSA_WorldDomination
         }
 
         /// <summary>
-        /// Vanilla-style goodwill from gift goods (does not call GiveGift; avoids double investment).
-        /// Uses raw market value / <see cref="GoodwillDivisor"/> (vanilla FactionGiftUtility uses 40). Does not apply SellPriceFactor;
-        /// that factor is for trader sell / WD payment valuation only.
+        /// Expected Send gift goodwill from sell-price gift value, using current relations.
+        /// Does not apply the change.
+        /// </summary>
+        public static int ExpectedGoodwillFromSellValue(Faction? faction, float sellValue)
+        {
+            if (faction == null || sellValue <= 0f) return 0;
+
+            int current = GoodwillChangeNotifier.GetPlayerGoodwill(faction);
+            int cap = WorldActions_DiplomacyBuffsNerfs.MaxGoodwillAbs;
+            if (current >= cap) return 0;
+
+            float gained = ApplyGiftGoodwillCurve(sellValue / GoodwillDivisor, current);
+            float room = cap - current;
+            return Mathf.Max(0, Mathf.RoundToInt(Mathf.Min(gained, room)));
+        }
+
+        /// <summary>
+        /// Goodwill from gift goods (does not call GiveGift; avoids double investment).
+        /// Uses the same sell-price value as the gift meter, then weakens as relations rise.
         /// </summary>
         public static int ApplyVanillaGiftGoodwill(Settlement settlement, List<ThingDefCountClass> items)
         {
             if (settlement?.Faction == null || items == null || items.Count == 0) return 0;
 
-            float marketValue = 0f;
-            for (int i = 0; i < items.Count; i++)
-            {
-                var tc = items[i];
-                if (tc?.thingDef == null || tc.count <= 0) continue;
-                Thing probe = SettlementBuyUtility.CreatePaymentProbe(tc);
-                if (probe == null)
-                {
-                    marketValue += tc.thingDef.BaseMarketValue * tc.count;
-                    continue;
-                }
-                probe.stackCount = Mathf.Max(1, tc.count);
-                marketValue += probe.GetStatValue(StatDefOf.MarketValue) * probe.stackCount;
-                if (!probe.Destroyed)
-                    probe.Destroy(DestroyMode.Vanish);
-            }
-
-            int change = Mathf.RoundToInt(marketValue / GoodwillDivisor);
+            int change = ExpectedGoodwillFromSellValue(
+                settlement.Faction,
+                SettlementBuyUtility.MarketValueOf(items));
             if (change == 0) return 0;
             // Letter on gift arrival reports goodwill / allegiance; skip the vanilla goodwill Message.
             settlement.Faction.TryAffectGoodwillWith(
@@ -254,6 +258,31 @@ namespace TSA_WorldDomination
                 canSendHostilityLetter: true,
                 reason: HistoryEventDefOf.GaveGift);
             return change;
+        }
+
+        private static float GiftGoodwillFactor(float goodwill)
+        {
+            float t = Mathf.Clamp01(goodwill / GiftGoodwillCurveHigh);
+            return Mathf.Lerp(1f, GiftGoodwillFactorAtHigh, t);
+        }
+
+        /// <summary>
+        /// Integrate the 0→200 fade in 0.25-goodwill steps so one large gift does not skip the curve.
+        /// </summary>
+        private static float ApplyGiftGoodwillCurve(float baseChange, int currentGoodwill)
+        {
+            if (baseChange <= 0f) return 0f;
+
+            float gained = 0f;
+            float remaining = baseChange;
+            while (remaining >= 0.25f)
+            {
+                gained += 0.25f * GiftGoodwillFactor(currentGoodwill + gained);
+                remaining -= 0.25f;
+            }
+
+            gained += remaining * GiftGoodwillFactor(currentGoodwill + gained);
+            return gained;
         }
     }
 }

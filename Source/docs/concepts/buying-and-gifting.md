@@ -8,7 +8,7 @@ Select an allied or neutral settlement and use **Send gift**. Goods leave from y
 
 When the gift arrives:
 
-- goodwill with that faction increases
+- goodwill with that faction increases from the gift's sell-price value, and less so when relations are already high
 - if investment is enabled, silver-equivalent value strengthens nearby settlements of the recipient
 - enough investment can fill a settlement's tier and help fund a tier upgrade
 
@@ -49,7 +49,7 @@ Vanilla launch-pod gifts into non-player settlements can feed a related investme
 
     Default investment: **20** strength per **100** silver, radius **50** tiles, upgrade costs **1,500 / 4,000 / 9,000**, tier-up chance **50%**.
 
-    Default goodwill for gifting conquered ruins: T1–T4 **15 / 28 / 45 / 70**. World-map gift goodwill divides raw market value by a configurable divisor (default **40**, friendlier than bribes). Minimum gift meter default **1,000** silver (sell-price valuation).
+    Default goodwill for gifting conquered ruins: T1–T4 **15 / 28 / 45 / 70**. World-map Send gift goodwill uses sell-price value and a configurable silver-per-point rate (default **200**). Gifts weaken as goodwill rises. Minimum gift meter default **1,000** silver.
 
     Full controls: [Settings: Diplomacy](../settings/diplomacy.md) (**Gifts and purchases**). Wider diplomacy context: [Diplomacy and escalation](../diplomacy.md).
 

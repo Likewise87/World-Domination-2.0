@@ -632,8 +632,9 @@ namespace TSA_WorldDomination
         public const int DefAlliedRaidClaimCostT4 = 45;
 
         // --- GIFTS AND PURCHASES (world-map settlement gift + buy) ---
-        /// <summary>Raw gift market value ÷ this = goodwill (vanilla FactionGiftUtility uses 40).</summary>
-        public const float DefSettlementGiftGoodwillDivisor = 40f;
+        /// <summary>Sell-price gift value ÷ this = base goodwill before the high-relations fade.</summary>
+        public const float DefSettlementGiftGoodwillDivisor = 200f;
+        public const float LegacySettlementGiftGoodwillDivisor = 40f;
         public const float DefSettlementGiftMinSilver = 1000f;
         public const bool DefEnableSettlementBuy = true;
         public const float DefSettlementBuyAskT1 = 5000f;
@@ -1839,6 +1840,7 @@ namespace TSA_WorldDomination
         public int alliedRaidClaimCostT4 = DefAlliedRaidClaimCostT4;
 
         public float settlementGiftGoodwillDivisor = DefSettlementGiftGoodwillDivisor;
+        public bool settlementGiftGoodwillRateMigrated;
         public float settlementGiftMinSilver = DefSettlementGiftMinSilver;
         public bool enableSettlementBuy = DefEnableSettlementBuy;
         public float settlementBuyAskT1 = DefSettlementBuyAskT1;
@@ -3243,6 +3245,9 @@ namespace TSA_WorldDomination
             Scribe_Values.Look(ref alliedRaidClaimCostT3, "alliedRaidClaimCostT3", DefAlliedRaidClaimCostT3);
             Scribe_Values.Look(ref alliedRaidClaimCostT4, "alliedRaidClaimCostT4", DefAlliedRaidClaimCostT4);
             Scribe_Values.Look(ref settlementGiftGoodwillDivisor, "settlementGiftGoodwillDivisor", DefSettlementGiftGoodwillDivisor);
+            Scribe_Values.Look(ref settlementGiftGoodwillRateMigrated, "settlementGiftGoodwillRateMigrated", false);
+            if (Scribe.mode == LoadSaveMode.PostLoadInit)
+                MigrateSettlementGiftGoodwillRateIfNeeded();
             Scribe_Values.Look(ref settlementGiftMinSilver, "settlementGiftMinSilver", DefSettlementGiftMinSilver);
             Scribe_Values.Look(ref enableSettlementBuy, "enableSettlementBuy", DefEnableSettlementBuy);
             Scribe_Values.Look(ref settlementBuyAskT1, "settlementBuyAskT1", DefSettlementBuyAskT1);
@@ -5119,6 +5124,7 @@ namespace TSA_WorldDomination
             alliedRaidClaimCostT3 = DefAlliedRaidClaimCostT3;
             alliedRaidClaimCostT4 = DefAlliedRaidClaimCostT4;
             settlementGiftGoodwillDivisor = DefSettlementGiftGoodwillDivisor;
+            settlementGiftGoodwillRateMigrated = true;
             settlementGiftMinSilver = DefSettlementGiftMinSilver;
             enableSettlementBuy = DefEnableSettlementBuy;
             settlementBuyAskT1 = DefSettlementBuyAskT1;
@@ -5677,6 +5683,17 @@ namespace TSA_WorldDomination
                 fortifyChanceTrap *= 100f;
                 fortifyChanceTurret *= 100f;
             }
+        }
+
+        /// <summary>
+        /// Old shipped gift rate was 40. Move that stored default to 200 once, and leave other customized rates alone.
+        /// </summary>
+        public void MigrateSettlementGiftGoodwillRateIfNeeded()
+        {
+            if (settlementGiftGoodwillRateMigrated) return;
+            if (Mathf.Approximately(settlementGiftGoodwillDivisor, LegacySettlementGiftGoodwillDivisor))
+                settlementGiftGoodwillDivisor = DefSettlementGiftGoodwillDivisor;
+            settlementGiftGoodwillRateMigrated = true;
         }
 
         public void MigrateThreatStageGatesIfNeeded()

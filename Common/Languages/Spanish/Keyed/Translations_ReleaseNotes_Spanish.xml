@@ -1,6 +1,16 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <LanguageData>
   <!-- Notas de versión de Dominación Mundial -->
+  <TSA_WD_Update_2_3_87_Title>Varios</TSA_WD_Update_2_3_87_Title>
+  <TSA_WD_Update_2_3_87_Body><![CDATA[
+<size=16><b>2.3.87 - Varios</b></size>\n
+<color=#00FFFFFF>Fecha de lanzamiento: 31 de diciembre de 2026</color>\n
+------------------------------\n
+!!!Los cambios aplican solo a la versión 1.7!!!\n
+• Se corrigio un error por el que los conductores que se unian desde fuera en vehiculo a una defensa de puesto en curso podian desaparecer al terminar el combate.\n
+• Los bloques de hormigon del mod "Fortifications - Industrial" ahora cuentan como bloques de piedra validos para los proyectos de construccion de WD.\n
+• La buena voluntad al regalar a facciones PNJ mediante mecanismos de WD se ha reducido para acercarla mas a los regalos de vanilla.\n
+]]></TSA_WD_Update_2_3_87_Body>
   <TSA_WD_Update_2_3_86_Title>Mejoras varias y correcciones</TSA_WD_Update_2_3_86_Title>
   <TSA_WD_Update_2_3_86_Body><![CDATA[
 <size=16><b>2.3.86 - Mejoras varias y correcciones</b></size>\n

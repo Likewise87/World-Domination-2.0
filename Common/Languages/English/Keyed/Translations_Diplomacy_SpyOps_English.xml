@@ -381,7 +381,7 @@
   <TSA_WD_BuySettlement_AbortLetterText>The purchase of {0} could not be completed.</TSA_WD_BuySettlement_AbortLetterText>
   <TSA_WD_GiftsAndPurchases_SettingsHeader>Gifts and purchases</TSA_WD_GiftsAndPurchases_SettingsHeader>
   <TSA_WD_GiftSettlement_GoodwillDivisor>Gift silver per goodwill bonus point</TSA_WD_GiftSettlement_GoodwillDivisor>
-  <TSA_WD_GiftSettlement_GoodwillDivisorTip>On gift arrival, goodwill gained is raw goods market value divided by this number (not the deal meter's sell-price valuation). Higher values mean weaker goodwill. Vanilla uses 40.</TSA_WD_GiftSettlement_GoodwillDivisorTip>
+  <TSA_WD_GiftSettlement_GoodwillDivisorTip>On gift arrival, goodwill uses the deal meter's sell-price value and this silver-per-point rate. Gifts give less goodwill as relations rise. Higher values mean weaker goodwill.</TSA_WD_GiftSettlement_GoodwillDivisorTip>
   <TSA_WD_GiftSettlement_MinSilverSetting>Minimum gift (silver)</TSA_WD_GiftSettlement_MinSilverSetting>
   <TSA_WD_GiftSettlement_MinSilverSettingTip>Gift caravan goods must reach this silver-equivalent on the deal meter (sell-price valuation) before you can confirm.</TSA_WD_GiftSettlement_MinSilverSettingTip>
   <TSA_WD_BuySettlement_SettingsHeader>Buy settlement</TSA_WD_BuySettlement_SettingsHeader>
@@ -511,12 +511,13 @@
   <TSA_WD_Notify_NegotiateAbortedTooltip>When a negotiate caravan is destroyed or the deal fails. Includes refund status.</TSA_WD_Notify_NegotiateAbortedTooltip>
 
   <TSA_WD_GiftSettlement_GizmoLabel>Send gift</TSA_WD_GiftSettlement_GizmoLabel>
-  <TSA_WD_GiftSettlement_GizmoDesc>Send a gift of goods from your nearest colony or warehouse. On arrival, goodwill rises and the settlement's faction gains strength from the gift value.</TSA_WD_GiftSettlement_GizmoDesc>
+  <TSA_WD_GiftSettlement_GizmoDesc>Send a gift of goods from your nearest colony or warehouse. On arrival, goodwill rises from the gift's silver value, and the settlement's faction gains strength from that value.</TSA_WD_GiftSettlement_GizmoDesc>
   <TSA_WD_GiftSettlement_Pending>A gift caravan is already en route to this settlement.</TSA_WD_GiftSettlement_Pending>
   <TSA_WD_GiftSettlement_DialogTitle>Gift to '{0}'</TSA_WD_GiftSettlement_DialogTitle>
   <TSA_WD_GiftSettlement_PayWithGoods>Gift with physical goods</TSA_WD_GiftSettlement_PayWithGoods>
   <TSA_WD_GiftSettlement_MinSilver>Minimum gift: {0} silver</TSA_WD_GiftSettlement_MinSilver>
   <TSA_WD_GiftSettlement_Offered>Offered: {0}</TSA_WD_GiftSettlement_Offered>
+  <TSA_WD_GiftSettlement_ExpectedGoodwill>Expected goodwill: {0}</TSA_WD_GiftSettlement_ExpectedGoodwill>
   <TSA_WD_GiftSettlement_AssignToMin>Assign to minimum</TSA_WD_GiftSettlement_AssignToMin>
   <TSA_WD_GiftSettlement_AssignToMinTip>Clears current goods offers, then assigns the most valuable non-starred items until the minimum gift value is met. The last row only takes as many items as needed. Starred items are skipped.</TSA_WD_GiftSettlement_AssignToMinTip>
   <TSA_WD_GiftSettlement_Confirm>Confirm gift</TSA_WD_GiftSettlement_Confirm>

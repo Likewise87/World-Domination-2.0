@@ -90,8 +90,16 @@ namespace TSA_WorldDomination
             return dWh <= dCol ? nearestWh : colony;
         }
 
+        /// <summary>
+        /// Vanilla stone blocks use defNames starting with Blocks. Fortifications Industrial
+        /// concrete is FT_BlocksConcrete; that defName is only present when the optional mod is loaded.
+        /// </summary>
         public static bool IsStoneBlockDef(ThingDef def)
-            => def?.defName != null && def.defName.StartsWith("Blocks");
+        {
+            if (def?.defName == null) return false;
+            if (def.defName.StartsWith("Blocks")) return true;
+            return def.defName == "FT_BlocksConcrete";
+        }
 
         public static bool IsAnyStoneBlocksCost(OutpostUpgradeCostEntry c)
         {

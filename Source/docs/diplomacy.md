@@ -18,7 +18,7 @@ Concept overview: [Buying and gifting](concepts/buying-and-gifting.md). Hostile 
 
 Select an allied or neutral settlement and use **Send gift**. Goods leave from your nearest colony or warehouse. When the gift arrives:
 
-- goodwill increases
+- goodwill increases from the gift's sell-price value, and less so when relations are already high
 - the silver-equivalent value can strengthen nearby settlements of the recipient faction
 - enough investment can fill a settlement's current tier and fund a tier upgrade
 
